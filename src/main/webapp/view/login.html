@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="styles/form-login.css">
+
+</head>
+
+<body>
+    <div class="form-container">
+        <h1> Đăng nhập </h1>
+        <form action="login" method="post">
+            <input type="hidden" name="action" value="login">
+            <label><b>Email</b></label>
+            <input type="email" name="email" placeholder="Nhập Email của bạn" required>
+            <label><b>Mật khẩu</b></label>
+            <input type="password" name="password" placeholder="Nhập mật khẩu của bạn" required>
+            <div class="form-options">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="rememberMe" name="rememberMe" value="false">
+                    <label for="rememberMe">Ghi nhớ đăng nhập</label>
+                </div>
+                <a href="forgotPassword.jsp"><b>Quên mật khẩu?</b></a>
+            </div>
+
+
+            <input type="submit" name="login" value="Đăng nhập" class="btn-login">
+        </form>
+        <div class="register-prompt">
+            <span>Bạn chưa có tài khoản?</span>
+            <a href="register.html">Register now</a>
+        </div>
+
+    </div>
+
+</body>
+
+</html>
