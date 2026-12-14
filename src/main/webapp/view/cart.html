@@ -40,16 +40,24 @@
                                     <div class="cart-product-info">
                                         <p class="cart-product-name">Nike Air Max 97 nam FN6957-101</p>
                                         <p class="cart-product-variant">Trắng / Xám &middot; Size 40</p>
-                                        <button type="button" class="btn-remove">Xóa</button>
+                                        <form action = "cart" method = "post">
+                                            <input type = "hidden" name = "action" value = "remove">
+                                            <input type = "hidden" name = "itemId" value = "1">
+                                            <button type="button" class="btn-remove">Xóa</button>
+                                        </form>
+
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <div class="qty-control">
+                                <form class="qty-control" action = "cart" mathod = "post">
+                                    <input type = "hidden" name = "itemId" value = "1">
+                                    <input type = "hidden" name ="action" value = "down">
                                     <button type="button" class="qty-btn">−</button>
-                                    <span class="qty-value">1</span>
+                                    <span class="qty-value" name = "quantity">1</span>
+                                    <input type = "hidden" name = "action" value = "up">
                                     <button type="button" class="qty-btn">+</button>
-                                </div>
+                                </form>
                             </td>
                             <td class="cart-unit-price">3.347.400đ</td>
                             <td class="cart-subtotal">3.347.400đ</td>
@@ -75,7 +83,7 @@
 
                 <div class="coupon-section">
                     <label for="couponCode" class="coupon-label">Mã ưu đãi</label>
-                    <form class="coupon-form">
+                    <form class="coupon-form" action = "coupon" method = "post">
                         <input type="text" id="couponCode" class="coupon-input" placeholder="Nhập mã ưu đãi">
                         <input type="submit" name="applyCoupon" class="btn-apply-coupon" value="Áp dụng">
                     </form>
