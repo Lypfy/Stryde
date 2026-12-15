@@ -1,52 +1,30 @@
 package stryde.model;
 
-import jakarta.persistence.*;
 
-import java.io.Serializable;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
-public class LineItem implements Serializable {
+@Table(name = "lineItems")
+@Getter
+@Setter
+public class LineItem {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private int id;
-
-    @OneToOne
-    private ProductVariant productVariant ;
-
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long lineItemId;
     private int quantity;
 
+    @OneToOne
+    @JoinColumn(name = "variantId" , unique = true )
+    private ProductVariant productVariant;
+
     @ManyToOne
+    @JoinColumn(name = "cartId")
     private Cart cart;
 
-    public LineItem() {}
+    @ManyToOne
+    @JoinColumn(name = "orderId")
+    private Order order;
 
-    public LineItem(int id, ProductVariant productVariant, int quantity) {
-        this.id = id;
-        this.productVariant = productVariant;
-        this.quantity = quantity;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public ProductVariant getProductVariant() {
-        return productVariant;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public void setProductVariant(ProductVariant productVariant) {
-        this.productVariant = productVariant;
-    }
-
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-    }
 }

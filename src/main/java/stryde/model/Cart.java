@@ -1,47 +1,21 @@
 package stryde.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
-import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-public class Cart implements Serializable {
+@Table(name = "carts")
+@Getter
+@Setter
+public class Cart {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private int id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long cartId;
 
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "cart" , fetch = FetchType.EAGER , cascade = CascadeType.ALL)
     private List<LineItem> lineItems;
-
-    @OneToOne
-    private User user;
-
-    public Cart () {
-        lineItems = new ArrayList();
-    }
-
-    public Cart(int id, List lineItems) {
-        this.id = id;
-        this.lineItems = new ArrayList(lineItems);
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public List<LineItem> getCart() {
-        return lineItems;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public void setCart(List lineItems) {
-        this.lineItems = lineItems;
-    }
-
 
 }
