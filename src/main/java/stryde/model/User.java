@@ -1,25 +1,42 @@
 package stryde.model;
 
-public class User {
-    private String userId ;
+import jakarta.persistence.*;
+import stryde.enums.UserRole;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "users")
+public class User implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private int userId ;
     private String email ;
     private String password ;
     private String fullname ;
     private String phone ;
-    private String Role ;
+    private UserRole role ;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<Address> addresses = new ArrayList<>();
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Cart cart;
 
     public User(){}
 
-    public User(String userId, String email, String password, String fullname, String phone, String role) {
+    public User(int userId, String email, String password, String fullname, String phone, UserRole role) {
         this.userId = userId;
         this.email = email;
         this.password = password;
         this.fullname = fullname;
         this.phone = phone;
-        Role = role;
+        this.role = role;
     }
 
-    public String getUserId() {
+    public int getUserId() {
         return userId;
     }
 
@@ -39,11 +56,11 @@ public class User {
         return phone;
     }
 
-    public String getRole() {
-        return Role;
+    public UserRole getRole() {
+        return role;
     }
 
-    public void setUserId(String userId) {
+    public void setUserId(int userId) {
         this.userId = userId;
     }
 
@@ -63,7 +80,7 @@ public class User {
         this.phone = phone;
     }
 
-    public void setRole(String role) {
-        Role = role;
+    public void setRole(UserRole role) {
+        this.role = role;
     }
 }

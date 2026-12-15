@@ -1,15 +1,25 @@
 package stryde.model;
 
-public class Address {
-    private String addressId;
+import jakarta.persistence.*;
+
+import java.io.Serializable;
+
+@Entity
+public class Address implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int addressId;
     private String address;
     private String city;
     private String district;
     private boolean isDefault;
 
+    @ManyToOne
+    private User user;
+
     public Address (){}
 
-    public Address(String addressId, String address, String city, String district, boolean isDefault) {
+    public Address(int addressId, String address, String city, String district, boolean isDefault) {
         this.addressId = addressId;
         this.address = address;
         this.city = city;
@@ -17,7 +27,7 @@ public class Address {
         this.isDefault = isDefault;
     }
 
-    public String getAddressId() {
+    public int getAddressId() {
         return addressId;
     }
 
@@ -37,7 +47,7 @@ public class Address {
         return isDefault;
     }
 
-    public void setAddressId(String addressId) {
+    public void setAddressId(int addressId) {
         this.addressId = addressId;
     }
 

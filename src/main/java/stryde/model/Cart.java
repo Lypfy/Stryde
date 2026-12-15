@@ -1,35 +1,46 @@
 package stryde.model;
 
+import jakarta.persistence.*;
+
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Cart {
-    private String cartId;
-    private List<LineItem> cart;
+@Entity
+public class Cart implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private int id;
+
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<LineItem> lineItems;
+
+    @OneToOne
+    private User user;
 
     public Cart () {
-        cart = new ArrayList();
+        lineItems = new ArrayList();
     }
 
-    public Cart(String cartId, List cart) {
-        this.cartId = cartId;
-        this.cart = new ArrayList(cart);
+    public Cart(int id, List lineItems) {
+        this.id = id;
+        this.lineItems = new ArrayList(lineItems);
     }
 
-    public String getId() {
-        return cartId;
+    public int getId() {
+        return id;
     }
 
     public List<LineItem> getCart() {
-        return cart;
+        return lineItems;
     }
 
-    public void setId(String cartId) {
-        this.cartId = cartId;
+    public void setId(int id) {
+        this.id = id;
     }
 
-    public void setCart(List cart) {
-        this.cart = cart;
+    public void setCart(List lineItems) {
+        this.lineItems = lineItems;
     }
 
 

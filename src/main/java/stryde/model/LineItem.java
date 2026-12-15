@@ -1,19 +1,32 @@
 package stryde.model;
 
-public class LineItem {
-    private String id;
+import jakarta.persistence.*;
+
+import java.io.Serializable;
+
+@Entity
+public class LineItem implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private int id;
+
+    @OneToOne
     private ProductVariant productVariant ;
+
     private int quantity;
+
+    @ManyToOne
+    private Cart cart;
 
     public LineItem() {}
 
-    public LineItem(String id, ProductVariant productVariant, int quantity) {
+    public LineItem(int id, ProductVariant productVariant, int quantity) {
         this.id = id;
         this.productVariant = productVariant;
         this.quantity = quantity;
     }
 
-    public String getId() {
+    public int getId() {
         return id;
     }
 
@@ -25,7 +38,7 @@ public class LineItem {
         return quantity;
     }
 
-    public void setId(String id) {
+    public void setId(int id) {
         this.id = id;
     }
 
