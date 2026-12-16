@@ -1,0 +1,48 @@
+* {
+    box-sizing: border-box;
+}
+
+.form-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 350px;
+    margin: 50px auto;
+}
+
+.form-register {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-register input {
+    border: 1px solid;
+    border-radius: 4px;
+    padding: 10px;
+    font-size: 14px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.form-register label {
+    font-weight: bolder;
+}
+
+.checkbox-group {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.btn-register {
+    width: 100%;
+    color: white;
+    background-color: black;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: bolder;
+    align-items: center;
+    justify-content: center;
+}

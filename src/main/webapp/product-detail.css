@@ -1,0 +1,206 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+main {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #f9fafb;
+    color: #1f2937;
+    line-height: 1.5;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+}
+
+.introduction{
+    display: flex ;
+    align-content: center;
+    justify-content: space-between;
+    margin: 20px;
+}
+
+.introduction img  {
+    margin : 20px;
+    padding : 20px;
+}
+
+.addToCart {
+    display: flex ;
+    flex-direction: column;
+    justify-content: space-between;
+    align-content: flex-start;
+    margin: 20px;
+}
+
+.addToCart p{
+    color: #666666;
+    font-size: 14px;
+    margin: 10px;
+
+}
+
+.addToCart h3{
+    font-size: 18px;
+    margin: 10px;
+}
+
+.color-item {
+    display : flex ;
+    gap : 12px ;
+    margin: 10px;
+}
+
+.color-item label{
+    cursor : pointer;
+}
+
+.color-item input[type = "radio"]{
+    display : none;
+}
+
+.color {
+    display: block;
+    width: 35px;
+    height: 35px;
+
+    border: 1px solid #ccc;
+
+    box-sizing: border-box;
+    transition: 0.2s;
+}
+
+/* Các màu */
+.color.black {
+    background-color: black;
+}
+
+.color.white {
+    background-color: white;
+}
+
+.color.red {
+    background-color: red;
+}
+
+.color-item input[type="radio"]:checked + .color {
+    border: 3px solid #a0a0a0;
+}
+
+/* Khi rê chuột */
+.color-item label:hover .color {
+    transform: scale(1.1);
+}
+
+.size1 {
+    display : flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-content: center;
+    margin: 10px;
+}
+
+.size-guide {
+    font-size: 12px;
+    color: #777;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.size-guide:hover {
+    color: #000;
+}
+
+.size-item {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    grid-template-rows: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.size-item label {
+    cursor : pointer;
+}
+
+.size-item input[type = "radio"] {
+    display: none ;
+}
+
+.size {
+    display: flex;
+    width: 120px;
+    height: 50px;
+    font-size: 20px;
+
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    transition: 0.2s;
+    align-items: center;
+    justify-content: center;
+}
+.size:hover {
+    background-color: #444444;
+    color: #ffffff;
+}
+
+.size-item input[type="radio"]:checked + .size {
+    border: 3px solid #333;
+    background-color:#000;
+    color:#ffffff
+}
+
+.quantity {
+    display : flex ;
+    flex-direction: row ;
+    justify-content: space-between ;
+    align-items: center;
+
+}
+
+.quantity input{
+    width: 65px ;
+    height: 20px ;
+
+}
+
+.add-cart {
+    background-color: #000;
+    color: #ffffff;
+    border: 1px solid #827575c0;
+    cursor: pointer;
+    font-size : 18px;
+    padding : 10px;
+}
+
+.introduction2 {
+    display: flex ;
+    justify-content: space-between ;
+    align-items: center;
+}
+
+
+.design p {
+    color: #808080;
+}
+
+.information {
+    margin: 10px ;
+
+}
+
+.information li {
+    color: #808080
+}
+
+.display-product {
+    display : grid ;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px ;
+
+}
+.display-product article {
+    width: 200px ;
+    height: 200px ;
+}
