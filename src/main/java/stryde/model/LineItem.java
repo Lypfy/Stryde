@@ -5,18 +5,20 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
+
 @Entity
 @Table(name = "lineItems")
 @Getter
 @Setter
-public class LineItem {
+public class LineItem implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long lineItemId;
     private int quantity;
 
-    @OneToOne
-    @JoinColumn(name = "variantId" , unique = true )
+    @ManyToOne
+    @JoinColumn(name = "variantId")
     private ProductVariant productVariant;
 
     @ManyToOne
@@ -26,5 +28,4 @@ public class LineItem {
     @ManyToOne
     @JoinColumn(name = "orderId")
     private Order order;
-
 }
