@@ -3,7 +3,6 @@ package stryde.service;
 import lombok.extern.java.Log;
 import stryde.dao.UserDAO;
 import stryde.enums.user.LoginResult;
-import stryde.enums.user.RegisterResult;
 import stryde.model.User;
 
 import java.util.HashMap;

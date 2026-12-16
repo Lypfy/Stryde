@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import stryde.enums.user.LoginResult;
 import stryde.enums.user.RegisterResult;
 import stryde.model.User;
 import stryde.service.UserService;
@@ -55,16 +56,23 @@ public class UserController extends HttpServlet {
         else if (action.equals("login")) {
             String email = request.getParameter("email");
             String password = request.getParameter("password");
-
-            if (userService.login(email, password)) {
-                request.setAttribute("message", "Đăng nhập thành công");
-                url = "/home.jsp";
+            LoginResult result = userService.login(email, password);
+            String message = null;
+            switch (result) {
+                case SUCCESS -> {
+                    url = "/home.jsp";
+                    message = "Login successfully";
+                }
+                case EMAIL_NOT_EXIST -> {
+                    url = "/login.jsp";
+                    message = "Email not found";
+                }
+                case FAILED -> {
+                    url = "/login.jsp";
+                    message = "Login failed";
+                }
             }
-            else {
-                request.setAttribute("message", "Đăng nhập thất bại");
-            }
-
-
+            request.setAttribute("message", message);
         }
         getServletContext()
                 .getRequestDispatcher(url)
