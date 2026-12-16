@@ -33,5 +33,8 @@ public class ProductVariant implements Serializable {
     @OneToOne(mappedBy = "productVariant")
     private LineItem lineItem;
 
+    @ManyToOne
+    @JoinColumn(name = "productId")
+    private Product product;
 
 }

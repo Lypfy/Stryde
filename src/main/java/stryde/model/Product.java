@@ -34,6 +34,8 @@ public class Product implements Serializable {
     @JoinColumn(name = "brandId")
     private Brand brands;
 
+    @OneToMany(mappedBy = "product", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<ProductVariant> productVariants;
 
 
 }

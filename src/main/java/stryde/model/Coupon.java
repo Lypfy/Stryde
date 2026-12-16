@@ -24,7 +24,7 @@ public class Coupon implements Serializable {
     private int quantity;
 
     @ManyToOne
-    @JoinColumn(name = "orderID")
+    @JoinColumn(name = "orderId")
     private Order order;
 
 
