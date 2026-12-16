@@ -6,10 +6,12 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import stryde.enums.user.RegisterResult;
 import stryde.model.User;
 import stryde.service.UserService;
 
 import java.io.IOException;
+import java.util.Map;
 
 @WebServlet("/user")
 public class UserController extends HttpServlet {
@@ -19,13 +21,13 @@ public class UserController extends HttpServlet {
     public void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String action = request.getParameter("action");
-        String url = "/home.html";
+        String url = "/home.jsp";
         if (action == null) {
             action = "join";
         }
 
         if (action.equals("join")) {
-            url = "/home.html";
+            url = "/home.jsp";
         }
         else if (action.equals("register")) {
             String fullName = request.getParameter("fullName");
@@ -34,8 +36,34 @@ public class UserController extends HttpServlet {
             String phone = request.getParameter("phone");
 
             User user = new User(fullName, email, password, phone);
-            userService.insert(user);
-            request.setAttribute("user", user);
+            Map<String, String> errors = userService.validate(user);
+            if (!errors.isEmpty()) {
+                request.setAttribute("errors", errors);
+                url = "/register.jsp";
+            }
+            else {
+                if (!userService.insert(user)) {
+                    request.setAttribute("message", "System error, please try again!");
+                    url = "/register.jsp";
+                }
+                else {
+                    request.setAttribute("message", "Registration successful!");
+                    url = "/home.jsp";
+                }
+            }
+        }
+        else if (action.equals("login")) {
+            String email = request.getParameter("email");
+            String password = request.getParameter("password");
+
+            if (userService.login(email, password)) {
+                request.setAttribute("message", "Đăng nhập thành công");
+                url = "/home.jsp";
+            }
+            else {
+                request.setAttribute("message", "Đăng nhập thất bại");
+            }
+
 
         }
         getServletContext()
