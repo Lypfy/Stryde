@@ -14,7 +14,8 @@ import java.math.BigDecimal;
 public class ProductVariant implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long variantId;
+    private Integer variantId;
+
     @Column(precision = 12, scale = 2)
     private BigDecimal priceAdjustment;
 
@@ -26,15 +27,11 @@ public class ProductVariant implements Serializable {
     @JoinColumn(name = "sizeId")
     private Size size;
 
-    @OneToOne
-    @JoinColumn(name = "imageId" , unique = true)
-    private ProductImage productImage;
-
-    @OneToOne(mappedBy = "productVariant")
-    private LineItem lineItem;
-
     @ManyToOne
     @JoinColumn(name = "productId")
     private Product product;
 
+    @OneToOne
+    @JoinColumn(name = "imageId", unique = true)
+    private ProductImage productImage;
 }

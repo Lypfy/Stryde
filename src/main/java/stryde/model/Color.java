@@ -14,14 +14,8 @@ import java.util.List;
 public class Color implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long colorId;
+    private Integer colorId;
+
     private String name;
     private String hexCode;
-
-    @OneToMany(mappedBy = "color", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<ProductVariant> productVariants;
-
-
-
-
 }

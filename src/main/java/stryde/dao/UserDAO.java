@@ -1,13 +1,11 @@
 package stryde.dao;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.*;
 import stryde.model.User;
 import stryde.util.DBUtil;
 
 public class UserDAO {
-    public void insert(User user) {
+    public boolean insert(User user) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -18,9 +16,52 @@ public class UserDAO {
         catch(Exception e) {
             System.out.println(e);
             trans.rollback();
+            return false;
         }
         finally {
             em.close();
         }
+        return true;
+    }
+
+    public boolean existEmail(String email) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        String qString = "SELECT u FROM User u " + "WHERE u.email = :email";
+        TypedQuery<User> q = em.createQuery(qString, User.class);
+        q.setParameter("email", email);
+        User user = null;
+        try {
+            user = q.getSingleResult();
+        }
+        catch (NoResultException e ) {
+            System.out.println(e);
+        }
+        finally {
+            em.close();
+        }
+        return user != null;
+    }
+
+
+    public boolean login(String email, String password) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        String qString = "SELECT u FROM User u "
+                + "WHERE u.email = :email "
+                + "AND u.password = :password";
+        TypedQuery<User> q = em.createQuery(qString, User.class);
+        q.setParameter("email", email);
+        q.setParameter("password", password);
+        User user = null;
+        try {
+            user = q.getSingleResult();
+        }
+        catch (NoResultException e) {
+            System.out.println(e);
+            return false;
+        }
+        finally {
+            em.close();
+        }
+        return user != null;
     }
 }

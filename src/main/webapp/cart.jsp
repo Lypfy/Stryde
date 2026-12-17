@@ -50,6 +50,7 @@
                                 </div>
                             </td>
                             <td>
+<<<<<<< HEAD:src/main/webapp/cart.jsp
                                 <form class="qty-control" action = "cart" mathod = "post">
                                     <input type = "hidden" name = "userId" value = "${Cart.userId}">
 
@@ -63,6 +64,23 @@
                                            value="${LineItem.quantity}">
 
                                     <button type="submit" class="qty-btn" name="action" value="up">+</button>
+=======
+                                <form class="qty-control" action="cart" method="post">
+                                    <input type="hidden" name="itemId" value="1">
+
+                                    <!-- Nút mặc định đứng đầu: bắt sự kiện nhấn Enter khi gõ trong ô input -->
+                                    <button type="submit" name="action" value="update" hidden></button>
+
+                                    <button type="submit" name="action" value="down" class="qty-btn">−</button>
+
+                                    <input type="number"
+                                           class="qty-value"
+                                           name="quantity"
+                                           value="${lineItem.quantity}"
+                                           min="1">
+
+                                    <button type="submit" name="action" value="up" class="qty-btn">+</button>
+>>>>>>> 39687a35eaa110d934bc56304830cb47e71b088d:src/main/webapp/cart.html
                                 </form>
                             </td>
                             <td class="cart-unit-price">3.347.400đ</td>
