@@ -1,0 +1,86 @@
+package stryde.dao;
+
+import jakarta.persistence.*;
+import stryde.model.LineItem;
+import stryde.util.DBUtil;
+
+public class LineItemDAO {
+    public void down(Long LineItemId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
+        String qString = "UPDATE LineItem SET quantity = quantity - 1 WHERE LineItem.lineItemId = :lineItemId";
+        Query query = em.createQuery(qString);
+        query.setParameter("lineItemId", LineItemId);
+
+        try {
+            trans.begin();
+            query.executeUpdate();
+            trans.commit();
+        }catch (Exception e) {
+            trans.rollback();
+            System.out.println(e);
+        }finally {
+            em.close();
+        }
+    }
+
+    public void up(Long LineItemId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
+        String qString = "UPDATE LineItem SET quantity = quantity + 1 WHERE LineItem.lineItemId = :lineItemId";
+        Query query = em.createQuery(qString);
+        query.setParameter("lineItemId", LineItemId);
+
+        try {
+            trans.begin();
+            query.executeUpdate();
+            trans.commit();
+        }catch (Exception e) {
+            trans.rollback();
+            System.out.println(e);
+        }finally {
+            em.close();
+        }
+    }
+
+    public void updateQuantity(Long LineItemId, Integer quantity) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        String qString = "UPDATE LineItem SET quantity = :quantity WHERE LineItem.lineItemId = :lineItemId";
+        Query query = em.createQuery(qString);
+        query.setParameter("quantity", quantity);
+        query.setParameter("lineItemId", LineItemId);
+
+        try {
+            trans.begin();
+            query.executeUpdate();
+            trans.commit();
+        }catch (Exception e) {
+            trans.rollback();
+            System.out.println(e);
+        }finally {
+            em.close();
+        }
+
+    }
+
+    public boolean lineItemIdExist(Long lineItemId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        String qString = "SELECT lt.lineItemId FROM LineItem lt WHERE lt.lineItemId = :lineItemId";
+        TypedQuery<LineItem> query = em.createQuery(qString, LineItem.class);
+        query.setParameter("lineItemId", lineItemId);
+
+        LineItem lineItem = null;
+        try {
+            lineItem = query.getSingleResult();
+        }catch (NoResultException e) {
+            System.out.println(e);
+        }finally {
+            em.close();
+        }
+        return lineItem != null;
+    }
+
+}

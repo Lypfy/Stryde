@@ -18,4 +18,8 @@ public class Cart {
     @OneToMany(mappedBy = "cart" , fetch = FetchType.EAGER , cascade = CascadeType.ALL)
     private List<LineItem> lineItems;
 
+    @OneToOne
+    @JoinColumn(name = "userId")
+    private User user;
+
 }

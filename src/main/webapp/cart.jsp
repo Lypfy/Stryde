@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="vi">
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
 <head>
     <meta charset="UTF-8">
@@ -51,12 +51,18 @@
                             </td>
                             <td>
                                 <form class="qty-control" action = "cart" mathod = "post">
-                                    <input type = "hidden" name = "itemId" value = "1">
-                                    <input type = "hidden" name ="action" value = "down">
-                                    <button type="button" class="qty-btn">−</button>
-                                    <span class="qty-value" name = "quantity">1</span>
-                                    <input type = "hidden" name = "action" value = "up">
-                                    <button type="button" class="qty-btn">+</button>
+                                    <input type = "hidden" name = "userId" value = "${Cart.userId}">
+
+                                    <input type="hidden" name="lineItemId" value="${LineItem.lineItemsId}">
+
+                                    <button type="submit" class="qty-btn" name="action" value="down">−</button>
+
+                                    <span class="qty-value">${LineItem.quantity}</span>
+
+                                    <input type="hidden" name="quantity"
+                                           value="${LineItem.quantity}">
+
+                                    <button type="submit" class="qty-btn" name="action" value="up">+</button>
                                 </form>
                             </td>
                             <td class="cart-unit-price">3.347.400đ</td>
