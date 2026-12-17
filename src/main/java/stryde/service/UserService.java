@@ -14,14 +14,9 @@ public class UserService {
         return userDAO.insert(user);
     }
 
-    public LoginResult login(String email, String password) {
-        if (!userDAO.existEmail(email)) {
-            return LoginResult.EMAIL_NOT_EXIST;
-        }
-        else if (!userDAO.login(email, password)) {
-            return LoginResult.FAILED;
-        }
-        return LoginResult.SUCCESS;
+    public User login(String email, String password) {
+
+        return userDAO.login(email, password);
     }
 
     private boolean isValidPhone(String phone) {
@@ -39,7 +34,7 @@ public class UserService {
             errors.put("email", "This email is already registered!");
         }
 
-        if(user.getPassword() == null && user.getPassword().length() < 8) {
+        if(user.getPassword() == null || user.getPassword().length() < 8) {
             errors.put("password", "Password must be at least 8 characters long!");
         }
 
@@ -47,7 +42,7 @@ public class UserService {
             errors.put("password", "Password must not exceed 64 characters!");
         }
 
-        if (user.getPhone() == null && !isValidPhone(user.getPhone())) {
+        if (user.getPhone() == null || !isValidPhone(user.getPhone())) {
             errors.put("phone", "Invalid phone number!");
         }
 

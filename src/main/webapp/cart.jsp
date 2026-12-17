@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Giỏ hàng của bạn</title>
-    <link rel="stylesheet" href="view/styles/cart.css">
+    <link rel="stylesheet" href="styles/cart.css">
 </head>
 
 <body>

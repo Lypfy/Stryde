@@ -2,12 +2,10 @@ package stryde.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.*;
 
 import stryde.enums.user.LoginResult;
-import stryde.enums.user.RegisterResult;
+
 import stryde.model.User;
 import stryde.service.UserService;
 
@@ -56,23 +54,22 @@ public class UserController extends HttpServlet {
         else if (action.equals("login")) {
             String email = request.getParameter("email");
             String password = request.getParameter("password");
-            LoginResult result = userService.login(email, password);
-            String message = null;
-            switch (result) {
-                case SUCCESS -> {
-                    url = "/home.jsp";
-                    message = "Login successfully";
-                }
-                case EMAIL_NOT_EXIST -> {
-                    url = "/login.jsp";
-                    message = "Email not found";
-                }
-                case FAILED -> {
-                    url = "/login.jsp";
-                    message = "Login failed";
-                }
+            User user = userService.login(email, password);
+
+            if (user != null) {
+                // Có thể tạo session và khiến server gửi cookie JSESSIONID
+                HttpSession session = request.getSession();
+                request.changeSessionId();
+                session.setAttribute("userId", String.valueOf(user.getUserId()));
+                // Hết hạn sau 1 tuần không có request được tính là truy cập session.
+                session.setMaxInactiveInterval(60 * 60 * 24 * 7);
+                response.sendRedirect(request.getContextPath()+ "/home.jsp");
+
             }
-            request.setAttribute("message", message);
+            else {
+                request.setAttribute("message", "Login Failed");
+                url = "/login.jsp";
+            }
         }
         getServletContext()
                 .getRequestDispatcher(url)

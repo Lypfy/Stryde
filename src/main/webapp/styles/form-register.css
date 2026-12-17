@@ -1,0 +1,132 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 40px 16px;
+    background: #f5f5f5;
+    color: #222;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.form-container {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.form-container h1 {
+    margin: 0 0 24px;
+    font-size: 26px;
+    text-align: center;
+}
+
+.form-register {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-register input {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 16px;
+    background: #fff;
+}
+
+.form-register input::placeholder {
+    color: #777;
+    font-size: 14px;
+}
+
+.form-register input:focus {
+    border-color: #333;
+    outline: 2px solid #ddd;
+    outline-offset: 2px;
+}
+
+.form-register label {
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.form-register input + label,
+.form-register small + label,
+.form-register .field-error + label {
+    margin-top: 16px;
+}
+
+.form-register small,
+.field-error {
+    display: block;
+    margin-top: 6px;
+    color: #b91c1c;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.form-register input[aria-invalid="true"] {
+    border-color: #b91c1c;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+.checkbox-group input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 3px 0 0;
+    accent-color: #222;
+    cursor: pointer;
+}
+
+.checkbox-group label {
+    cursor: pointer;
+}
+
+.btn-register {
+    width: 100%;
+    border: 0;
+    border-radius: 4px;
+    padding: 12px;
+    color: #fff;
+    background: #222;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-register:hover {
+    background: #444;
+}
+
+.btn-register:focus-visible,
+.checkbox-group input:focus-visible {
+    outline: 2px solid #555;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 24px 16px;
+    }
+
+    .form-container {
+        padding: 24px 20px;
+    }
+}

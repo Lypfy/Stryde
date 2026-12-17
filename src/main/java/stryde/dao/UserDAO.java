@@ -43,7 +43,7 @@ public class UserDAO {
     }
 
 
-    public boolean login(String email, String password) {
+    public User login(String email, String password) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         String qString = "SELECT u FROM User u "
                 + "WHERE u.email = :email "
@@ -57,11 +57,11 @@ public class UserDAO {
         }
         catch (NoResultException e) {
             System.out.println(e);
-            return false;
+            return null;
         }
         finally {
             em.close();
         }
-        return user != null;
+        return user;
     }
 }
