@@ -1,11 +1,15 @@
-<html>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html>
+<html lang="vi">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Stryde - Trang chủ</title>
-    <link rel="stylesheet" href="styles/home-animated.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/home.css" />
   </head>
   <body>
+    <c:import url="header.jsp"/>
     <main class="home-page">
       <section class="home-hero">
         <div class="hero-content">
@@ -169,5 +173,6 @@
         </div>
       </section>
     </main>
+    <c:import url="footer.html"/>
   </body>
 </html>

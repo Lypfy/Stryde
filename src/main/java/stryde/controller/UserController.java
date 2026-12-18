@@ -4,10 +4,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 
-import stryde.enums.user.LoginResult;
-
+import stryde.enums.user.PasswordResult;
 import stryde.model.User;
 import stryde.service.UserService;
+import stryde.util.MailUtil;
 
 import java.io.IOException;
 import java.util.Map;
@@ -60,16 +60,135 @@ public class UserController extends HttpServlet {
                 // Có thể tạo session và khiến server gửi cookie JSESSIONID
                 HttpSession session = request.getSession();
                 request.changeSessionId();
-                session.setAttribute("userId", String.valueOf(user.getUserId()));
+                session.setAttribute("userId", user.getUserId());
                 // Hết hạn sau 1 tuần không có request được tính là truy cập session.
                 session.setMaxInactiveInterval(60 * 60 * 24 * 7);
                 response.sendRedirect(request.getContextPath()+ "/home.jsp");
-
+                return;
             }
             else {
                 request.setAttribute("message", "Login Failed");
                 url = "/login.jsp";
             }
+        }
+        else if (action.equals("forgotPassword")) {
+            String email = request.getParameter("email");
+            String password = request.getParameter("password");
+            PasswordResult password_result = userService.isValidPassword(password);
+            email = (email != null) ? email.trim() : "";
+            String message = null;
+            if (email.isEmpty()) {
+                message = "Please enter your email.";
+                url = "/forgot-password.jsp";
+            }
+            else if (password_result != PasswordResult.SUCCESS) {
+                url = "/forgot-password.jsp";
+                if (password_result == PasswordResult.TOO_SHORT) {
+                    message = "Password must be at least 8 characters long!";
+                }
+                else {
+                    message = "Password must not exceed 64 characters!";
+                }
+            }
+            else if (!userService.existEmail(email)) {
+                message = "Email not available";
+                url = "/forgot-password.jsp";
+            }
+            else {
+                try {
+                    MailUtil resend = new MailUtil();
+                    resend.sendOtp(request, email);
+
+                    HttpSession session = request.getSession();
+                    session.setAttribute("resetEmail", email);
+                    session.setAttribute("resetPassword", password);
+
+                    url = "/verify-otp.jsp";
+                } catch (Exception e) {
+                    System.out.println(e);
+                    message = "Send OTP failed";
+                    url = "/forgot-password.jsp";
+                }
+            }
+            request.setAttribute("message", message);
+        }
+        else if (action.equals("verifyOTP")) {
+            String otp = request.getParameter("otpValue");
+            String message = null;
+            HttpSession session = request.getSession(false);
+            Long expiresAt = session == null
+                    ? null
+                    : (Long) session.getAttribute("otpExpiresAt");
+
+            if (session == null) {
+                message = "Session expired. Please request a new OTP.";
+                url = "/forgot-password.jsp";
+            }
+            else if (expiresAt == null || System.currentTimeMillis() >= expiresAt) {
+                session.removeAttribute("otp");
+                session.removeAttribute("otpExpiresAt");
+                session.removeAttribute("resetEmail");
+                session.removeAttribute("resetPassword");
+                url = "/forgot-password.jsp";
+            }
+
+            else if (otp == null || !otp.equals(session.getAttribute("otp"))) {
+                message = "Wrong OTP";
+                url = "/verify-otp.jsp";
+            }
+            else {
+                String email = (String) session.getAttribute("resetEmail");
+                String password = (String) session.getAttribute("resetPassword");
+
+                if (email == null || password == null) {
+                    message = "Please repeat the forgot password step.";
+                    url = "/forgot-password.jsp";
+                }
+                else if (userService.updatePassword(email, password)) {
+                    // Đổi thành công thì xóa thông tin dùng để đặt lại mật khẩu
+                    session.removeAttribute("otp");
+                    session.removeAttribute("resetEmail");
+                    session.removeAttribute("resetPassword");
+                    session.removeAttribute("otpExpiresAt");
+
+                    message = "Update password successfully";
+                    url = "/login.jsp";
+                }
+                else {
+                    message = "Unable to change password. Please try again.";
+                    url = "/verify-otp.jsp";
+                }
+            }
+            request.setAttribute("message", message);
+        }
+        else if (action.equals("resendOTP")) {
+            HttpSession session = request.getSession(false);
+            String message = null;
+            if (session == null) {
+                url = "/forgot-password.jsp";
+            }
+            else {
+                String email = (String) session.getAttribute("resetEmail");
+                String password = (String) session.getAttribute("resetPassword");
+                if (email == null || password == null) {
+                    message = "Please repeat the forgot password step.";
+                    url = "/forgot-password.jsp";
+                }
+                else {
+                    try {
+                        MailUtil mailUtil = new MailUtil();
+                        mailUtil.sendOtp(request, email);
+                        url = "/verify-otp.jsp";
+                    }
+                    catch (Exception e) {
+                        System.out.println(e);
+                        message = "Send OTP failed";
+                        url = "/forgot-password.jsp";
+                    }
+
+                }
+            }
+
         }
         getServletContext()
                 .getRequestDispatcher(url)

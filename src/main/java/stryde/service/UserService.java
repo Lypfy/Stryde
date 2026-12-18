@@ -1,8 +1,7 @@
 package stryde.service;
 
-import lombok.extern.java.Log;
 import stryde.dao.UserDAO;
-import stryde.enums.user.LoginResult;
+import stryde.enums.user.PasswordResult;
 import stryde.model.User;
 
 import java.util.HashMap;
@@ -15,7 +14,10 @@ public class UserService {
     }
 
     public User login(String email, String password) {
-
+        if (email == null || email.isBlank() 
+            || password == null || password.isEmpty()) {
+                return null;
+            } 
         return userDAO.login(email, password);
     }
 
@@ -28,8 +30,23 @@ public class UserService {
     }
 
     public Map<String, String> validate(User user) {
+        String fullName = user.getFullName();
+        String email = user.getEmail();
+        String phone = user.getPhone();
+
+        fullName = fullName == null ? "" : fullName.trim();
+        email = email == null ? "" : email.trim();
+        phone = phone == null ? "" : phone.trim();
+
+        user.setFullName(fullName);
+        user.setEmail(email);
+        user.setPhone(phone);
+
         Map<String, String> errors = new HashMap<>();
 
+        if (fullName.isEmpty()) {
+            errors.put("fullName", "Vui lòng nhập họ tên.");
+        }
         if (userDAO.existEmail(user.getEmail())) {
             errors.put("email", "This email is already registered!");
         }
@@ -47,5 +64,23 @@ public class UserService {
         }
 
         return errors;
+    }
+
+    public boolean existEmail(String email) {
+        return userDAO.existEmail(email);
+    }
+
+    public boolean updatePassword(String email, String password) {
+        return userDAO.updatePassword(email, password);
+    }
+
+    public PasswordResult isValidPassword(String password) {
+        if(password == null || password.length() < 8) {
+           return PasswordResult.TOO_SHORT;
+        }
+        else if (password.length() > 64) {
+            return PasswordResult.TOO_LONG;
+        }
+        return PasswordResult.SUCCESS;
     }
 }

@@ -18,12 +18,19 @@
 <body>
 <div class="form-container">
   <h1> Tạo tài khoản </h1>
+  <c:if test="${not empty message}">
+    <p><c:out value="${message}"/></p>
+  </c:if>
   <form action="user" method="post">
     <input type="hidden" name="action" value="register">
     <div class="form-register">
       <label>Họ và tên</label>
       <input type="text" name="fullName" placeholder="Nhập họ và tên" required>
-
+      <c:if test="${not empty errors.fullName}">
+        <small>
+          <c:out value="${errors.fullName}"/>
+        </small>
+      </c:if>
       <label>Email</label>
       <input type="email" name="email" placeholder="Nhập Email của bạn" required>
       <c:if test="${not empty errors.email}">
@@ -41,7 +48,7 @@
       </c:if>
 
       <label>Số điện thoại</label>
-      <input type="text" name="phone">
+      <input type="tel" name="phone">
       <c:if test="${not empty errors.phone}">
         <small>
          <c:out value="${errors.phone}"/>
