@@ -21,7 +21,7 @@
             <property name="jakarta.persistence.jdbc.password" value="helloworldandeveryonee"/>
 
             <property name="jakarta.persistence.schema-generation.database.action"
-                      value="drop-and-create"/>
+                      value="none"/>
 
             <!-- Connection pool của EclipseLink -->
             <property name="eclipselink.connection-pool.default.initial" value="2"/>

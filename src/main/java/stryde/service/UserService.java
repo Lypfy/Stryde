@@ -83,4 +83,36 @@ public class UserService {
         }
         return PasswordResult.SUCCESS;
     }
+
+    public User getUserById(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        return userDAO.getUserById(userId);
+
+    }
+
+    public PasswordResult changePassword(String currentPassword, String newPassword, String confirmPassword, Long userId) {
+        User user = getUserById(userId);
+        if (user == null) {
+            return PasswordResult.USER_NOT_FOUND;
+        }
+        if (currentPassword == null || currentPassword.isEmpty()
+                || newPassword == null || newPassword.isEmpty()
+                || confirmPassword == null || confirmPassword.isEmpty()) {
+            return PasswordResult.MISSING_FIELDS;
+        }
+        if (!currentPassword.equals(user.getPassword())) {
+            return PasswordResult.CURRENTPASSWORD_WRONG;
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            return PasswordResult.CONFIRMPASSWORD_WRONG;
+        }
+        PasswordResult result = isValidPassword(newPassword);
+        if (result != PasswordResult.SUCCESS) {
+            return result;
+        }
+        return updatePassword(user.getEmail(), newPassword)
+                ? PasswordResult.SUCCESS : PasswordResult.UPDATE_FAILED;
+    }
 }

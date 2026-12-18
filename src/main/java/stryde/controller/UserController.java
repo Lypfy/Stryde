@@ -165,6 +165,7 @@ public class UserController extends HttpServlet {
             HttpSession session = request.getSession(false);
             String message = null;
             if (session == null) {
+                message = "Session expired. Please request a new OTP.";
                 url = "/forgot-password.jsp";
             }
             else {
@@ -189,6 +190,56 @@ public class UserController extends HttpServlet {
                 }
             }
 
+        }
+        else if (action.equals("changePassword")) {
+            HttpSession session = request.getSession(false);
+
+            if (session == null || session.getAttribute("userId") == null) {
+                response.sendRedirect(request.getContextPath() + "/login.jsp");
+                return;
+            }
+
+            Long userId = (Long) session.getAttribute("userId");
+            String currentPassword = request.getParameter("currentPassword");
+            String newPassword = request.getParameter("newPassword");
+            String confirmPassword = request.getParameter("confirmPassword");
+
+            String message;
+            PasswordResult result = userService.changePassword(
+                    currentPassword, newPassword, confirmPassword, userId);
+
+            if (result == PasswordResult.USER_NOT_FOUND) {
+                session.invalidate();
+                response.sendRedirect(request.getContextPath() + "/login.jsp");
+                return;
+            }
+
+            switch (result) {
+                case MISSING_FIELDS:
+                    message = "Please fill in all password fields.";
+                    break;
+                case CURRENTPASSWORD_WRONG:
+                    message = "Current password is incorrect.";
+                    break;
+                case CONFIRMPASSWORD_WRONG:
+                    message = "Password confirmation does not match.";
+                    break;
+                case TOO_SHORT:
+                    message = "Password must be at least 8 characters long.";
+                    break;
+                case TOO_LONG:
+                    message = "Password must not exceed 64 characters.";
+                    break;
+                case SUCCESS:
+                    request.changeSessionId();
+                    message = "Password changed successfully.";
+                    break;
+                default:
+                    message = "Unable to change password. Please try again.";
+            }
+
+            request.setAttribute("changePasswordMessage", message);
+            url = "/home.jsp";
         }
         getServletContext()
                 .getRequestDispatcher(url)

@@ -42,6 +42,7 @@
 
             <div class="user-dropdown">
               <a href="#">Cập nhật thông tin cá nhân</a>
+              <a href="#change-password-modal">Đổi mật khẩu</a>
               <a href="#" class="user-logout">Đăng xuất</a>
             </div>
           </details>
@@ -61,3 +62,6 @@
     </div>
   </div>
 </header>
+<c:if test="${not empty sessionScope.userId}">
+  <jsp:include page="/change-password-modal.jsp" />
+</c:if>

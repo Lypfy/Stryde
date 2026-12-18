@@ -17,6 +17,12 @@
         <lombok.version>1.18.38</lombok.version>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
         <!--   Servlet API 6.0 tương thích với Tomcat 10.1   -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
@@ -63,6 +69,12 @@
             <groupId>com.resend</groupId>
             <artifactId>resend-java</artifactId>
             <version>4.34.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
         </dependency>
     </dependencies>
     <build>

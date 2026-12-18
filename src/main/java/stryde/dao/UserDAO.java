@@ -92,4 +92,23 @@ public class UserDAO {
             em.close();
         }
     }
+
+    public User getUserById(Long userId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        String qString = "SELECT u FROM User u " + "WHERE u.userId = :userId ";
+        TypedQuery<User> q = em.createQuery(qString, User.class);
+        q.setParameter("userId", userId);
+        User user = null;
+        try {
+            user = q.getSingleResult();
+        }
+        catch (NoResultException e) {
+            System.out.println(e);
+            return null;
+        }
+        finally {
+            em.close();
+        }
+        return user;
+    }
 }
