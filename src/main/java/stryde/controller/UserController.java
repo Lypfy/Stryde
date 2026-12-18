@@ -137,6 +137,7 @@ public class UserController extends HttpServlet {
                 url = "/forgot-password.jsp";
             }
             else if (expiresAt == null || System.currentTimeMillis() >= expiresAt) {
+                message = "OTP expired. Please request a new OTP.";
                 session.removeAttribute("otp");
                 session.removeAttribute("otpExpiresAt");
                 session.removeAttribute("resetEmail");
@@ -201,7 +202,7 @@ public class UserController extends HttpServlet {
 
                 }
             }
-
+            request.setAttribute("message", message);
         }
         else if (action.equals("changePassword")) {
             HttpSession session = request.getSession(false);

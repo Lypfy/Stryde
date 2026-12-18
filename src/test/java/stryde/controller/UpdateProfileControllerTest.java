@@ -38,6 +38,7 @@ public class UpdateProfileControllerTest {
         session = proxy(HttpSession.class, (p, method, args) -> {
             switch (method.getName()) {
                 case "getAttribute": return sessionValues.get(args[0]);
+                case "removeAttribute": sessionValues.remove(args[0]); return null;
                 case "setAttribute": sessionValues.put((String) args[0], args[1]); return null;
                 case "invalidate": invalidated = true; sessionValues.clear(); return null;
                 default: return null;
@@ -151,6 +152,47 @@ public class UpdateProfileControllerTest {
         controller.doPost(request, response);
         assertLoginRedirect();
         assertEquals(0, service.calls);
+    }
+
+    @Test
+    public void expiredOtpShowsMessageAndClearsResetData() throws Exception {
+        parameters.put("action", "verifyOTP");
+        parameters.put("otpValue", "123456");
+        sessionValues.put("otp", "123456");
+        sessionValues.put("otpExpiresAt", System.currentTimeMillis() - 1000);
+        sessionValues.put("resetEmail", "user@example.com");
+        sessionValues.put("resetPassword", "LocalReset-2026!");
+        controller.doPost(request, response);
+        assertEquals("/forgot-password.jsp", forwarded);
+        assertEquals("OTP expired. Please request a new OTP.", attributes.get("message"));
+        for (String key : new String[]{"otp", "otpExpiresAt", "resetEmail", "resetPassword"}) {
+            assertFalse(sessionValues.containsKey(key));
+        }
+        assertEquals(Long.valueOf(7), sessionValues.get("userId"));
+    }
+
+    @Test
+    public void missingOtpExpiryShowsMessage() throws Exception {
+        parameters.put("action", "verifyOTP");
+        controller.doPost(request, response);
+        assertEquals("OTP expired. Please request a new OTP.", attributes.get("message"));
+    }
+
+    @Test
+    public void resendWithoutResetContextShowsInstruction() throws Exception {
+        parameters.put("action", "resendOTP");
+        controller.doPost(request, response);
+        assertEquals("/forgot-password.jsp", forwarded);
+        assertEquals("Please repeat the forgot password step.", attributes.get("message"));
+    }
+
+    @Test
+    public void resendWithoutSessionShowsExpiry() throws Exception {
+        parameters.put("action", "resendOTP");
+        session = null;
+        controller.doPost(request, response);
+        assertEquals("/forgot-password.jsp", forwarded);
+        assertEquals("Session expired. Please request a new OTP.", attributes.get("message"));
     }
 
     private void assertUnchangedSession() {

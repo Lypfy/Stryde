@@ -11,6 +11,9 @@
   <body>
     <c:import url="header.jsp"/>
     <main class="home-page">
+      <c:if test="${not empty requestScope.message}">
+        <p class="home-message" role="status"><c:out value="${requestScope.message}" /></p>
+      </c:if>
       <section class="home-hero">
         <div class="hero-content">
           <span class="eyebrow">STRYDE ESSENTIALS / 2025</span>

@@ -7,9 +7,14 @@ import stryde.model.User;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.mindrot.jbcrypt.BCrypt;
 
 public class UserService {
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+            "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
+                    + "@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+                    + "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$");
     private final UserDAO userDAO = new UserDAO();
 
     public boolean insert(User user) {
@@ -50,7 +55,13 @@ public class UserService {
         if (fullName.isEmpty()) {
             errors.put("fullName", "Vui lòng nhập họ tên.");
         }
-        if (userDAO.existEmail(user.getEmail())) {
+        if (email.isEmpty()) {
+            errors.put("email", "Please enter your email.");
+        }
+        else if (email.length() > 254 || !EMAIL_PATTERN.matcher(email).matches()) {
+            errors.put("email", "Please enter a valid email address.");
+        }
+        else if (userDAO.existEmail(email)) {
             errors.put("email", "This email is already registered!");
         }
 
