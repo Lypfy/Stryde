@@ -58,10 +58,19 @@ public class BrandDAO {
     }
     public List<Brand> findAll() {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        List<Brand> brands = null;
         try {
-            return em.createQuery("Select b from Brand b", Brand.class).getResultList();
+            return em.createQuery("Select b from Brand b ORDER BY b.name ASC", Brand.class).getResultList();
         } finally {
+            em.close();
+        }
+    }
+    public List<Brand> searchByName(String keyword) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            return em.createQuery("SELECT b FROM Brand b WHERE LOWER(b.name) LIKE LOWER(:kw) ORDER BY b.name ASC", Brand.class)
+                    .setParameter("kw", "%" + keyword + "%")
+                    .getResultList();
+        }  finally {
             em.close();
         }
     }

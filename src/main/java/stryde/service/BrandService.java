@@ -3,13 +3,18 @@ package stryde.service;
 import stryde.dao.BrandDAO;
 import stryde.model.Brand;
 
+import java.util.List;
+
 public class BrandService {
     private final BrandDAO brandDAO = new BrandDAO();
-    public void insertBrand(String name, String logoUrl) {
+    private String cleanAndValidateBrandName(String name) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Tên thương hiệu không được để trống!");
         }
-        String cleanName = name.trim();
+        return name.trim();
+    }
+    public void insertBrand(String name, String logoUrl) {
+        String cleanName = cleanAndValidateBrandName(name);
         if (brandDAO.isExistByName(cleanName)){
             throw new IllegalArgumentException("Thương hiệu " + cleanName + " đã tồn tại!");
         }
@@ -19,23 +24,29 @@ public class BrandService {
         brandDAO.insert(brand);
     }
     public void updateBrand(Long brandId, String name, String logoUrl) {
-        BrandDAO brandDAO = new BrandDAO();
-        if (brandId == null || brandId.intValue() <= 0) {
+        if (brandId == null || brandId <= 0) {
             throw new IllegalArgumentException("ID thương hiệu không hợp lệ!");
         }
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Tên thương hiệu không được để trống");
-        }
+        String cleanName = cleanAndValidateBrandName(name);
         Brand existing =  brandDAO.findById(brandId);
         if (existing == null) {
             throw new IllegalArgumentException("Không tìm thấy thương hiệu!");
         }
-        String cleanName = name.trim();
         if (!cleanName.equalsIgnoreCase(existing.getName()) && brandDAO.isExistByName(cleanName)) {
             throw new IllegalArgumentException("Thương hiệu " + cleanName + " đã tồn tại!");
         }
         existing.setName(cleanName);
         existing.setLogoUrl(logoUrl != null ? logoUrl.trim() : null);
         brandDAO.update(existing);
+    }
+    public List<Brand> getBrands(String keyword) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return brandDAO.findAll();
+        } else {
+            return brandDAO.searchByName(keyword.trim());
+        }
+    }
+    public  Brand getBrandById(Long brandId) {
+        return brandDAO.findById(brandId);
     }
 }
