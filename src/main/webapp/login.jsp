@@ -27,14 +27,14 @@
         <input type="checkbox" id="rememberMe" name="rememberMe" value="false">
         <label for="rememberMe">Ghi nhớ đăng nhập</label>
       </div>
-      <a href="forgotPassword.jsp"><b>Quên mật khẩu?</b></a>
+      <a href="forgot-password.jsp"><b>Quên mật khẩu?</b></a>
     </div>
 
     <input type="submit" name="login" value="Đăng nhập" class="btn-login">
   </form>
   <div class="register-prompt">
     <span>Bạn chưa có tài khoản?</span>
-    <a href="view/register.html">Register now</a>
+    <a href="register.jsp">Register now</a>
   </div>
 </div>
 </body>

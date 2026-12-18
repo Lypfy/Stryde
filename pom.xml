@@ -58,6 +58,12 @@
             <version>${lombok.version}</version>
             <scope>provided</scope>
         </dependency>
+
+        <dependency>
+            <groupId>com.resend</groupId>
+            <artifactId>resend-java</artifactId>
+            <version>4.34.0</version>
+        </dependency>
     </dependencies>
     <build>
         <finalName>productStryde-1.0-SNAPSHOT</finalName>

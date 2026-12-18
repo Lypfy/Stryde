@@ -64,4 +64,32 @@ public class UserDAO {
         }
         return user;
     }
+
+    public boolean updatePassword(String email, String password) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
+        try {
+            trans.begin();
+
+            String qString = "UPDATE User u SET u.password = :password "
+                    + "WHERE u.email = :email";
+
+            Query q = em.createQuery(qString);
+            q.setParameter("password", password);
+            q.setParameter("email", email);
+
+            int count = q.executeUpdate();
+            
+            trans.commit();
+            return count > 0;
+        } catch (Exception e) {
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            return false;
+        } finally {
+            em.close();
+        }
+    }
 }
