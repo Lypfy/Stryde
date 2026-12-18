@@ -30,6 +30,14 @@ public class UserController extends HttpServlet {
         if (action.equals("join")) {
             url = "/home.jsp";
         }
+        else if (action.equals("logout")) {
+            HttpSession session = request.getSession(false);
+            if (session != null) {
+                session.invalidate();
+            }
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            return;
+        }
         else if (action.equals("register")) {
             String fullName = request.getParameter("fullName");
             String email = request.getParameter("email");
@@ -265,20 +273,20 @@ public class UserController extends HttpServlet {
                 case SUCCESS:
                     session.setAttribute("fullName", fullName);
                     session.setAttribute("phone", phone);
-                    message = "Cập nhật thông tin thành công.";
+                    message = "Profile updated successfully.";
                     break;
                 case FULLNAME_INVALID:
-                    message = "Vui lòng nhập họ tên từ 1 đến 255 ký tự.";
+                    message = "Full name must be between 1 and 255 characters.";
                     break;
                 case PHONE_INVALID:
-                    message = "Số điện thoại phải gồm 8–15 chữ số.";
+                    message = "Phone number must contain 8–15 digits.";
                     break;
                 case USER_NOT_FOUND:
                     session.invalidate();
                     response.sendRedirect(request.getContextPath() + "/login.jsp");
                     return;
                 default:
-                    message = "Không thể cập nhật thông tin. Vui lòng thử lại.";
+                    message = "Unable to update profile. Please try again.";
             }
 
             request.setAttribute("profileSubmitted", true);

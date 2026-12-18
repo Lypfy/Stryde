@@ -43,7 +43,10 @@
             <div class="user-dropdown">
               <a href="#update-profile-modal">Cập nhật thông tin cá nhân</a>
               <a href="#change-password-modal">Đổi mật khẩu</a>
-              <a href="#" class="user-logout">Đăng xuất</a>
+              <form action="${pageContext.request.contextPath}/user" method="post">
+                <input type="hidden" name="action" value="logout">
+                <button type="submit" class="user-logout">Đăng xuất</button>
+              </form>
             </div>
           </details>
         </c:when>

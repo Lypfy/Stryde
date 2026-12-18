@@ -132,6 +132,27 @@ public class UpdateProfileControllerTest {
         assertLoginRedirect();
     }
 
+    @Test
+    public void logoutClearsEntireSessionAndRedirects() throws Exception {
+        parameters.put("action", "logout");
+        sessionValues.put("otp", "123456");
+        sessionValues.put("resetEmail", "user@example.com");
+        controller.doPost(request, response);
+        assertTrue(invalidated);
+        assertTrue(sessionValues.isEmpty());
+        assertLoginRedirect();
+        assertEquals(0, service.calls);
+    }
+
+    @Test
+    public void logoutWithoutSessionStillRedirects() throws Exception {
+        parameters.put("action", "logout");
+        session = null;
+        controller.doPost(request, response);
+        assertLoginRedirect();
+        assertEquals(0, service.calls);
+    }
+
     private void assertUnchangedSession() {
         assertEquals("Old Name", sessionValues.get("fullName"));
         assertEquals("0123456789", sessionValues.get("phone"));
