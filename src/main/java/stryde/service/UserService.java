@@ -2,13 +2,16 @@ package stryde.service;
 
 import stryde.dao.UserDAO;
 import stryde.enums.user.PasswordResult;
+import stryde.enums.user.UpdateProfileResult;
 import stryde.model.User;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.mindrot.jbcrypt.BCrypt;
 
 public class UserService {
     private final UserDAO userDAO = new UserDAO();
+
     public boolean insert(User user) {
         return userDAO.insert(user);
     }
@@ -102,7 +105,7 @@ public class UserService {
                 || confirmPassword == null || confirmPassword.isEmpty()) {
             return PasswordResult.MISSING_FIELDS;
         }
-        if (!currentPassword.equals(user.getPassword())) {
+        if (!BCrypt.checkpw(currentPassword, user.getPassword())) {
             return PasswordResult.CURRENTPASSWORD_WRONG;
         }
         if (!newPassword.equals(confirmPassword)) {
@@ -114,5 +117,23 @@ public class UserService {
         }
         return updatePassword(user.getEmail(), newPassword)
                 ? PasswordResult.SUCCESS : PasswordResult.UPDATE_FAILED;
+    }
+
+    public UpdateProfileResult updateProfile(Long userId, String fullName, String phone) {
+        User user = getUserById(userId);
+        if (user == null) {
+            return UpdateProfileResult.USER_NOT_FOUND;
+        }
+        fullName = fullName == null ? "" : fullName.trim();
+        phone = phone == null ? "" : phone.trim();
+
+        if (fullName.isEmpty() || fullName.length() > 255) {
+            return UpdateProfileResult.FULLNAME_INVALID;
+        }
+        if (!isValidPhone(phone)) {
+            return UpdateProfileResult.PHONE_INVALID;
+        }
+        return userDAO.updateProfile(userId, fullName, phone)
+                ? UpdateProfileResult.SUCCESS : UpdateProfileResult.FAILED;
     }
 }

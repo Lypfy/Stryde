@@ -2,6 +2,7 @@ package stryde.service;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.mindrot.jbcrypt.BCrypt;
 import stryde.enums.user.PasswordResult;
 import stryde.model.User;
 
@@ -96,7 +97,8 @@ public class UserServiceTest {
     }
 
     private static class TestUserService extends UserService {
-        User user = new User("Test User", "user@example.com", "old-password", "0123456789");
+        User user = new User("Test User", "user@example.com",
+                BCrypt.hashpw("old-password", BCrypt.gensalt(4)), "0123456789");
         int lookups;
         int updates;
         boolean updateSucceeds = true;

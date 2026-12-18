@@ -3,19 +3,25 @@ package stryde.dao;
 import jakarta.persistence.*;
 import stryde.model.User;
 import stryde.util.DBUtil;
-
+import org.mindrot.jbcrypt.BCrypt;
 public class UserDAO {
     public boolean insert(User user) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
+
         try {
+            String salt = BCrypt.gensalt(12);
+            String hashedPassword = BCrypt.hashpw(user.getPassword(), salt);
+            user.setPassword(hashedPassword);
             trans.begin();
             em.persist(user);
             trans.commit();
         }
         catch(Exception e) {
             System.out.println(e);
-            trans.rollback();
+            if (trans.isActive()) {
+                trans.rollback();
+            }
             return false;
         }
         finally {
@@ -33,8 +39,9 @@ public class UserDAO {
         try {
             user = q.getSingleResult();
         }
-        catch (NoResultException e ) {
+        catch (Exception e ) {
             System.out.println(e);
+            return false;
         }
         finally {
             em.close();
@@ -46,23 +53,23 @@ public class UserDAO {
     public User login(String email, String password) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         String qString = "SELECT u FROM User u "
-                + "WHERE u.email = :email "
-                + "AND u.password = :password";
+                + "WHERE u.email = :email ";
         TypedQuery<User> q = em.createQuery(qString, User.class);
         q.setParameter("email", email);
-        q.setParameter("password", password);
+
         User user = null;
         try {
             user = q.getSingleResult();
+            return BCrypt.checkpw(password, user.getPassword())
+                ? user : null;
         }
-        catch (NoResultException e) {
+        catch (Exception e) {
             System.out.println(e);
             return null;
         }
         finally {
             em.close();
         }
-        return user;
     }
 
     public boolean updatePassword(String email, String password) {
@@ -76,7 +83,7 @@ public class UserDAO {
                     + "WHERE u.email = :email";
 
             Query q = em.createQuery(qString);
-            q.setParameter("password", password);
+            q.setParameter("password", BCrypt.hashpw(password, BCrypt.gensalt(12)));
             q.setParameter("email", email);
 
             int count = q.executeUpdate();
@@ -110,5 +117,34 @@ public class UserDAO {
             em.close();
         }
         return user;
+    }
+
+    public boolean updateProfile(Long userId, String fullName, String phone) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
+        try {
+            trans.begin();
+            String qString = "UPDATE User u SET u.fullName = :fullName, u.phone = :phone "
+                    + "WHERE u.userId = :userId";
+            Query q = em.createQuery(qString);
+            q.setParameter("fullName", fullName);
+            q.setParameter("phone", phone);
+            q.setParameter("userId", userId);
+
+            int count = q.executeUpdate();
+            trans.commit();
+            return count > 0;
+        }
+        catch(Exception e) {
+            System.out.println(e);
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            return false;
+        }
+        finally {
+            em.close();
+        }
     }
 }

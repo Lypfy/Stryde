@@ -5,6 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 
 import stryde.enums.user.PasswordResult;
+import stryde.enums.user.UpdateProfileResult;
 import stryde.model.User;
 import stryde.service.UserService;
 import stryde.util.MailUtil;
@@ -19,6 +20,7 @@ public class UserController extends HttpServlet {
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
         String action = request.getParameter("action");
         String url = "/home.jsp";
         if (action == null) {
@@ -61,6 +63,8 @@ public class UserController extends HttpServlet {
                 HttpSession session = request.getSession();
                 request.changeSessionId();
                 session.setAttribute("userId", user.getUserId());
+                session.setAttribute("fullName", user.getFullName());
+                session.setAttribute("phone", user.getPhone());
                 // Hết hạn sau 1 tuần không có request được tính là truy cập session.
                 session.setMaxInactiveInterval(60 * 60 * 24 * 7);
                 response.sendRedirect(request.getContextPath()+ "/home.jsp");
@@ -239,6 +243,48 @@ public class UserController extends HttpServlet {
             }
 
             request.setAttribute("changePasswordMessage", message);
+            url = "/home.jsp";
+        }
+        else if (action.equals("updateProfile")) {
+            HttpSession session = request.getSession(false);
+
+            if (session == null || session.getAttribute("userId") == null) {
+                response.sendRedirect(request.getContextPath() + "/login.jsp");
+                return;
+            }
+            Long userId = (Long) session.getAttribute("userId");
+            String fullName = request.getParameter("fullName");
+            String phone = request.getParameter("phone");
+            fullName = fullName == null ? "" : fullName.trim();
+            phone = phone == null ? "" : phone.trim();
+
+            UpdateProfileResult result = userService.updateProfile(userId, fullName, phone);
+            String message;
+
+            switch (result) {
+                case SUCCESS:
+                    session.setAttribute("fullName", fullName);
+                    session.setAttribute("phone", phone);
+                    message = "Cập nhật thông tin thành công.";
+                    break;
+                case FULLNAME_INVALID:
+                    message = "Vui lòng nhập họ tên từ 1 đến 255 ký tự.";
+                    break;
+                case PHONE_INVALID:
+                    message = "Số điện thoại phải gồm 8–15 chữ số.";
+                    break;
+                case USER_NOT_FOUND:
+                    session.invalidate();
+                    response.sendRedirect(request.getContextPath() + "/login.jsp");
+                    return;
+                default:
+                    message = "Không thể cập nhật thông tin. Vui lòng thử lại.";
+            }
+
+            request.setAttribute("profileSubmitted", true);
+            request.setAttribute("profileFullName", fullName);
+            request.setAttribute("profilePhone", phone);
+            request.setAttribute("updateProfileMessage", message);
             url = "/home.jsp";
         }
         getServletContext()
