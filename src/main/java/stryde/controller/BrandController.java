@@ -29,6 +29,6 @@ public class BrandController extends HttpServlet {
         }
         request.setAttribute("brands", brandService.getBrands(null));
         request.setAttribute("selectedBrandIds", selectedBrandIds);
-        request.getRequestDispatcher("/product-branch.jsp").forward(request, response);
+        request.getRequestDispatcher("/product.jsp").forward(request, response);
         }
 }

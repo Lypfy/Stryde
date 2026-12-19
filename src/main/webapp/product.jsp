@@ -6,7 +6,7 @@
     <div class="container">
         <!-- Breadcrumb & Tiêu đề trang -->
         <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a href="product-branch.jsp">Trang chủ</a>
+            <a href="home.jsp">Trang chủ</a>
             <span>/</span>
             <span class="current">Sản phẩm</span>
         </nav>
@@ -53,18 +53,21 @@
                     <!-- Nhóm 2: Thương hiệu -->
                     <div class="filter-group">
                         <h3>Thương hiệu</h3>
-                        <label class="filter-option">
-                            <input type="checkbox" name="brand" value="buoc" checked>
-                            <span>BƯỚC</span>
-                        </label>
-                        <label class="filter-option">
-                            <input type="checkbox" name="brand" value="nike">
-                            <span>Nike</span>
-                        </label>
-                        <label class="filter-option">
-                            <input type="checkbox" name="brand" value="new-balance">
-                            <span>New Balance</span>
-                        </label>
+
+                        <c:forEach var="brand" items="${brands}">
+                            <label class="filter-option">
+                                <input type="checkbox"
+                                       name="brandId"
+                                       value="${brand.brandId}"
+                                    ${selectedBrandIds.contains(brand.brandId) ? 'checked' : ''}>
+
+                                <span><c:out value="${brand.name}"/></span>
+                            </label>
+                        </c:forEach>
+
+                        <c:if test="${empty brands}">
+                            <p>Chưa có thương hiệu.</p>
+                        </c:if>
                     </div>
 
                     <!-- Nhóm 3: Khoảng giá -->

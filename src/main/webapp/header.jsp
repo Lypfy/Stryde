@@ -20,10 +20,14 @@
 <header class="site-header">
   <div class="container header-inner">
     <div class="header-left">
-      <a href="product-branch.jsp" class="brand-logo">Stryde</a>
+      <a href="${pageContext.request.contextPath}/home.jsp"
+         class="brand-logo">Stryde</a>
       <nav class="main-nav">
-        <a href="product-branch.jsp">Trang chủ</a>
-        <a href="product-branch.jsp" class="active">Sản phẩm</a>
+        <a href="${pageContext.request.contextPath}/home.jsp"
+           class="active">Trang chủ</a>
+        <a href="${pageContext.request.contextPath}/product">
+          Sản phẩm
+        </a>
         <a href="#">Bộ sưu tập</a>
         <a href="#">Về Stryde</a>
       </nav>
