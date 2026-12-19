@@ -24,7 +24,7 @@ public class User implements Serializable {
     private String fullName;
     private String phone;
     private UserRole role = USER;
-    private boolean active;
+    private boolean active = true;
 
     @OneToMany(mappedBy = "user" , fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Address> addresses;

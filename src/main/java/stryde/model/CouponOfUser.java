@@ -15,7 +15,6 @@ public class CouponOfUser implements Serializable {
     private CouponStatus couponStatus;
     private LocalDateTime claimeAt;
     private LocalDateTime  expirationDate;
-    private boolean active;
 
     public CouponOfUser() {}
 

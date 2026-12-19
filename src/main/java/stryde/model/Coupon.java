@@ -23,7 +23,6 @@ public class Coupon implements Serializable {
     @Column(precision = 12, scale = 2)
     private BigDecimal discountValue;
     private int quantity;
-    private boolean active;
 
 
     @OneToMany(mappedBy = "coupon" , fetch = FetchType.EAGER, cascade = CascadeType.ALL)

@@ -17,7 +17,7 @@ public class Brand implements Serializable {
     private Long brandId;
     private String name;
     private String logoUrl;
-    private boolean active;
+    private boolean active = true;
 
     @OneToMany(mappedBy = "brand" , fetch = FetchType.LAZY,  cascade = CascadeType.ALL)
     private List<Product> products ;

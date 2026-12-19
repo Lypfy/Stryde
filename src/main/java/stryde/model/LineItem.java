@@ -16,7 +16,6 @@ public class LineItem implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long lineItemId;
     private int quantity;
-    private boolean active;
 
     @ManyToOne
     @JoinColumn(name = "variantId")

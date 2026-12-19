@@ -16,7 +16,7 @@ public class ProductImage implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long imageId;
     private String imageUrl;
-    private boolean active;
+    private boolean active = true;
 
     @OneToOne(mappedBy = "productImage")
     private ProductVariant productVariant;

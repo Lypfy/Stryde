@@ -15,7 +15,7 @@ public class Color implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer colorId;
-    private boolean active;
+    private boolean active = true;
 
     private String name;
     private String hexCode;

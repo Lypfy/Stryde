@@ -17,7 +17,6 @@ public class Order {
     private Long orderId;
     private OrderStatus status;
     private String note;
-    private boolean active;
 
     @ManyToOne
     @JoinColumn(name = "userId")

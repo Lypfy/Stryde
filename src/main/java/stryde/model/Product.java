@@ -19,7 +19,7 @@ public class Product implements Serializable {
 
     private String name;
     private String description;
-    private boolean active;
+    private boolean active = true;
 
     @Column(precision = 12, scale = 2)
     private BigDecimal basePrice;
