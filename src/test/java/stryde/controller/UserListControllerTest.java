@@ -14,6 +14,7 @@ import static org.junit.Assert.*;
 
 public class UserListControllerTest {
     private final Map<String, Object> attributes = new HashMap<>();
+    private final Map<String, Object> sessionAttributes = new HashMap<>();
     private final ListService service = new ListService();
     private UserController controller;
     private HttpSession session;
@@ -24,8 +25,13 @@ public class UserListControllerTest {
 
     @Before
     public void setUp() throws Exception {
-        session = proxy(HttpSession.class, (p, method, args) ->
-                method.getName().equals("getAttribute") ? userId : null);
+        session = proxy(HttpSession.class, (p, method, args) -> {
+            if (method.getName().equals("getAttribute")) {
+                return "userId".equals(args[0]) ? userId : sessionAttributes.get(args[0]);
+            }
+            if (method.getName().equals("removeAttribute")) sessionAttributes.remove(args[0]);
+            return null;
+        });
         controller = new UserController();
         Field field = UserController.class.getDeclaredField("userService");
         field.setAccessible(true);
@@ -56,6 +62,17 @@ public class UserListControllerTest {
             return null;
         });
         controller.doGet(request, response);
+    }
+
+    @Test public void accountMessageSurvivesRedirectAndIsShownOnlyOnce() throws Exception {
+        sessionAttributes.put("accountMessage", "Unable to unlock account.");
+        submit();
+        assertEquals("Unable to unlock account.", attributes.get("accountMessage"));
+        assertFalse(sessionAttributes.containsKey("accountMessage"));
+        attributes.clear();
+        submit();
+        assertNull(attributes.get("accountMessage"));
+        assertEquals("/admin/user-manage.jsp", forwarded);
     }
 
     @Test public void adminGetsRequestListAndRealStatistics() throws Exception {

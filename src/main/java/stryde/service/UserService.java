@@ -1,6 +1,7 @@
 package stryde.service;
 
 import stryde.dao.UserDAO;
+import stryde.enums.UserRole;
 import stryde.enums.user.PasswordResult;
 import stryde.enums.user.UpdateProfileResult;
 import stryde.model.User;
@@ -27,7 +28,8 @@ public class UserService {
             || password == null || password.isEmpty()) {
                 return null;
             } 
-        return userDAO.login(email, password);
+        User user = userDAO.login(email, password);
+        return user != null && user.isActive() ? user : null;
     }
 
     private boolean isValidPhone(String phone) {
@@ -151,5 +153,49 @@ public class UserService {
 
     public List<User> getListUsers(){
         return userDAO.getListUsers();
+    }
+
+    public boolean lockAccount(Long adminId, Long targetUserId) {
+        try {
+            if (adminId == null || adminId <= 0 || targetUserId == null
+                    || targetUserId <= 0 || adminId.equals(targetUserId)) {
+                return false;
+            }
+            User admin = getUserById(adminId);
+            if (admin == null || !admin.isActive() || admin.getRole() != UserRole.ADMIN) {
+                return false;
+            }
+            User target = getUserById(targetUserId);
+            if (target == null || !target.isActive()) {
+                return false;
+            }
+            return userDAO.lockAccount(targetUserId);
+        }
+        catch(Exception e) {
+            System.out.println(e);
+            return false;
+        }
+    }
+
+    public boolean unlockAccount(Long adminId, Long targetUserId) {
+        try {
+            if (adminId == null || adminId <= 0 || targetUserId == null
+                    || targetUserId <= 0 || adminId.equals(targetUserId)) {
+                return false;
+            }
+            User admin = getUserById(adminId);
+            if (admin == null || !admin.isActive() || admin.getRole() != UserRole.ADMIN) {
+                return false;
+            }
+            User target = getUserById(targetUserId);
+            if (target == null || target.isActive()) {
+                return false;
+            }
+            return userDAO.unlockAccount(targetUserId);
+        }
+        catch(Exception e) {
+            System.out.println(e);
+            return false;
+        }
     }
 }

@@ -300,6 +300,73 @@ public class UserController extends HttpServlet {
             request.setAttribute("updateProfileMessage", message);
             url = "/home.jsp";
         }
+        else if (action.equals("lockAccount")) {
+            HttpSession session = request.getSession(false);
+
+            if (session == null || session.getAttribute("userId") == null) {
+                response.sendRedirect(request.getContextPath() + "/home.jsp");
+                return;
+            }
+
+            Long userId = (Long) session.getAttribute("userId");
+            User user = userService.getUserById(userId);
+
+            if (user == null || !user.isActive()
+                    || user.getRole() != UserRole.ADMIN) {
+                response.sendRedirect(request.getContextPath() + "/home.jsp");
+                return;
+            }
+            try {
+                Long targetUserId = Long.valueOf(request.getParameter("targetUserId"));
+                Boolean result = userService.lockAccount(userId, targetUserId);
+                session.setAttribute("accountMessage", result
+                        ? "Account locked successfully." : "Unable to lock account.");
+                if (!result) {
+                    System.out.println("Unable to lock account.");
+                }
+            }
+            catch(Exception e) {
+                System.out.println(e);
+                session.setAttribute("accountMessage", "Unable to lock account. Please check the user ID and try again.");
+            }
+
+            response.sendRedirect(request.getContextPath() + "/user?action=getListUsers");
+            return;
+        }
+        else if (action.equals("unlockAccount")) {
+            HttpSession session = request.getSession(false);
+
+            if (session == null || session.getAttribute("userId") == null) {
+                response.sendRedirect(request.getContextPath() + "/home.jsp");
+                return;
+            }
+
+            Long userId = (Long) session.getAttribute("userId");
+            User user = userService.getUserById(userId);
+
+            if (user == null || !user.isActive()
+                    || user.getRole() != UserRole.ADMIN) {
+                response.sendRedirect(request.getContextPath() + "/home.jsp");
+                return;
+            }
+
+            try {
+                Long targetUserId = Long.valueOf(request.getParameter("targetUserId"));
+                Boolean result = userService.unlockAccount(userId, targetUserId);
+                session.setAttribute("accountMessage", result
+                        ? "Account unlocked successfully." : "Unable to unlock account.");
+                if (!result) {
+                    System.out.println("Unable to unlock account.");
+                }
+            }
+            catch(Exception e) {
+                System.out.println(e);
+                session.setAttribute("accountMessage", "Unable to unlock account. Please check the user ID and try again.");
+            }
+
+            response.sendRedirect(request.getContextPath() + "/user?action=getListUsers");
+            return;
+        }
 
         getServletContext()
                 .getRequestDispatcher(url)
@@ -354,6 +421,8 @@ public class UserController extends HttpServlet {
                 request.setAttribute("users", List.of());
                 request.setAttribute("error", "Không thể tải danh sách người dùng. Vui lòng thử lại sau.");
             }
+            request.setAttribute("accountMessage", session.getAttribute("accountMessage"));
+            session.removeAttribute("accountMessage");
             url = "/admin/user-manage.jsp";
         }
 

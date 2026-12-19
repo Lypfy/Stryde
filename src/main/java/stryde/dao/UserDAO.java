@@ -164,4 +164,58 @@ public class UserDAO {
             em.close();
         }
     }
+
+    public boolean lockAccount(Long userId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
+        try {
+            trans.begin();
+            String qString = "UPDATE User u SET u.active = false "
+                    + "WHERE u.userId = :userId AND u.active = true";
+            Query q = em.createQuery(qString);
+            q.setParameter("userId", userId);
+
+            int count = q.executeUpdate();
+            trans.commit();
+            return count > 0;
+        }
+        catch(Exception e) {
+            System.out.println(e);
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            return false;
+        }
+        finally {
+            em.close();
+        }
+    }
+
+    public boolean unlockAccount(Long userId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
+        try {
+            trans.begin();
+            String qString = "UPDATE User u SET u.active = true "
+                    + "WHERE u.userId = :userId AND u.active = false";
+            Query q = em.createQuery(qString);
+            q.setParameter("userId", userId);
+
+            int count = q.executeUpdate();
+            trans.commit();
+            return count > 0;
+        }
+        catch(Exception e) {
+            System.out.println(e);
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            return false;
+        }
+        finally {
+            em.close();
+        }
+    }
 }

@@ -47,6 +47,13 @@
           <p role="alert"><c:out value="${requestScope.error}" /></p>
         </c:if>
 
+        <c:if test="${not empty requestScope.accountMessage}">
+          <div class="account-notice" role="status" aria-live="polite">
+            <strong>Kết quả thao tác</strong>
+            <p><c:out value="${requestScope.accountMessage}" /></p>
+          </div>
+        </c:if>
+
         <details>
           <summary>Thêm người dùng</summary>
           <form id="userForm">
@@ -84,10 +91,26 @@
                       <td><c:out value="${account.email}" /></td>
                       <td><c:out value="${account.phone}" /></td>
                       <td><c:out value="${account.role == 'ADMIN' ? 'Admin' : 'Khách hàng'}" /></td>
-                      <td><c:out value="${account.active ? 'Hoạt động' : 'Đã khóa'}" /></td>
                       <td>
+                        <span class="account-status ${account.active ? 'account-status--active' : 'account-status--locked'}">
+                          <c:out value="${account.active ? 'Hoạt động' : 'Đã khóa'}" />
+                        </span>
+                      </td>
+                      <td class="account-actions">
                         <button type="button" disabled title="Chưa kết nối chức năng sửa">Sửa</button>
-                        <button type="button" disabled title="Chưa kết nối chức năng khóa tài khoản"><c:out value="${account.active ? 'Khóa' : 'Mở khóa'}" /></button>
+                        <c:choose>
+                          <c:when test="${account.userId == sessionScope.userId}">
+                          </c:when>
+                          <c:otherwise>
+                            <form method="post" action="${pageContext.request.contextPath}/user" class="account-status-form">
+                              <input type="hidden" name="action" value="${account.active ? 'lockAccount' : 'unlockAccount'}">
+                              <input type="hidden" name="targetUserId" value="<c:out value='${account.userId}' />">
+                              <button type="submit" class="account-action ${account.active ? 'account-action--lock' : 'account-action--unlock'}">
+                                <c:out value="${account.active ? 'Khóa' : 'Mở khóa'}" />
+                              </button>
+                            </form>
+                          </c:otherwise>
+                        </c:choose>
                         <button type="button" disabled title="Chưa kết nối chức năng xóa">Xóa</button>
                       </td>
                     </tr>

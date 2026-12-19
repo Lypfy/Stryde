@@ -73,8 +73,7 @@ h2 {
 
 #usersTitle {
   margin-bottom: 6px;
-  font-size: 28px;
-  letter-spacing: -0.5px;
+  font-size: 24px;
 }
 
 #usersTitle + p {
@@ -90,10 +89,8 @@ h2 {
 }
 
 #userSummary div {
-  padding: 18px 20px;
-  border: 1px solid #e2e2e2;
-  border-radius: 8px;
-  background: #fafafa;
+  padding: 12px;
+  border: 1px solid #ddd;
 }
 
 #userSummary dt {
@@ -103,19 +100,9 @@ h2 {
 
 #userSummary dd {
   margin: 8px 0 0;
-  font-size: 30px;
+  font-size: 24px;
   font-weight: bold;
   line-height: 1.2;
-}
-
-#userSummary div:first-child {
-  background: #222;
-  border-color: #222;
-  color: #fff;
-}
-
-#userSummary div:first-child dt {
-  color: #ddd;
 }
 
 section > div,
@@ -192,27 +179,48 @@ th {
 
 #userRows button {
   min-width: 60px;
-  padding: 8px 14px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background: #fff;
-  color: #555;
-  font-size: 13px;
-  font-weight: bold;
+  padding: 6px 10px;
 }
 
 #userRows button + button {
   margin-left: 8px;
 }
 
-#userRows button:last-child {
-  border-color: #efd4d4;
-  background: #fff5f5;
-  color: #a34b4b;
-}
-
 p[role="alert"] {
   color: #b42318;
+}
+
+#users .account-notice {
+  padding: 12px;
+  border: 1px solid #ccc;
+  background: #f5f5f5;
+}
+
+.account-notice p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.account-status--active {
+  color: #287034;
+}
+
+.account-status--locked {
+  color: #a32626;
+}
+
+#userRows .account-status-form {
+  display: inline-block;
+  margin: 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.account-self {
+  display: inline-block;
+  margin: 0 8px;
+  color: #666;
+  font-size: 12px;
 }
 
 footer {
