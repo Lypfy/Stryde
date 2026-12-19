@@ -3,83 +3,101 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <title>Quản lý thương hiệu</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 24px; }
-        table { border-collapse: collapse; width: 100%; margin-top: 16px; }
-        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-        .error { color: red; margin: 10px 0; }
-        .box { border: 1px solid #ddd; padding: 12px; margin-bottom: 16px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stryde - Quản lý thương hiệu</title>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/admin.css">
 </head>
 <body>
-<h2>Quản lý thương hiệu (Test)</h2>
+  <header>
+    <a class="logo" href="${pageContext.request.contextPath}/admin.jsp">STRYDE <small>ADMIN</small></a>
+    <a href="${pageContext.request.contextPath}/home.jsp">Xem website</a>
+    <span>Quản trị viên</span>
+  </header>
 
-<c:if test="${not empty error}">
-    <p class="error"><c:out value="${error}" /></p>
-</c:if>
+  <div class="layout">
+    <aside>
+      <nav aria-label="Menu quản trị">
+        <a href="${pageContext.request.contextPath}/admin.jsp">Người dùng</a>
+        <a href="${pageContext.request.contextPath}/admin/brands" aria-current="page">Thương hiệu</a>
+      </nav>
+    </aside>
 
-<!-- Form Thêm / Sửa -->
-<div class="box">
-    <h3>${editBrand != null ? 'Sửa thương hiệu' : 'Thêm thương hiệu mới'}</h3>
-    <form method="post" action="${pageContext.request.contextPath}/admin/brands">
-        <input type="hidden" name="action" value="${editBrand != null ? 'update' : 'insert'}" />
-        <c:if test="${editBrand != null}">
-            <input type="hidden" name="id" value="${editBrand.brandId}" />
+    <main>
+      <section aria-labelledby="brandsTitle">
+        <div class="heading">
+          <div>
+            <h1 id="brandsTitle">Quản lý thương hiệu</h1>
+            <p>Thêm, cập nhật và tìm kiếm thương hiệu trên hệ thống.</p>
+          </div>
+        </div>
+
+        <c:if test="${not empty error}">
+          <p class="error" role="alert"><c:out value="${error}" /></p>
         </c:if>
 
-        <div>
-            <label>Tên thương hiệu:</label><br />
-            <input type="text" name="name" value="<c:out value='${editBrand.name}' />" required />
+        <div class="editor">
+          <h2>${editBrand != null ? 'Sửa thương hiệu' : 'Thêm thương hiệu'}</h2>
+          <form method="post" action="${pageContext.request.contextPath}/admin/brands" accept-charset="UTF-8">
+            <input type="hidden" name="action" value="${editBrand != null ? 'update' : 'insert'}">
+            <c:if test="${editBrand != null}">
+              <input type="hidden" name="id" value="${editBrand.brandId}">
+            </c:if>
+            <div class="fields">
+              <label>Tên thương hiệu
+                <input type="text" name="name" value="<c:out value='${editBrand.name}' />" required>
+              </label>
+              <label>URL logo
+                <input type="text" name="logoUrl" value="<c:out value='${editBrand.logoUrl}' />">
+              </label>
+            </div>
+            <div class="actions">
+              <button class="primary" type="submit">${editBrand != null ? 'Cập nhật' : 'Thêm mới'}</button>
+              <c:if test="${editBrand != null}">
+                <a href="${pageContext.request.contextPath}/admin/brands">Hủy sửa</a>
+              </c:if>
+            </div>
+          </form>
         </div>
-        <br />
-        <div>
-            <label>Logo URL:</label><br />
-            <input type="text" name="logoUrl" value="<c:out value='${editBrand.logoUrl}' />" />
+
+        <form class="toolbar" method="get" action="${pageContext.request.contextPath}/admin/brands">
+          <input type="search" name="keyword" placeholder="Tìm theo tên thương hiệu..." aria-label="Tìm thương hiệu" value="<c:out value='${keyword}' />">
+          <button type="submit">Tìm kiếm</button>
+          <a href="${pageContext.request.contextPath}/admin/brands">Xem tất cả</a>
+        </form>
+
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Danh sách thương hiệu">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Tên thương hiệu</th>
+                <th scope="col">URL logo</th>
+                <th scope="col">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <c:forEach var="b" items="${brands}">
+                <c:url var="editUrl" value="/admin/brands">
+                  <c:param name="action" value="edit" />
+                  <c:param name="id" value="${b.brandId}" />
+                </c:url>
+                <tr>
+                  <td><c:out value="${b.brandId}" /></td>
+                  <td><c:out value="${b.name}" /></td>
+                  <td><c:out value="${b.logoUrl}" /></td>
+                  <td><a href="<c:out value='${editUrl}' />">Sửa</a></td>
+                </tr>
+              </c:forEach>
+              <c:if test="${empty brands}">
+                <tr><td colspan="4">Không có thương hiệu nào.</td></tr>
+              </c:if>
+            </tbody>
+          </table>
         </div>
-        <br />
-        <button type="submit">${editBrand != null ? 'Cập nhật' : 'Thêm mới'}</button>
-        <c:if test="${editBrand != null}">
-            <a href="${pageContext.request.contextPath}/admin/brands">Hủy sửa</a>
-        </c:if>
-    </form>
-</div>
-
-<!-- Form Tìm kiếm -->
-<form method="get" action="${pageContext.request.contextPath}/admin/brands">
-    <input type="text" name="keyword" placeholder="Tìm theo tên..." value="<c:out value='${keyword}' />" />
-    <button type="submit">Tìm kiếm</button>
-    <a href="${pageContext.request.contextPath}/admin/brands">Xem tất cả</a>
-</form>
-
-<!-- Bảng danh sách -->
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Tên thương hiệu</th>
-        <th>Logo URL</th>
-        <th>Thao tác</th>
-    </tr>
-    </thead>
-    <tbody>
-    <c:forEach var="b" items="${brands}">
-        <tr>
-            <td>${b.brandId}</td>
-            <td><c:out value="${b.name}" /></td>
-            <td><c:out value="${b.logoUrl}" /></td>
-            <td>
-                <a href="${pageContext.request.contextPath}/admin/brands?action=edit&id=${b.brandId}">Sửa</a>
-            </td>
-        </tr>
-    </c:forEach>
-    <c:if test="${empty brands}">
-        <tr>
-            <td colspan="4">Không có thương hiệu nào.</td>
-        </tr>
-    </c:if>
-    </tbody>
-</table>
+      </section>
+    </main>
+  </div>
+  <footer>STRYDE ADMIN · Quản lý thương hiệu</footer>
 </body>
 </html>
