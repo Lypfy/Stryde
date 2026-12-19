@@ -18,7 +18,8 @@
   <div class="layout">
     <aside>
       <nav aria-label="Menu quản trị">
-        <a href="${pageContext.request.contextPath}/admin.jsp">Người dùng</a>
+        <a href="${pageContext.request.contextPath}/admin.jsp">Tổng quan</a>
+        <a href="${pageContext.request.contextPath}/admin/user-manage.jsp">Người dùng</a>
         <a href="${pageContext.request.contextPath}/admin/brands" aria-current="page">Thương hiệu</a>
       </nav>
     </aside>
