@@ -6,10 +6,16 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Stryde - Trang chủ</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/home.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/common.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/header.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/footer.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/home.css">
   </head>
   <body>
-    <c:import url="header.jsp"/>
+  <c:import url="header.jsp" charEncoding="UTF-8">
+    <c:param name="activePage" value="home"/>
+  </c:import>
     <main class="home-page">
       <c:if test="${not empty requestScope.message}">
         <p class="home-message" role="status"><c:out value="${requestScope.message}" /></p>
@@ -176,6 +182,6 @@
         </div>
       </section>
     </main>
-    <c:import url="footer.html"/>
+  <c:import url="footer.jsp" charEncoding="UTF-8"/>
   </body>
 </html>

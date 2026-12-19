@@ -1,12 +1,6 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Product Detail</title>
-    <link rel="stylesheet"
-          href="styles/product-detail.css">
-</head>
-<body>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
 <!-- Footer -->
 <footer class="site-footer">
     <div class="container">
@@ -44,5 +38,3 @@
         </div>
     </div>
 </footer>
-</body>
-</html>

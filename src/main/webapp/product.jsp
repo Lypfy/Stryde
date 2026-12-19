@@ -1,6 +1,23 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:import url="header.html" charEncoding="UTF-8"/>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stryde - Sản phẩm</title>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/common.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/header.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/footer.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/product.css">
+</head>
+<body>
+
+<c:import url="header.jsp" charEncoding="UTF-8">
+    <c:param name="activePage" value="product"/>
+</c:import>
 
 <main class="product-page">
     <div class="container">
@@ -177,4 +194,6 @@
     </div>
 </main>
 
-<c:import url="footer.html" charEncoding="UTF-8"/>
+<c:import url="footer.jsp" charEncoding="UTF-8"/>
+</body>
+</html>

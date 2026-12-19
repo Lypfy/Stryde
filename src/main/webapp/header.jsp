@@ -7,15 +7,6 @@
 --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stryde</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" />
-  <link rel="stylesheet" href="styles/product.css">
-</head>
-<body>
 <!-- Header chính -->
 <header class="site-header">
   <div class="container header-inner">
@@ -24,8 +15,11 @@
          class="brand-logo">Stryde</a>
       <nav class="main-nav">
         <a href="${pageContext.request.contextPath}/home.jsp"
-           class="active">Trang chủ</a>
-        <a href="${pageContext.request.contextPath}/product">
+           class="${param.activePage == 'home' ? 'active' : ''}">
+          Trang chủ
+        </a>
+        <a href="${pageContext.request.contextPath}/product"
+           class="${param.activePage == 'product' ? 'active' : ''}">
           Sản phẩm
         </a>
         <a href="#">Bộ sưu tập</a>

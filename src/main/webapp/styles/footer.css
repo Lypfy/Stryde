@@ -1,0 +1,74 @@
+/* ===== FOOTER ===== */
+.site-footer {
+    background-color: #f6f6f6;
+    border-top: 1px solid #eeeeee;
+    padding: 56px 0 28px;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 40px;
+    padding-bottom: 44px;
+}
+
+.footer-brand .brand-logo {
+    display: inline-block;
+    margin-bottom: 14px;
+}
+
+.footer-brand p {
+    font-size: 13px;
+    color: #666666;
+    line-height: 1.65;
+}
+
+.footer-links h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 14px;
+}
+
+.footer-links li {
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #666666;
+}
+
+.footer-links a:hover {
+    color: #111111;
+}
+
+.footer-bottom {
+    border-top: 1px solid #e5e5e5;
+    padding-top: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #777777;
+}
+
+.footer-legal {
+    display: flex;
+    gap: 24px;
+}
+
+.footer-legal a:hover {
+    color: #111111;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+}

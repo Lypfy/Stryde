@@ -86,7 +86,10 @@
                 <tr>
                   <td><c:out value="${b.brandId}" /></td>
                   <td><c:out value="${b.name}" /></td>
-                  <td><c:out value="${b.logoUrl}" /></td>
+                  <td><img src="<c:out value='${b.logoUrl}' />"
+                           alt="${b.name}"
+                           width="80"
+                           height="60"></td>
                   <td><a href="<c:out value='${editUrl}' />">Sửa</a></td>
                 </tr>
               </c:forEach>
