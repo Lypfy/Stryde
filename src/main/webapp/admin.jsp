@@ -18,7 +18,7 @@
     <aside>
       <nav aria-label="Menu quản trị">
         <a href="${pageContext.request.contextPath}/admin.jsp" aria-current="page">Tổng quan</a>
-        <a href="${pageContext.request.contextPath}/admin/user-manage.jsp">Người dùng</a>
+        <a href="${pageContext.request.contextPath}/user?action=getListUsers">Người dùng</a>
         <a href="${pageContext.request.contextPath}/admin/brands">Thương hiệu</a>
       </nav>
     </aside>
@@ -29,7 +29,7 @@
         <p>Chọn mục cần quản lý bên dưới hoặc trong menu bên trái.</p>
 
         <div>
-          <h2><a href="${pageContext.request.contextPath}/admin/user-manage.jsp">Quản lý người dùng</a></h2>
+          <h2><a href="${pageContext.request.contextPath}/user?action=getListUsers">Quản lý người dùng</a></h2>
           <p>Tài khoản khách hàng, quản trị viên và trạng thái hoạt động.</p>
         </div>
 

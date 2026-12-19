@@ -6,6 +6,7 @@ import stryde.enums.user.UpdateProfileResult;
 import stryde.model.User;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import org.mindrot.jbcrypt.BCrypt;
@@ -146,5 +147,9 @@ public class UserService {
         }
         return userDAO.updateProfile(userId, fullName, phone)
                 ? UpdateProfileResult.SUCCESS : UpdateProfileResult.FAILED;
+    }
+
+    public List<User> getListUsers(){
+        return userDAO.getListUsers();
     }
 }

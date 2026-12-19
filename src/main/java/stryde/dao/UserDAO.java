@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import stryde.model.User;
 import stryde.util.DBUtil;
 import org.mindrot.jbcrypt.BCrypt;
+import java.util.List;
 public class UserDAO {
     public boolean insert(User user) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
@@ -144,6 +145,22 @@ public class UserDAO {
             return false;
         }
         finally {
+            em.close();
+        }
+    }
+
+    public List<User> getListUsers() {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+
+        try {
+            String qString = "SELECT u FROM User u ORDER BY u.userId";
+            TypedQuery<User> q = em.createQuery(qString, User.class);
+
+            return q.getResultList();
+        } catch (Exception e) {
+            System.out.println(e);
+            return null;
+        } finally {
             em.close();
         }
     }

@@ -12,6 +12,8 @@ import stryde.util.MailUtil;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.List;
+import stryde.enums.UserRole;
 
 @WebServlet("/user")
 public class UserController extends HttpServlet {
@@ -75,7 +77,9 @@ public class UserController extends HttpServlet {
                 session.setAttribute("phone", user.getPhone());
                 // Hết hạn sau 1 tuần không có request được tính là truy cập session.
                 session.setMaxInactiveInterval(60 * 60 * 24 * 7);
-                response.sendRedirect(request.getContextPath()+ "/home.jsp");
+                String redirectUrl = user.getRole() == UserRole.ADMIN
+                        ? "/admin.jsp" : "/home.jsp";
+                response.sendRedirect(request.getContextPath() + redirectUrl);
                 return;
             }
             else {
@@ -208,7 +212,7 @@ public class UserController extends HttpServlet {
             HttpSession session = request.getSession(false);
 
             if (session == null || session.getAttribute("userId") == null) {
-                response.sendRedirect(request.getContextPath() + "/login.jsp");
+                response.sendRedirect(request.getContextPath() + "/home.jsp");
                 return;
             }
 
@@ -223,7 +227,7 @@ public class UserController extends HttpServlet {
 
             if (result == PasswordResult.USER_NOT_FOUND) {
                 session.invalidate();
-                response.sendRedirect(request.getContextPath() + "/login.jsp");
+                response.sendRedirect(request.getContextPath() + "/home.jsp");
                 return;
             }
 
@@ -258,7 +262,7 @@ public class UserController extends HttpServlet {
             HttpSession session = request.getSession(false);
 
             if (session == null || session.getAttribute("userId") == null) {
-                response.sendRedirect(request.getContextPath() + "/login.jsp");
+                response.sendRedirect(request.getContextPath() + "/home.jsp");
                 return;
             }
             Long userId = (Long) session.getAttribute("userId");
@@ -284,7 +288,7 @@ public class UserController extends HttpServlet {
                     break;
                 case USER_NOT_FOUND:
                     session.invalidate();
-                    response.sendRedirect(request.getContextPath() + "/login.jsp");
+                    response.sendRedirect(request.getContextPath() + "/home.jsp");
                     return;
                 default:
                     message = "Unable to update profile. Please try again.";
@@ -296,8 +300,63 @@ public class UserController extends HttpServlet {
             request.setAttribute("updateProfileMessage", message);
             url = "/home.jsp";
         }
+
         getServletContext()
                 .getRequestDispatcher(url)
                 .forward(request, response);
+    }
+
+    @Override
+    public void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String url = "/home.jsp";
+        String action = request.getParameter("action");
+
+        if (action == null) {
+            action = "join";
+        }
+        if (action.equals("join")) {
+            url = "/home.jsp";
+        }
+        else if (action.equals("getListUsers")) {
+            HttpSession session = request.getSession(false);
+
+            if (session == null || session.getAttribute("userId") == null) {
+                response.sendRedirect(request.getContextPath() + "/home.jsp");
+                return;
+            }
+
+            Long userId = (Long) session.getAttribute("userId");
+            User user = userService.getUserById(userId);
+
+            if (user == null || !user.isActive()
+                    || user.getRole() != UserRole.ADMIN) {
+                response.sendRedirect(request.getContextPath() + "/home.jsp");
+                return;
+            }
+
+            try {
+                List<User> users = userService.getListUsers();
+                int activeCount = 0;
+                int adminCount = 0;
+                for (User account : users) {
+                    if (account.isActive()) activeCount++;
+                    if (account.getRole() == UserRole.ADMIN) adminCount++;
+                }
+                request.setAttribute("users", users);
+                request.setAttribute("totalUsers", users.size());
+                request.setAttribute("activeUsers", activeCount);
+                request.setAttribute("lockedUsers", users.size() - activeCount);
+                request.setAttribute("adminUsers", adminCount);
+            } catch (RuntimeException e) {
+                log("Unable to load the admin user list", e);
+                request.setAttribute("users", List.of());
+                request.setAttribute("error", "Không thể tải danh sách người dùng. Vui lòng thử lại sau.");
+            }
+            url = "/admin/user-manage.jsp";
+        }
+
+        request.getRequestDispatcher(url).forward(request, response);
     }
 }
