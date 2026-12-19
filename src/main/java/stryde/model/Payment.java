@@ -21,6 +21,7 @@ public class Payment implements Serializable {
     @Column(precision = 12, scale = 2)
     private BigDecimal amount;
     private LocalDateTime paymentDate;
+    private boolean active;
 
     @OneToOne(mappedBy = "payment")
     private Order order;

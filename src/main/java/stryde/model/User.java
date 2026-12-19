@@ -24,6 +24,7 @@ public class User implements Serializable {
     private String fullName;
     private String phone;
     private UserRole role = USER;
+    private boolean active;
 
     @OneToMany(mappedBy = "user" , fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Address> addresses;
@@ -44,4 +45,8 @@ public class User implements Serializable {
         this.password = password;
         this.phone = phone;
     }
+
+    @OneToMany(mappedBy = "users", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<CouponOfUser>  couponOfUsers;
+
 }

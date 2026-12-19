@@ -17,6 +17,7 @@ public class Order {
     private Long orderId;
     private OrderStatus status;
     private String note;
+    private boolean active;
 
     @ManyToOne
     @JoinColumn(name = "userId")
@@ -29,8 +30,8 @@ public class Order {
     @JoinColumn(name = "paymentId")
     private Payment payment;
 
-    @OneToMany(mappedBy = "order", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<Coupon> coupons;
-
+    @OneToOne
+    @JoinColumn(name = "userCouponId")
+    private CouponOfUser couponOfUser;
 
 }

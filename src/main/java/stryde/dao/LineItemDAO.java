@@ -18,7 +18,9 @@ public class LineItemDAO {
             query.executeUpdate();
             trans.commit();
         }catch (Exception e) {
-            trans.rollback();
+            if (trans.isActive()) {
+                trans.rollback();
+            }
             System.out.println(e);
         }finally {
             em.close();
@@ -38,7 +40,9 @@ public class LineItemDAO {
             query.executeUpdate();
             trans.commit();
         }catch (Exception e) {
-            trans.rollback();
+            if (trans.isActive()) {
+                trans.rollback();
+            }
             System.out.println(e);
         }finally {
             em.close();
@@ -58,7 +62,9 @@ public class LineItemDAO {
             query.executeUpdate();
             trans.commit();
         }catch (Exception e) {
-            trans.rollback();
+            if (trans.isActive()) {
+                trans.rollback();
+            }
             System.out.println(e);
         }finally {
             em.close();
@@ -81,6 +87,32 @@ public class LineItemDAO {
             em.close();
         }
         return lineItem != null;
+    }
+
+    public boolean deleteLineItem(Long lineItemId){
+        EntityManager em =  DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+
+        String sQuery = "DELETE FROM LineItem li WHERE li.lineItemId = :lineItemId";
+        try {
+            trans.begin();
+            Query q = em.createQuery(sQuery);
+            q.setParameter("lineItemId", lineItemId );
+
+            int value = q.executeUpdate();
+            trans.commit();
+
+            return value > 0;
+
+        } catch (Exception ex) {
+            if (trans.isActive()) {
+                trans.rollback();
+            }
+            System.out.println(ex);
+            return false;
+        } finally {
+            em.close();
+        }
     }
 
 }

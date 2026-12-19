@@ -17,4 +17,5 @@ public class Size implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer sizeId;
     private int sizeValue;
+    private boolean active;
 }

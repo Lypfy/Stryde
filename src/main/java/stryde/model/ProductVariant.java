@@ -15,6 +15,7 @@ public class ProductVariant implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer variantId;
+    private boolean active;
 
     @Column(precision = 12, scale = 2)
     private BigDecimal priceAdjustment;

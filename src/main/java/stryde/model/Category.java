@@ -18,6 +18,7 @@ public class Category implements Serializable {
     private Long caterogryId;
     private String name;
     private String description;
+    private boolean active;
 
     @ManyToMany(mappedBy = "categories")
     private List<Product> products ;

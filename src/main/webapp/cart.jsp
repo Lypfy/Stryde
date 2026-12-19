@@ -5,7 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Giỏ hàng của bạn</title>
-    <link rel="stylesheet" href="styles/cart.css">
+    <c:url value="/styles/cart.css" var="cartStyles">
+        <c:param name="v" value="3" />
+    </c:url>
+    <link rel="stylesheet" href="${cartStyles}">
 </head>
 
 <body>
@@ -36,22 +39,22 @@
                         <tr>
                             <td>
                                 <div class="cart-product">
+                                    <input type="checkbox" class="cart-item-checkbox" name="selectedItems" value="${item.lineItemsId}" form="checkoutForm">
                                     <img class="cart-product-img" src="assets/NikeAir.webp" alt="Nike Air Max 97">
                                     <div class="cart-product-info">
-                                        <p class="cart-product-name">Nike Air Max 97 nam FN6957-101</p>
+                                        <p id="cart-product-name-1" class="cart-product-name">Nike Air Max 97 nam FN6957-101</p>
                                         <p class="cart-product-variant">Trắng / Xám &middot; Size 40</p>
                                         <form action = "cart" method = "post">
                                             <input type = "hidden" name = "action" value = "remove">
                                             <input type = "hidden" name = "itemId" value = "1">
-                                            <button type="button" class="btn-remove">Xóa</button>
+                                            <button type="submit" class="btn-remove">Xóa</button>
                                         </form>
 
                                     </div>
                                 </div>
                             </td>
                             <td>
-<<<<<<< HEAD:src/main/webapp/cart.jsp
-                                <form class="qty-control" action = "cart" mathod = "post">
+                                <form class="qty-control" action = "cart" method = "post">
                                     <input type = "hidden" name = "userId" value = "${Cart.userId}">
 
                                     <input type="hidden" name="lineItemId" value="${LineItem.lineItemsId}">
@@ -64,23 +67,6 @@
                                            value="${LineItem.quantity}">
 
                                     <button type="submit" class="qty-btn" name="action" value="up">+</button>
-=======
-                                <form class="qty-control" action="cart" method="post">
-                                    <input type="hidden" name="itemId" value="1">
-
-                                    <!-- Nút mặc định đứng đầu: bắt sự kiện nhấn Enter khi gõ trong ô input -->
-                                    <button type="submit" name="action" value="update" hidden></button>
-
-                                    <button type="submit" name="action" value="down" class="qty-btn">−</button>
-
-                                    <input type="number"
-                                           class="qty-value"
-                                           name="quantity"
-                                           value="${lineItem.quantity}"
-                                           min="1">
-
-                                    <button type="submit" name="action" value="up" class="qty-btn">+</button>
->>>>>>> 39687a35eaa110d934bc56304830cb47e71b088d:src/main/webapp/cart.html
                                 </form>
                             </td>
                             <td class="cart-unit-price">3.347.400đ</td>
@@ -106,16 +92,73 @@
                 </div>
 
                 <div class="coupon-section">
-                    <label for="couponCode" class="coupon-label">Mã ưu đãi</label>
-                    <form class="coupon-form" action = "coupon" method = "post">
-                        <input type="text" id="couponCode" class="coupon-input" placeholder="Nhập mã ưu đãi">
-                        <input type="submit" name="applyCoupon" class="btn-apply-coupon" value="Áp dụng">
+
+                    <div class="coupon-heading">
+                        <label for="couponCode" class="coupon-label">
+                            Mã ưu đãi
+                        </label>
+
+                        <form action="cart"  method="post">
+                            <button type="submit"  name="action"  value="viewCoupons" class="btn-view-coupons">
+                                Xem mã giảm giá
+                            </button>
+                        </form>
+                    </div>
+
+                    <dialog id="couponPicker" class="coupon-picker" aria-labelledby="couponPickerTitle"  ${showCoupons ? 'open' : ''}>
+
+                        <div class="coupon-heading">
+                            <h3 id="couponPickerTitle">Mã giảm giá</h3>
+                            <%-- dong hop thoat khi clich Dong--%>
+                            <form method="dialog">
+                                <button type="submit" class="btn-view-coupons">
+                                    Đóng
+                                </button>
+                            </form>
+                        </div>
+
+                        <ul class="coupon-list">
+
+                            <c:forEach var="coupon" items="${coupons}">
+                                <li>
+                                    <span>
+                                        <strong> <c:out value="${coupon.code}"/> </strong><br>
+                                        <c:out value="${coupon.description}"/>
+                                    </span>
+                                    <form action = "cart" method = "post">
+                                        <input type = "hidden" name = "action" value = "chooseCoupon">
+                                        <button type="submit" class="btn-apply-coupon"
+                                               name = "couponCode" value='${coupon.couponId}'>
+                                            Chọn mã
+                                        </button>
+                                    </form>
+
+                                </li>
+                            </c:forEach>
+
+                        </ul>
+
+                    </dialog>
+
+                    <form class="coupon-form"
+                          action="cart"
+                          method="post">
+
+                        <input type="hidden" name="action" value="applyCoupon">
+
+                        <input type="text" id="couponCode" name="couponCode" class="coupon-input" placeholder="Nhập mã ưu đãi" required>
+
+                        <button type="submit" class="btn-apply-coupon">
+                            Áp dụng
+                        </button>
+
                     </form>
+                    <p><c:out value="${message}"/></p>
                 </div>
 
                 <div class="summary-total-row">
                     <span class="summary-total-label">Tổng cộng</span>
-                    <span class="summary-total-value">3.347.400đ</span>
+                    <span class="summary-total-value">${total}</span>
                 </div>
                 <p class="summary-vat">Đã bao gồm VAT</p>
 
@@ -128,6 +171,25 @@
             </aside>
         </main>
     </div>
+
+<%--    <script>--%>
+<%--        const couponPicker = document.getElementById('couponPicker');--%>
+<%--        const couponCodeInput = document.getElementById('couponCode');--%>
+
+<%--        document.getElementById('viewCoupons').addEventListener('click', () => {--%>
+<%--            couponPicker.showModal();--%>
+<%--        });--%>
+
+<%--        couponPicker.addEventListener('click', (event) => {--%>
+<%--            const couponButton = event.target.closest('button[data-coupon]');--%>
+<%--            if (couponButton) {--%>
+<%--                couponCodeInput.value = couponButton.dataset.coupon;--%>
+<%--                couponPicker.close();--%>
+<%--                couponCodeInput.focus();--%>
+<%--            }--%>
+<%--        });--%>
+<%--    </script>--%>
+
 </body>
 
 </html>

@@ -24,8 +24,9 @@
     <section class = "introduction">
         <img src = "https://tse1.mm.bing.net/th/id/OIP.mr-Wb2i8LH9wtaGB-rh6OgHaE7?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt = "Count 1 Trắng/Xam">
 
-        <form class = "addToCart" action = "addTocart" method = "post">
+        <form class = "addToCart" action = "cart" method = "post">
             <input type = "hidden" name = action value = "addToCart">
+            <input type = "hidden" name = "variantId" value = "variantId">
             <p>Stryde essentials</p>
             <h1>Stryde Count 01</h1>
             <p>1.290.000 đ</p>
@@ -103,7 +104,7 @@
                 <p>Số Lượng: </p>
                 <input type = "number" name = "quantity" value = 1 min = 1 max = 99>
             </div>
-
+            <input type = "hidden" name = "action" value = "addToCart" >
             <input class = "add-cart" type = "submit" name = "addToCart" value = "Thêm vào giỏ hàng" >
 
 

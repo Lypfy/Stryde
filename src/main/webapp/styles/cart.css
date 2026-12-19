@@ -85,6 +85,24 @@ body {
     gap: 18px;
 }
 
+.cart-item-checkbox {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #111;
+    cursor: pointer;
+}
+
+.cart-item-checkbox:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 3px;
+}
+
+.cart-table tbody tr:has(.cart-item-checkbox:checked) {
+    background: #f5f5f5;
+}
+
 .cart-product-img {
     width: 84px;
     height: 84px;
@@ -196,6 +214,122 @@ body {
 .coupon-form {
     display: flex;
     gap: 8px;
+}
+
+.coupon-heading,
+.coupon-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.coupon-section > .coupon-heading {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 8px;
+}
+
+.coupon-heading .coupon-label,
+.coupon-heading h3,
+.coupon-heading form {
+    margin: 0;
+}
+
+.btn-view-coupons {
+    min-height: 30px;
+    padding: 4px 10px;
+    border: 1px solid #d6d6d6;
+    border-radius: 4px;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.coupon-section > .coupon-heading .btn-view-coupons {
+    margin-left: auto;
+}
+
+.btn-view-coupons:hover {
+    border-color: #777;
+    background: #f0f0f0;
+}
+
+.btn-view-coupons:focus-visible,
+.coupon-picker .btn-apply-coupon:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 2px;
+}
+
+.coupon-picker {
+    width: min(410px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: clamp(16px, 5vw, 24px);
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    background: #fff;
+    color: #111;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 20%);
+}
+
+.coupon-picker::backdrop {
+    background: rgb(0 0 0 / 42%);
+}
+
+.coupon-picker h3 {
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.coupon-picker .btn-view-coupons {
+    border-color: transparent;
+    color: #555;
+}
+
+.coupon-picker-note {
+    margin: 2px 0 16px;
+    color: #666;
+    font-size: 13px;
+}
+
+.coupon-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.coupon-list li {
+    padding: 12px;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    background: #f7f7f7;
+    color: #555;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.coupon-list strong {
+    color: #111;
+}
+
+.coupon-picker .btn-apply-coupon {
+    flex: none;
+    height: 36px;
+    padding: 0 12px;
+    border-color: #111;
+    border-radius: 4px;
+    background: #111;
+    color: #fff;
+}
+
+.coupon-picker .btn-apply-coupon:hover {
+    background: #333;
+    border-color: #333;
 }
 
 .coupon-input {
