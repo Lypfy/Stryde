@@ -46,7 +46,27 @@ public class BrandService {
             return brandDAO.searchByName(keyword.trim());
         }
     }
+
+//  Lấy thương hiệu theo ID để Admin mở biểu mẫu chỉnh sửa
     public  Brand getBrandById(Long brandId) {
         return brandDAO.findById(brandId);
+    }
+
+//  Lấy thương hiệu đang hoạt động cho bộ lọc của người dùng
+    public List<Brand> getActiveBrands() {
+        return brandDAO.findAllActiveBrands();
+    }
+
+//  Ẩn/ Mở Brand
+    public void changeBrandStatus(Long brandId, boolean active) {
+        if (brandId == null || brandId <= 0) {
+            throw new IllegalArgumentException("ID thương hiệu không hợp lệ!");
+        }
+        Brand existing = brandDAO.findById(brandId);
+        if (existing == null) {
+            throw new IllegalArgumentException("Không tìm thấy thương hiệu!");
+        }
+        existing.setActive(active);
+        brandDAO.update(existing);
     }
 }

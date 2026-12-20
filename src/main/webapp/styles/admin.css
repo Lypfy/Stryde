@@ -229,6 +229,39 @@ footer {
   border-top: 1px solid #ccc;
 }
 
+.brand-status-form {
+  display: inline-block;
+  margin: 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.brand-inactive td:not(:last-child) {
+  color: #666;
+  background-color: #f3f4f6;
+}
+
+.brand-inactive img {
+  opacity: 0.5;
+  filter: grayscale(100%);
+}
+
+.brand-status-form button[value="hide"] {
+  color: #a32626;
+  background-color: #fff1f1;
+  border-color: #e5b5b5;
+}
+
+.brand-status-form button[value="restore"] {
+  color: #287034;
+  background-color: #edf8ef;
+  border-color: #acd5b3;
+}
+
+.brand-status-form button:hover {
+  filter: brightness(0.95);
+}
+
 @media (max-width: 700px) {
   body > div {
     flex-direction: column;

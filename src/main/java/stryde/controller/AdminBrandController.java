@@ -36,6 +36,12 @@ public class AdminBrandController extends HttpServlet {
             }  else if (action.equals("update")) {
                 Long id = Long.parseLong(request.getParameter("id"));
                 brandService.updateBrand(id, name, logoUrl);
+            } else if (action.equals("hide")) {
+                Long id = Long.parseLong(request.getParameter("id"));
+                brandService.changeBrandStatus(id, false);
+            } else if (action.equals("restore")) {
+                Long id = Long.parseLong(request.getParameter("id"));
+                brandService.changeBrandStatus(id, true);
             }
             response.sendRedirect(request.getContextPath() + "/admin/brands");
         } catch (IllegalArgumentException e) {
@@ -63,7 +69,7 @@ public class AdminBrandController extends HttpServlet {
                 Long id = Long.parseLong(request.getParameter("id"));
                 Brand editBrand = brandService.getBrandById(id);
                 if (editBrand == null) {
-                    request.setAttribute("error", "Không tìm tấy thương hiệu!" );
+                    request.setAttribute("error", "Không tìm thấy thương hiệu!" );
                 } else {
                     request.setAttribute("editBrand", editBrand);
                 }

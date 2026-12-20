@@ -74,6 +74,7 @@
                 <th scope="col">ID</th>
                 <th scope="col">Tên thương hiệu</th>
                 <th scope="col">URL logo</th>
+                <th scope="col">Trạng thái</th>
                 <th scope="col">Thao tác</th>
               </tr>
             </thead>
@@ -83,18 +84,33 @@
                   <c:param name="action" value="edit" />
                   <c:param name="id" value="${b.brandId}" />
                 </c:url>
-                <tr>
+                <tr class="${b.active ? '' : 'brand-inactive'}">
                   <td><c:out value="${b.brandId}" /></td>
                   <td><c:out value="${b.name}" /></td>
                   <td><img src="<c:out value='${b.logoUrl}' />"
-                           alt="${b.name}"
+                           alt="<c:out value='${b.name}' />"
                            width="80"
                            height="60"></td>
-                  <td><a href="<c:out value='${editUrl}' />">Sửa</a></td>
+                  <td>
+                      ${b.active ? 'Hoạt động' : 'Đã ẩn'}
+                  </td>
+                  <td>
+                    <a href="<c:out value='${editUrl}' />">Sửa</a>
+                    <form method="post"
+                          action="${pageContext.request.contextPath}/admin/brands"
+                          class="brand-status-form">
+                      <input type="hidden" name="id" value="${b.brandId}">
+                      <button type="submit"
+                              name="action"
+                              value="${b.active ? 'hide' : 'restore'}">
+                          ${b.active ? 'Ẩn' : 'Mở lại'}
+                      </button>
+                    </form>
+                  </td>
                 </tr>
               </c:forEach>
               <c:if test="${empty brands}">
-                <tr><td colspan="4">Không có thương hiệu nào.</td></tr>
+                <tr><td colspan="5">Không có thương hiệu nào.</td></tr>
               </c:if>
             </tbody>
           </table>
