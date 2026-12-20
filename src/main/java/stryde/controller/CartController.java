@@ -41,10 +41,10 @@ public class CartController extends HttpServlet {
 
         HttpSession session = request.getSession(false);
 
-//        if (session == null || session.getAttribute("userId") == null) {
-//            response.sendRedirect(request.getContextPath() + "/login.jsp");
-//            return;
-//        }
+       if (session == null || session.getAttribute("userId") == null) {
+           response.sendRedirect(request.getContextPath() + "/login.jsp");
+           return;
+       }
 
         Long userId = (Long) session.getAttribute("userId");
 
@@ -102,18 +102,27 @@ public class CartController extends HttpServlet {
                 lineItemService.updateQuantity(lineItemId, quantity);
             }
             url = "/cart.jsp";
-        }else if(action.equals("viewCoupons")){
-//            List<CouponOfUser> coupons = couponService.listCoupon(userId);
-//
-//            request.setAttribute("coupons", coupons);
+        }else if(action.equals("remove")){
+            Long lineItemId = Long.parseLong(request.getParameter("lineItemId"));
+            if(!lineItemService.lineItemIdExists(lineItemId)){
+                message = "Line item not exists";
+            }else {
+                lineItemService.deleteLineItem(lineItemId);
+            }
+        } else if(action.equals("viewCoupons")){
+            List<CouponOfUser> coupons = couponService.listCoupon(userId);
+
+            request.setAttribute("coupons", coupons);
             request.setAttribute("showCoupons", true);
 
-//            if (coupons.isEmpty()) {
-//                request.setAttribute("message", "Bạn chưa có mã giảm giá");
-//            }
+            if (coupons.isEmpty()) {
+                request.setAttribute("message", "Bạn chưa có mã giảm giá");
+            }
+
         }else if(action.equals("chooseCoupon")){
-            String couponCode = request.getParameter("couponCode");
+            String couponCode = request.getParameter("chosenCouponCode");
             request.setAttribute("couponCode", couponCode);
+
         }else if(action.equals("applyCoupon")){
             CouponDao couponDao = new CouponDao();
             CouponOfUserDao couponOfUserDao = new CouponOfUserDao();
@@ -143,11 +152,42 @@ public class CartController extends HttpServlet {
             request.setAttribute("total", total);
         }
 
-        List<LineItem> lineItemList = cartService.getListLineItem(userId);
+        List<LineItem> lineItems = cartService.getListLineItem(userId);
 
         request.setAttribute("message", message);
-        request.setAttribute("lineItemList", lineItemList);
+        request.setAttribute("lineItems", lineItems);
+        request.setAttribute("selectedItemIds", itemId);
+        request.setAttribute("subtotal", cartService.totalPrice(itemId, userId, null));
 
         getServletContext().getRequestDispatcher(url).forward(request, response);
+
+
     }
+
+    @Override
+    protected void doGet(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = request.getSession(false);
+
+        if (session == null || session.getAttribute("userId") == null) {
+           response.sendRedirect(request.getContextPath() + "/login.jsp");
+           return;
+        }
+
+        Long userId = (Long) session.getAttribute("userId");
+
+        List<LineItem> lineItems =
+                cartService.getListLineItem(userId);
+
+        request.setAttribute("lineItems", lineItems);
+
+        request.getRequestDispatcher("/cart.jsp")
+                .forward(request, response);
+
+    }
+
+
 }

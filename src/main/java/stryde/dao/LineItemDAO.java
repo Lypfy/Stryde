@@ -9,7 +9,7 @@ public class LineItemDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
 
-        String qString = "UPDATE LineItem SET quantity = quantity - 1 WHERE LineItem.lineItemId = :lineItemId";
+        String qString = "UPDATE LineItem li SET li.quantity = li.quantity - 1 WHERE li.lineItemId = :lineItemId AND li.quantity > 0";
         Query query = em.createQuery(qString);
         query.setParameter("lineItemId", LineItemId);
 
@@ -31,7 +31,7 @@ public class LineItemDAO {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
 
-        String qString = "UPDATE LineItem SET quantity = quantity + 1 WHERE LineItem.lineItemId = :lineItemId";
+        String qString = "UPDATE LineItem li SET li.quantity = li.quantity + 1 WHERE li.lineItemId = :lineItemId";
         Query query = em.createQuery(qString);
         query.setParameter("lineItemId", LineItemId);
 
@@ -52,7 +52,7 @@ public class LineItemDAO {
     public void updateQuantity(Long LineItemId, Integer quantity) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
-        String qString = "UPDATE LineItem SET quantity = :quantity WHERE LineItem.lineItemId = :lineItemId";
+        String qString = "UPDATE LineItem li SET li.quantity = :quantity WHERE li.lineItemId = :lineItemId";
         Query query = em.createQuery(qString);
         query.setParameter("quantity", quantity);
         query.setParameter("lineItemId", LineItemId);
@@ -74,7 +74,7 @@ public class LineItemDAO {
 
     public boolean lineItemIdExist(Long lineItemId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        String qString = "SELECT lt.lineItemId FROM LineItem lt WHERE lt.lineItemId = :lineItemId";
+        String qString = "SELECT lt FROM LineItem lt WHERE lt.lineItemId = :lineItemId";
         TypedQuery<LineItem> query = em.createQuery(qString, LineItem.class);
         query.setParameter("lineItemId", lineItemId);
 

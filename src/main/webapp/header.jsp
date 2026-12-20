@@ -55,7 +55,7 @@
         </c:otherwise>
       </c:choose>
 
-      <a href="cart.jsp" class="icon-btn cart-btn" aria-label="Giỏ hàng">
+      <a href="${pageContext.request.contextPath}/cart" class="icon-btn cart-btn" aria-label="Giỏ hàng">
         <span class="material-symbols-outlined">shopping_bag</span>
         <span class="cart-count">0</span>
       </a>

@@ -8,6 +8,7 @@ import stryde.model.Coupon;
 import stryde.model.CouponOfUser;
 import stryde.util.DBUtil;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -20,7 +21,7 @@ public class CouponDao {
         TypedQuery<CouponOfUser> query = em.createQuery(Squery, CouponOfUser.class);
         query.setParameter("userId", userId);
         query.setParameter("couponStatus", CouponStatus.AVAILABLE);
-        query.setParameter("nowDay", new Date());
+        query.setParameter("nowDay", LocalDateTime.now());
         List<CouponOfUser> couponOfUsers = null;
         try {
             couponOfUsers = query.getResultList();

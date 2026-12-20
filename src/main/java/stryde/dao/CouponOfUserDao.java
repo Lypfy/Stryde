@@ -23,7 +23,7 @@ public class CouponOfUserDao {
         query.setParameter("userId", userId);
         query.setParameter("couponId", couponId);
         query.setParameter("couponStatus", CouponStatus.AVAILABLE);
-        query.setParameter("now", new Date());
+        query.setParameter("now", LocalDateTime.now());
 
         CouponOfUser couponOfUser = null;
         try {
