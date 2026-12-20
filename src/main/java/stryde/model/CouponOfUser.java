@@ -1,12 +1,16 @@
 package stryde.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import stryde.enums.CouponStatus;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Entity
+@Getter
+@Setter
 public class CouponOfUser implements Serializable {
 
     @Id

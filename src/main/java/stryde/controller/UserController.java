@@ -262,7 +262,7 @@ public class UserController extends HttpServlet {
             HttpSession session = request.getSession(false);
 
             if (session == null || session.getAttribute("userId") == null) {
-                response.sendRedirect(request.getContextPath() + "/home.jsp");
+                response.sendRedirect(request.getContextPath() + "/login.jsp");
                 return;
             }
             Long userId = (Long) session.getAttribute("userId");
@@ -288,7 +288,7 @@ public class UserController extends HttpServlet {
                     break;
                 case USER_NOT_FOUND:
                     session.invalidate();
-                    response.sendRedirect(request.getContextPath() + "/home.jsp");
+                    response.sendRedirect(request.getContextPath() + "/login.jsp");
                     return;
                 default:
                     message = "Unable to update profile. Please try again.";

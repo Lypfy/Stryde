@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,42 +36,93 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>
-                                <div class="cart-product">
-                                    <input type="checkbox" class="cart-item-checkbox" name="selectedItems" value="${item.lineItemsId}" form="checkoutForm">
-                                    <img class="cart-product-img" src="assets/NikeAir.webp" alt="Nike Air Max 97">
-                                    <div class="cart-product-info">
-                                        <p id="cart-product-name-1" class="cart-product-name">Nike Air Max 97 nam FN6957-101</p>
-                                        <p class="cart-product-variant">Trắng / Xám &middot; Size 40</p>
-                                        <form action = "cart" method = "post">
-                                            <input type = "hidden" name = "action" value = "remove">
-                                            <input type = "hidden" name = "itemId" value = "1">
-                                            <button type="submit" class="btn-remove">Xóa</button>
-                                        </form>
 
+                        <c:forEach var="item" items="${lineItems}">
+
+                            <c:set var="variant" value="${item.productVariant}"/>
+
+                            <c:set var="product" value="${variant.product}"/>
+
+                            <c:set var="unitPrice"
+                                   value="${product.basePrice + variant.priceAdjustment}"/>
+                            <tr>
+                                <td>
+                                    <div class="cart-product">
+
+                                        <input type="checkbox" class="cart-item-checkbox" name="selectedItems" value="${item.lineItemId}" form="checkoutForm"
+                                            ${not empty selectedItemIds and selectedItemIds.contains(item.lineItemId) ? 'checked' : ''}
+                                               data-subtotal="${unitPrice * item.quantity}">
+
+                                        <img class="cart-product-img" src="${variant.productImage.imageUrl}" alt="${product.name}">
+
+                                        <div class="cart-product-info">
+
+                                            <p class="cart-product-name"> <c:out value="${product.name}"/> </p>
+
+                                            <p class="cart-product-variant"> <c:out value="${variant.color.name}"/> &middot;
+                                                Size ${variant.size.sizeValue}
+                                            </p>
+
+                                            <form action="cart" method="post">
+
+                                                <input type="hidden" name="action" value="remove">
+
+                                                <input type="hidden" name="lineItemId" value="${item.lineItemId}">
+
+                                                <button type="submit" class="btn-remove">
+                                                    Xóa
+                                                </button>
+
+                                            </form>
+
+                                        </div>
                                     </div>
-                                </div>
-                            </td>
-                            <td>
-                                <form class="qty-control" action = "cart" method = "post">
-                                    <input type = "hidden" name = "userId" value = "${Cart.userId}">
+                                </td>
 
-                                    <input type="hidden" name="lineItemId" value="${LineItem.lineItemsId}">
+                                <td>
+                                    <form class="qty-control" action="cart" method="post">
 
-                                    <button type="submit" class="qty-btn" name="action" value="down">−</button>
+                                        <input type="hidden" name="lineItemId" value="${item.lineItemId}">
 
-                                    <span class="qty-value">${LineItem.quantity}</span>
+                                        <button type="submit" class="qty-btn" name="action" value="down">
+                                            −
+                                        </button>
 
-                                    <input type="hidden" name="quantity"
-                                           value="${LineItem.quantity}">
+                                        <span class="qty-value">${item.quantity}
+                                        </span>
 
-                                    <button type="submit" class="qty-btn" name="action" value="up">+</button>
-                                </form>
-                            </td>
-                            <td class="cart-unit-price">3.347.400đ</td>
-                            <td class="cart-subtotal">3.347.400đ</td>
-                        </tr>
+                                        <input type="hidden" name="quantity" value="${item.quantity}">
+
+                                        <button type="submit" class="qty-btn" name="action" value="up">
+                                            +
+                                        </button>
+
+                                    </form>
+                                </td>
+
+                                <td class="cart-unit-price">
+
+                                    <fmt:formatNumber value="${unitPrice}"
+                                                      pattern="#,##0"/>đ
+                                </td>
+
+                                <td class="cart-subtotal">
+                                    <fmt:formatNumber
+                                            value="${unitPrice * item.quantity}"
+                                            pattern="#,##0"/>đ
+                                </td>
+
+                            </tr>
+
+                        </c:forEach>
+                        <c:if test="${empty lineItems}">
+                            <tr>
+                                <td colspan="4">
+                                    Giỏ hàng của bạn đang trống.
+                                </td>
+                            </tr>
+                        </c:if>
+
                     </tbody>
                 </table>
 
@@ -83,7 +134,8 @@
 
                 <div class="summary-row">
                     <span>Tạm tính</span>
-                    <strong>3.347.400đ</strong>
+                    <strong  id="cartSubtotal" ><fmt:formatNumber value="${empty subtotal ? 0 : subtotal}"
+                                              pattern="#,##0"/>đ</strong>
                 </div>
 
                 <div class="summary-row">
@@ -98,11 +150,10 @@
                             Mã ưu đãi
                         </label>
 
-                        <form action="cart"  method="post">
-                            <button type="submit"  name="action"  value="viewCoupons" class="btn-view-coupons">
-                                Xem mã giảm giá
-                            </button>
-                        </form>
+                        <button type="submit" class="btn-view-coupons"
+                                form="checkoutForm" name="action" value="viewCoupons" formnovalidate>
+                            Xem mã giảm giá
+                        </button>
                     </div>
 
                     <dialog id="couponPicker" class="coupon-picker" aria-labelledby="couponPickerTitle"  ${showCoupons ? 'open' : ''}>
@@ -122,16 +173,15 @@
                             <c:forEach var="coupon" items="${coupons}">
                                 <li>
                                     <span>
-                                        <strong> <c:out value="${coupon.code}"/> </strong><br>
-                                        <c:out value="${coupon.description}"/>
+                                        <strong><c:out value="${coupon.coupon.couponCode}"/></strong>
                                     </span>
-                                    <form action = "cart" method = "post">
-                                        <input type = "hidden" name = "action" value = "chooseCoupon">
-                                        <button type="submit" class="btn-apply-coupon"
-                                               name = "couponCode" value='${coupon.couponId}'>
-                                            Chọn mã
-                                        </button>
-                                    </form>
+                                    <button type="submit" class="btn-apply-coupon"
+                                            form="checkoutForm" formnovalidate
+                                            formaction="${pageContext.request.contextPath}/cart?action=chooseCoupon"
+                                            name="chosenCouponCode"
+                                            value="<c:out value='${coupon.coupon.couponCode}'/>">
+                                        Chọn mã
+                                    </button>
 
                                 </li>
                             </c:forEach>
@@ -140,13 +190,11 @@
 
                     </dialog>
 
-                    <form class="coupon-form"
-                          action="cart"
-                          method="post">
+                    <form form id="checkoutForm" class="coupon-form" action="cart" method="post">
 
                         <input type="hidden" name="action" value="applyCoupon">
 
-                        <input type="text" id="couponCode" name="couponCode" class="coupon-input" placeholder="Nhập mã ưu đãi" required>
+                        <input type="text" id="couponCode" name="couponCode" value="<c:out value='${couponCode}'/>" class="coupon-input"  placeholder="Nhập mã ưu đãi" required>
 
                         <button type="submit" class="btn-apply-coupon">
                             Áp dụng
@@ -171,24 +219,24 @@
             </aside>
         </main>
     </div>
+    <script>
+        const cartItems = document.querySelectorAll('.cart-item-checkbox');
+        const subtotal = document.getElementById('cartSubtotal');
+        const numberFormat = new Intl.NumberFormat('vi-VN');
 
-<%--    <script>--%>
-<%--        const couponPicker = document.getElementById('couponPicker');--%>
-<%--        const couponCodeInput = document.getElementById('couponCode');--%>
+        function updateSubtotal() {
+            let total = 0;
+            cartItems.forEach(item => {
+                if (item.checked) {
+                    total += Number(item.dataset.subtotal);
+                }
+            });
+            subtotal.textContent = numberFormat.format(total) + 'đ';
+        }
 
-<%--        document.getElementById('viewCoupons').addEventListener('click', () => {--%>
-<%--            couponPicker.showModal();--%>
-<%--        });--%>
-
-<%--        couponPicker.addEventListener('click', (event) => {--%>
-<%--            const couponButton = event.target.closest('button[data-coupon]');--%>
-<%--            if (couponButton) {--%>
-<%--                couponCodeInput.value = couponButton.dataset.coupon;--%>
-<%--                couponPicker.close();--%>
-<%--                couponCodeInput.focus();--%>
-<%--            }--%>
-<%--        });--%>
-<%--    </script>--%>
+        cartItems.forEach(item => item.addEventListener('change', updateSubtotal));
+        updateSubtotal();
+    </script>
 
 </body>
 

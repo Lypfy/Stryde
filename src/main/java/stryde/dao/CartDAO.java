@@ -64,7 +64,11 @@ public class CartDAO {
 
     public List<LineItem> getListLineItems(Long userId) {
         try (EntityManager em = DBUtil.getEmFactory().createEntityManager()) {
-            return em.createQuery("SELECT li FROM LineItem li WHERE li.cart.user.userId = :userId", LineItem.class)
+            return em.createQuery("""
+                    SELECT li FROM LineItem li
+                    WHERE li.cart.user.userId = :userId
+                    ORDER BY li.lineItemId ASC
+                    """, LineItem.class)
                     .setParameter("userId", userId)
                     .getResultList();
         }
@@ -94,4 +98,5 @@ public class CartDAO {
             em.close();
         }
         return BigDecimal.ZERO;
-    }}
+    }
+}
