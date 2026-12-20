@@ -46,6 +46,10 @@ public class User implements Serializable {
         this.phone = phone;
     }
 
+    public boolean isAdmin() {
+        return role == UserRole.ADMIN;
+    }
+
     @OneToMany(mappedBy = "users", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<CouponOfUser>  couponOfUsers;
 

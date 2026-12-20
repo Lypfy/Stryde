@@ -1,7 +1,6 @@
 package stryde.service;
 
 import stryde.dao.UserDAO;
-import stryde.enums.UserRole;
 import stryde.enums.user.PasswordResult;
 import stryde.enums.user.UpdateProfileResult;
 import stryde.model.User;
@@ -109,6 +108,14 @@ public class UserService {
 
     }
 
+    public boolean isAdmin(Long userId) {
+        if (userId == null || userId <= 0) {
+            return false;
+        }
+        User user = getUserById(userId);
+        return user != null && user.isActive() && user.isAdmin();
+    }
+
     public PasswordResult changePassword(String currentPassword, String newPassword, String confirmPassword, Long userId) {
         User user = getUserById(userId);
         if (user == null) {
@@ -161,8 +168,7 @@ public class UserService {
                     || targetUserId <= 0 || adminId.equals(targetUserId)) {
                 return false;
             }
-            User admin = getUserById(adminId);
-            if (admin == null || !admin.isActive() || admin.getRole() != UserRole.ADMIN) {
+            if (!isAdmin(adminId)) {
                 return false;
             }
             User target = getUserById(targetUserId);
@@ -183,8 +189,7 @@ public class UserService {
                     || targetUserId <= 0 || adminId.equals(targetUserId)) {
                 return false;
             }
-            User admin = getUserById(adminId);
-            if (admin == null || !admin.isActive() || admin.getRole() != UserRole.ADMIN) {
+            if (!isAdmin(adminId)) {
                 return false;
             }
             User target = getUserById(targetUserId);

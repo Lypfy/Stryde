@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.List;
 import java.util.UUID;
-import stryde.enums.UserRole;
 
 @WebServlet("/user")
 public class UserController extends HttpServlet {
@@ -78,7 +77,7 @@ public class UserController extends HttpServlet {
                 session.setAttribute("phone", user.getPhone());
                 // Hết hạn sau 1 tuần không có request được tính là truy cập session.
                 session.setMaxInactiveInterval(60 * 60 * 24 * 7);
-                String redirectUrl = user.getRole() == UserRole.ADMIN
+                String redirectUrl = user.isAdmin()
                         ? "/admin.jsp" : "/home.jsp";
                 response.sendRedirect(request.getContextPath() + redirectUrl);
                 return;
@@ -325,10 +324,7 @@ public class UserController extends HttpServlet {
             }
 
             Long userId = (Long) session.getAttribute("userId");
-            User user = userService.getUserById(userId);
-
-            if (user == null || !user.isActive()
-                    || user.getRole() != UserRole.ADMIN) {
+            if (!userService.isAdmin(userId)) {
                 response.sendRedirect(request.getContextPath() + "/home.jsp");
                 return;
             }
@@ -358,10 +354,7 @@ public class UserController extends HttpServlet {
             }
 
             Long userId = (Long) session.getAttribute("userId");
-            User user = userService.getUserById(userId);
-
-            if (user == null || !user.isActive()
-                    || user.getRole() != UserRole.ADMIN) {
+            if (!userService.isAdmin(userId)) {
                 response.sendRedirect(request.getContextPath() + "/home.jsp");
                 return;
             }
@@ -441,10 +434,7 @@ public class UserController extends HttpServlet {
             }
 
             Long userId = (Long) session.getAttribute("userId");
-            User user = userService.getUserById(userId);
-
-            if (user == null || !user.isActive()
-                    || user.getRole() != UserRole.ADMIN) {
+            if (!userService.isAdmin(userId)) {
                 response.sendRedirect(request.getContextPath() + "/home.jsp");
                 return;
             }
@@ -455,7 +445,7 @@ public class UserController extends HttpServlet {
                 int adminCount = 0;
                 for (User account : users) {
                     if (account.isActive()) activeCount++;
-                    if (account.getRole() == UserRole.ADMIN) adminCount++;
+                    if (account.isAdmin()) adminCount++;
                 }
                 request.setAttribute("users", users);
                 request.setAttribute("totalUsers", users.size());
