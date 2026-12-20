@@ -22,7 +22,9 @@ public class AdminOrderController extends HttpServlet {
     private final UserService userService =  new UserService();
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        if (!isAdmin(request)) {
+        HttpSession session = request.getSession(false);
+        Long userId = session != null ? (Long) session.getAttribute("userId") : null;
+        if (!userService.isAdmin(userId)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
@@ -36,7 +38,9 @@ public class AdminOrderController extends HttpServlet {
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
-        if (!isAdmin(request)) {
+        HttpSession session = request.getSession(false);
+        Long userId = session != null ? (Long) session.getAttribute("userId") : null;
+        if (!userService.isAdmin(userId)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
@@ -50,17 +54,17 @@ public class AdminOrderController extends HttpServlet {
         }
     }
     // Kiểm tra Admin
-    private boolean isAdmin(HttpServletRequest request) {
-        HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("userId") == null) {
-            return false;
-        }
-        Long userId = (Long) session.getAttribute("userId");
-        User user = userService.getUserById(userId);
-        return user != null
-                && user.isActive()
-                && user.getRole() == UserRole.ADMIN;
-    }
+//    private boolean isAdmin(HttpServletRequest request) {
+//        HttpSession session = request.getSession(false);
+//        if (session == null || session.getAttribute("userId") == null) {
+//            return false;
+//        }
+//        Long userId = (Long) session.getAttribute("userId");
+//        User user = userService.getUserById(userId);
+//        return user != null
+//                && user.isActive()
+//                && user.getRole() == UserRole.ADMIN;
+//    }
     // Hiển thị danh sách Order
     private void showOrderList(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {

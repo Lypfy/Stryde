@@ -5,16 +5,25 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import stryde.model.Brand;
 import stryde.service.BrandService;
+import stryde.service.UserService;
 
 import java.io.IOException;
 
 @WebServlet("/admin/brands")
 public class AdminBrandController extends HttpServlet {
     private final BrandService brandService = new BrandService();
+    private final UserService userService =  new UserService();
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        HttpSession session = request.getSession(false);
+        Long userId = session != null ? (Long) session.getAttribute("userId") : null;
+        if (!userService.isAdmin(userId)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
         String action = request.getParameter("action");
         String name = request.getParameter("name");
         String logoUrl = request.getParameter("logoUrl");
@@ -38,6 +47,12 @@ public class AdminBrandController extends HttpServlet {
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response)
         throws IOException, ServletException {
+        HttpSession session = request.getSession(false);
+        Long userId = session != null ? (Long) session.getAttribute("userId") : null;
+        if (!userService.isAdmin(userId)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
         String action = request.getParameter("action");
         String keyword = request.getParameter("keyword");
         if (action == null) {
