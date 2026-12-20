@@ -48,6 +48,13 @@ public class UpdateProfileServiceTest {
     }
 
     @Test
+    public void inactiveUserDoesNotUpdate() {
+        dao.user.setActive(false);
+        assertEquals(UpdateProfileResult.USER_NOT_FOUND, service.updateProfile(7L, "An", "0912345678"));
+        assertEquals(0, dao.updates);
+    }
+
+    @Test
     public void rejectsMissingBlankAndOverlongName() {
         for (String name : new String[]{null, "", "   ", "a".repeat(256)}) {
             assertEquals("FULLNAME_INVALID", service.updateProfile(7L, name, "0912345678").name());

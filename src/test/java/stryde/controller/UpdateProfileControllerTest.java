@@ -6,6 +6,7 @@ import org.junit.Before;
 import org.junit.Test;
 import stryde.enums.user.UpdateProfileResult;
 import stryde.service.UserService;
+import stryde.model.User;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
@@ -31,6 +32,8 @@ public class UpdateProfileControllerTest {
         sessionValues.put("userId", 7L);
         sessionValues.put("fullName", "Old Name");
         sessionValues.put("phone", "0123456789");
+        sessionValues.put("profileToken", "test-token");
+        parameters.put("token", "test-token");
         parameters.put("action", "updateProfile");
         parameters.put("fullName", "  Nguyễn Văn An  ");
         parameters.put("phone", " 0912345678 ");
@@ -50,6 +53,13 @@ public class UpdateProfileControllerTest {
                 case "getSession": return session;
                 case "getContextPath": return "/stryde";
                 case "setAttribute": attributes.put((String) args[0], args[1]); return null;
+                case "getAttribute": return attributes.get(args[0]);
+                case "getRequestDispatcher":
+                    String path = (String) args[0];
+                    return proxy(RequestDispatcher.class, (d, operation, values) -> {
+                        if (operation.getName().equals("forward")) forwarded = path;
+                        return null;
+                    });
                 default: return null;
             }
         });
@@ -81,9 +91,9 @@ public class UpdateProfileControllerTest {
         assertEquals("0912345678", service.phone);
         assertEquals(service.name, sessionValues.get("fullName"));
         assertEquals(service.phone, sessionValues.get("phone"));
-        assertEquals("/home.jsp", forwarded);
-        assertNotNull(attributes.get("updateProfileMessage"));
-        assertNull(redirect);
+        assertEquals("/stryde/user?action=profile", redirect);
+        assertEquals("Profile updated successfully.", sessionValues.get("message"));
+        assertNull(forwarded);
     }
 
     @Test
@@ -110,8 +120,9 @@ public class UpdateProfileControllerTest {
         assertEquals("Nguyễn Văn An", attributes.get("profileFullName"));
         assertEquals("0912345678", attributes.get("profilePhone"));
         assertEquals(Boolean.TRUE, attributes.get("profileSubmitted"));
-        assertNotNull(attributes.get("updateProfileMessage"));
-        assertEquals("/home.jsp", forwarded);
+        assertNotNull(attributes.get("message"));
+        assertEquals(Boolean.TRUE, attributes.get("profileEditing"));
+        assertEquals("/user.jsp", forwarded);
     }
 
     @Test
@@ -121,7 +132,7 @@ public class UpdateProfileControllerTest {
             service.result = result;
             controller.doPost(request, response);
             assertUnchangedSession();
-            assertNotNull(attributes.get("updateProfileMessage"));
+            assertNotNull(attributes.get("message"));
         }
     }
 
@@ -131,6 +142,67 @@ public class UpdateProfileControllerTest {
         controller.doPost(request, response);
         assertTrue(invalidated);
         assertLoginRedirect();
+    }
+
+    @Test
+    public void profileGetLoadsLoggedInUserAndDefaultsToReadOnly() throws Exception {
+        parameters.put("action", "profile");
+        controller.doGet(request, response);
+        assertEquals(Long.valueOf(7), service.profileUserId);
+        assertSame(service.profile, attributes.get("profile"));
+        assertEquals(Boolean.FALSE, attributes.get("profileEditing"));
+        assertEquals(Boolean.TRUE, attributes.get("profileLoaded"));
+        assertEquals("profile", attributes.get("tab"));
+        assertEquals("/user.jsp", forwarded);
+    }
+
+    @Test
+    public void editGetLoadsCurrentValuesAndConsumesMessage() throws Exception {
+        parameters.put("action", "profile");
+        parameters.put("edit", "true");
+        sessionValues.put("message", "Profile updated successfully.");
+        controller.doGet(request, response);
+        assertEquals(Boolean.TRUE, attributes.get("profileEditing"));
+        assertEquals("Profile updated successfully.", attributes.get("message"));
+        assertNull(sessionValues.get("message"));
+        assertNotNull(sessionValues.get("profileToken"));
+    }
+
+    @Test
+    public void profileGetRequiresLogin() throws Exception {
+        parameters.put("action", "profile");
+        session = null;
+        controller.doGet(request, response);
+        assertLoginRedirect();
+        assertNull(service.profileUserId);
+    }
+
+    @Test
+    public void inactiveProfileRequiresLogin() throws Exception {
+        parameters.put("action", "profile");
+        service.profile.setActive(false);
+        controller.doGet(request, response);
+        assertTrue(invalidated);
+        assertLoginRedirect();
+    }
+
+    @Test
+    public void invalidTokenNeverUpdatesProfile() throws Exception {
+        parameters.put("token", "invalid-token");
+        controller.doPost(request, response);
+        assertEquals(0, service.calls);
+        assertNotNull(sessionValues.get("message"));
+        assertEquals("/stryde/user?action=profile&edit=true", redirect);
+    }
+
+    @Test
+    public void serviceExceptionKeepsEditFormAndEnglishMessage() throws Exception {
+        service.failUpdate = true;
+        controller.doPost(request, response);
+        assertEquals("Unable to update profile. Please try again.", attributes.get("message"));
+        assertEquals(Boolean.TRUE, attributes.get("profileEditing"));
+        assertEquals("/user.jsp", forwarded);
+        assertUnchangedSession();
     }
 
     @Test
@@ -210,6 +282,9 @@ public class UpdateProfileControllerTest {
     }
 
     private static class ProfileService extends UserService {
+        User profile = new User("Old Name", "user@example.com", "unused", "0123456789");
+        Long profileUserId;
+        boolean failUpdate;
         UpdateProfileResult result = UpdateProfileResult.SUCCESS;
         int calls;
         Long userId;
@@ -218,11 +293,18 @@ public class UpdateProfileControllerTest {
 
         @Override
         public UpdateProfileResult updateProfile(Long userId, String fullName, String phone) {
+            if (failUpdate) throw new IllegalStateException("Database unavailable");
             calls++;
             this.userId = userId;
             this.name = fullName;
             this.phone = phone;
             return result;
+        }
+
+        @Override
+        public User getUserById(Long userId) {
+            profileUserId = userId;
+            return profile;
         }
     }
 }

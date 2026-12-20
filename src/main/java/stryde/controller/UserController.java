@@ -13,6 +13,7 @@ import stryde.util.MailUtil;
 import java.io.IOException;
 import java.util.Map;
 import java.util.List;
+import java.util.UUID;
 import stryde.enums.UserRole;
 
 @WebServlet("/user")
@@ -262,7 +263,13 @@ public class UserController extends HttpServlet {
             HttpSession session = request.getSession(false);
 
             if (session == null || session.getAttribute("userId") == null) {
-                response.sendRedirect(request.getContextPath() + "/home.jsp");
+                response.sendRedirect(request.getContextPath() + "/login.jsp");
+                return;
+            }
+            String token = (String) session.getAttribute("profileToken");
+            if (token == null || !token.equals(request.getParameter("token"))) {
+                session.setAttribute("message", "Invalid request. Please reload the page and try again.");
+                response.sendRedirect(request.getContextPath() + "/user?action=profile&edit=true");
                 return;
             }
             Long userId = (Long) session.getAttribute("userId");
@@ -271,34 +278,43 @@ public class UserController extends HttpServlet {
             fullName = fullName == null ? "" : fullName.trim();
             phone = phone == null ? "" : phone.trim();
 
-            UpdateProfileResult result = userService.updateProfile(userId, fullName, phone);
             String message;
-
-            switch (result) {
-                case SUCCESS:
-                    session.setAttribute("fullName", fullName);
-                    session.setAttribute("phone", phone);
-                    message = "Profile updated successfully.";
-                    break;
-                case FULLNAME_INVALID:
-                    message = "Full name must be between 1 and 255 characters.";
-                    break;
-                case PHONE_INVALID:
-                    message = "Phone number must contain 8–15 digits.";
-                    break;
-                case USER_NOT_FOUND:
-                    session.invalidate();
-                    response.sendRedirect(request.getContextPath() + "/home.jsp");
-                    return;
-                default:
-                    message = "Unable to update profile. Please try again.";
+            try {
+                UpdateProfileResult result = userService.updateProfile(userId, fullName, phone);
+                switch (result) {
+                    case SUCCESS:
+                        session.setAttribute("fullName", fullName);
+                        session.setAttribute("phone", phone);
+                        session.setAttribute("message", "Profile updated successfully.");
+                        response.sendRedirect(request.getContextPath() + "/user?action=profile");
+                        return;
+                    case FULLNAME_INVALID:
+                        message = "Full name must be between 1 and 255 characters.";
+                        break;
+                    case PHONE_INVALID:
+                        message = "Phone number must contain 8–15 digits.";
+                        break;
+                    case USER_NOT_FOUND:
+                        session.invalidate();
+                        response.sendRedirect(request.getContextPath() + "/login.jsp");
+                        return;
+                    default:
+                        message = "Unable to update profile. Please try again.";
+                }
+            }
+            catch (Exception e) {
+                System.out.println(e);
+                message = "Unable to update profile. Please try again.";
             }
 
+            request.setAttribute("tab", "profile");
+            request.setAttribute("profileLoaded", true);
+            request.setAttribute("profileEditing", true);
             request.setAttribute("profileSubmitted", true);
             request.setAttribute("profileFullName", fullName);
             request.setAttribute("profilePhone", phone);
-            request.setAttribute("updateProfileMessage", message);
-            url = "/home.jsp";
+            request.setAttribute("message", message);
+            url = "/user.jsp";
         }
         else if (action.equals("lockAccount")) {
             HttpSession session = request.getSession(false);
@@ -385,6 +401,36 @@ public class UserController extends HttpServlet {
         }
         if (action.equals("join")) {
             url = "/home.jsp";
+        }
+        else if (action.equals("profile")) {
+            HttpSession session = request.getSession(false);
+            if (session == null || session.getAttribute("userId") == null) {
+                response.sendRedirect(request.getContextPath() + "/login.jsp");
+                return;
+            }
+            request.setAttribute("message", session.getAttribute("message"));
+            session.removeAttribute("message");
+            try {
+                Long userId = (Long) session.getAttribute("userId");
+                User user = userService.getUserById(userId);
+                if (user == null || !user.isActive()) {
+                    session.invalidate();
+                    response.sendRedirect(request.getContextPath() + "/login.jsp");
+                    return;
+                }
+                request.setAttribute("profile", user);
+                request.setAttribute("profileEditing", "true".equals(request.getParameter("edit")));
+            }
+            catch (Exception e) {
+                System.out.println(e);
+                request.setAttribute("message", "Unable to load your profile. Please try again.");
+            }
+            if (session.getAttribute("profileToken") == null) {
+                session.setAttribute("profileToken", UUID.randomUUID().toString());
+            }
+            request.setAttribute("tab", "profile");
+            request.setAttribute("profileLoaded", true);
+            url = "/user.jsp";
         }
         else if (action.equals("getListUsers")) {
             HttpSession session = request.getSession(false);

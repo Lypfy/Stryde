@@ -1,0 +1,309 @@
+.account-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.user-page {
+    flex: 1;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+}
+
+.user-breadcrumb {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    color: #707070;
+    font-size: 12px;
+}
+
+.user-breadcrumb a:hover {
+    color: #111;
+    text-decoration: underline;
+}
+
+.user-heading {
+    margin-bottom: 40px;
+}
+
+.user-heading h1 {
+    margin-bottom: 8px;
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.user-heading p {
+    color: #707070;
+    font-size: 14px;
+}
+
+.user-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 48px;
+    min-height: 380px;
+    align-items: start;
+}
+
+.user-sidebar {
+    padding-right: 24px;
+    border-right: 1px solid #eee;
+}
+
+.user-sidebar h2 {
+    margin-bottom: 20px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.user-sidebar li + li {
+    margin-top: 6px;
+}
+
+.user-sidebar a {
+    display: block;
+    padding: 12px 14px;
+    border-left: 2px solid transparent;
+    color: #666;
+    font-size: 13px;
+}
+
+.user-sidebar a:hover,
+.user-sidebar a.active {
+    border-left-color: #111;
+    background: #f5f5f5;
+    color: #111;
+}
+
+.user-sidebar a.active {
+    font-weight: 600;
+}
+
+.user-content {
+    min-width: 0;
+    font-size: 14px;
+}
+
+.user-content h2 {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #eee;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.user-content h3 {
+    margin: 24px 0 16px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.user-content form {
+    max-width: 540px;
+}
+
+.user-content form p {
+    margin-bottom: 20px;
+}
+
+.user-content label {
+    display: block;
+    color: #444;
+    font-size: 13px;
+}
+
+.user-content input[type="text"],
+.user-content input[type="email"],
+.user-content input[type="tel"],
+.user-content input[type="password"] {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: 14px;
+}
+
+.user-content input[type="checkbox"] {
+    margin-right: 6px;
+    accent-color: #111;
+}
+
+.user-content button,
+.user-content input[type="submit"],
+.user-content input[type="reset"] {
+    min-height: 44px;
+    padding: 11px 22px;
+    border: 1px solid #111;
+    border-radius: 0;
+    background: #111;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.user-content button:hover,
+.user-content input[type="submit"]:hover {
+    background: #333;
+}
+
+.user-content button[type="reset"],
+.user-content input[type="reset"] {
+    margin-left: 8px;
+    border-color: #ddd;
+    background: #fff;
+    color: #444;
+}
+
+.user-content a {
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.user-content form > a {
+    display: inline-block;
+    margin-left: 16px;
+}
+
+.user-page :focus-visible {
+    outline: 2px solid #555;
+    outline-offset: 3px;
+}
+
+.user-content article {
+    margin-bottom: 20px;
+    padding: 20px;
+    border: 1px solid #e5e5e5;
+    overflow-wrap: anywhere;
+}
+
+.user-content article h4 {
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.user-content article p {
+    margin-bottom: 12px;
+    color: #666;
+}
+
+.user-content article form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.user-content button[value="delete"] {
+    border-color: #ddd;
+    background: #fff;
+    color: #a32c23;
+}
+
+.user-content #addresses > section + section {
+    margin-top: 28px;
+    padding-top: 4px;
+    border-top: 1px solid #eee;
+}
+
+.user-content p:empty {
+    display: none;
+}
+
+.profile-details {
+    max-width: 540px;
+    margin-bottom: 28px;
+}
+
+.profile-details > div {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.profile-details dt {
+    color: #666;
+}
+
+.profile-details dd {
+    overflow-wrap: anywhere;
+}
+
+.user-content .profile-edit-button {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #111;
+    color: #fff;
+    text-decoration: none;
+}
+
+.user-content .profile-edit-button:hover {
+    background: #333;
+}
+
+.profile-message {
+    margin-bottom: 20px;
+    color: #444;
+}
+
+@media (max-width: 700px) {
+    .profile-details > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+    .user-page {
+        padding: 24px 20px 40px;
+    }
+
+    .user-heading {
+        margin-bottom: 28px;
+    }
+
+    .user-heading h1 {
+        font-size: 27px;
+    }
+
+    .user-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .user-sidebar {
+        padding: 0 0 20px;
+        border-right: 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .user-sidebar ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .user-sidebar li + li {
+        margin-top: 0;
+    }
+
+    .user-sidebar a {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .user-content input[type="text"],
+    .user-content input[type="email"],
+    .user-content input[type="tel"],
+    .user-content input[type="password"] {
+        font-size: 16px;
+    }
+}

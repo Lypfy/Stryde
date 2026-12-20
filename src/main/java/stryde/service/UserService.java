@@ -135,7 +135,7 @@ public class UserService {
 
     public UpdateProfileResult updateProfile(Long userId, String fullName, String phone) {
         User user = getUserById(userId);
-        if (user == null) {
+        if (user == null || !user.isActive()) {
             return UpdateProfileResult.USER_NOT_FOUND;
         }
         fullName = fullName == null ? "" : fullName.trim();

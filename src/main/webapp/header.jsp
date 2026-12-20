@@ -39,8 +39,7 @@
             </summary>
 
             <div class="user-dropdown">
-              <a href="#update-profile-modal">Cập nhật thông tin cá nhân</a>
-              <a href="#change-password-modal">Đổi mật khẩu</a>
+              <a href="${pageContext.request.contextPath}/user?action=profile">Tài khoản của tôi</a>
               <form action="${pageContext.request.contextPath}/user" method="post">
                 <input type="hidden" name="action" value="logout">
                 <button type="submit" class="user-logout">Đăng xuất</button>
@@ -63,7 +62,3 @@
     </div>
   </div>
 </header>
-<c:if test="${not empty sessionScope.userId}">
-  <jsp:include page="/update-profile-modal.jsp" />
-  <jsp:include page="/change-password-modal.jsp" />
-</c:if>

@@ -17,7 +17,7 @@ public class Address implements Serializable {
     private String city;
     private String district;
     private String street;
-    private Boolean isDefault;
+    private Boolean isDefault = false;
 
     @ManyToOne
     @JoinColumn(name = "userId")
