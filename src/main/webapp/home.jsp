@@ -87,7 +87,7 @@
 
           <div class="featured-grid">
             <article class="home-product-card">
-              <a href="product-details.html" class="home-product-link">
+              <a href="product-details.jsp" class="home-product-link">
                 <div class="home-product-thumb">
                   <img
                     src="assets/images/samba-adidas.webp"
@@ -101,7 +101,7 @@
             </article>
 
             <article class="home-product-card">
-              <a href="product-details.html" class="home-product-link">
+              <a href="product-details.jsp" class="home-product-link">
                 <div class="home-product-thumb">
                   <img
                     src="assets/images/samba-adidas.webp"
@@ -115,7 +115,7 @@
             </article>
 
             <article class="home-product-card">
-              <a href="product-details.html" class="home-product-link">
+              <a href="product-details.jsp" class="home-product-link">
                 <div class="home-product-thumb">
                   <img
                     src="assets/images/samba-adidas.webp"
@@ -129,7 +129,7 @@
             </article>
 
             <article class="home-product-card">
-              <a href="product-details.html" class="home-product-link">
+              <a href="product-details.jsp" class="home-product-link">
                 <div class="home-product-thumb">
                   <img
                     src="assets/images/samba-adidas.webp"
