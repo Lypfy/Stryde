@@ -55,4 +55,38 @@ public class OrderController extends HttpServlet {
         request.setAttribute("tab", "orders");
         request.getRequestDispatcher("/user.jsp").forward(request, response);
     }
+    @Override
+    public void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws IOException, ServletException {
+        HttpSession session = request.getSession(false);
+        Long userId = session != null ? (Long) session.getAttribute("userId") : null;
+        if (userId == null) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            return;
+        }
+        String message = "";
+        String action = request.getParameter("action");
+//        Huỷ đơn
+        if ("cancel".equals(action)) {
+            Long orderId = null;
+            try {
+                orderId = Long.parseLong(request.getParameter("orderId"));
+            } catch (Exception e) {
+                System.out.print(e);
+            }
+            if (orderId == null || orderId <= 0) {
+                message = "Mã đơn hàng không hợp lệ!";
+            } else if (orderService.cancelOrder(orderId, userId)) {
+                response.sendRedirect(request.getContextPath() + "/orders");
+                return;
+            } else {
+                message = "Không thể huỷ đơn!";
+            }
+        }
+        List<Order> orders = orderService.getOrdersByUserId(userId);
+        request.setAttribute("message", message);
+        request.setAttribute("orders", orders);
+        request.setAttribute("tab", "orders");
+        request.getRequestDispatcher("/user.jsp").forward(request, response);
+    }
 }

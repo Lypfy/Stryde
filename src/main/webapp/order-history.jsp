@@ -69,6 +69,13 @@
                            aria-label="Xem chi tiết đơn hàng #${order.orderId}">
                             Xem chi tiết
                         </a>
+                        <c:if test="${order.status == 'PENDING'}">
+                            <form method="post" action="${pageContext.request.contextPath}/orders">
+                                <input type="hidden" name="action" value="cancel">
+                                <input type="hidden" name="orderId" value="${order.orderId}">
+                                <button type="submit">Hủy đơn</button>
+                            </form>
+                        </c:if>
                     </td>
                 </tr>
             </c:forEach>
