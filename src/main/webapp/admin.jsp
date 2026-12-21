@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<!DOCTYPE html>
+<%@ taglib prefix="admin" tagdir="/WEB-INF/tags" %>
+
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
@@ -15,16 +16,7 @@
   </header>
 
   <div>
-    <aside>
-      <nav aria-label="Menu quản trị">
-        <a href="${pageContext.request.contextPath}/admin.jsp" aria-current="page">Tổng quan</a>
-        <a href="${pageContext.request.contextPath}/user?action=getListUsers">Người dùng</a>
-        <a href="${pageContext.request.contextPath}/admin/brands">Thương hiệu</a>
-        <a href="${pageContext.request.contextPath}/admin/orders">
-          Đơn hàng
-        </a>
-      </nav>
-    </aside>
+    <admin:adminSidebar activePage="overview" />
 
     <main>
       <section aria-labelledby="adminTitle">
@@ -39,6 +31,10 @@
         <div>
           <h2><a href="${pageContext.request.contextPath}/admin/brands">Quản lý thương hiệu</a></h2>
           <p>Xem danh sách, thêm, sửa và tìm kiếm thương hiệu.</p>
+        </div>
+        <div>
+          <h2><a href="${pageContext.request.contextPath}/admin/categories">Quản lý danh mục</a></h2>
+          <p>Xem, thêm, sửa, ngừng sử dụng và xóa danh mục sản phẩm.</p>
         </div>
 
         <div>

@@ -262,6 +262,13 @@ footer {
   filter: brightness(0.95);
 }
 
+.category-actions {
+  display: inline-block;
+  margin: 0 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+
 @media (max-width: 700px) {
   body > div {
     flex-direction: column;

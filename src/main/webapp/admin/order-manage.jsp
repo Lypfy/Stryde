@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="admin" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
@@ -21,15 +22,7 @@
 </header>
 
 <div>
-    <aside>
-        <nav aria-label="Menu quản trị">
-            <a href="${pageContext.request.contextPath}/admin.jsp">Tổng quan</a>
-            <a href="${pageContext.request.contextPath}/user?action=getListUsers">Người dùng</a>
-            <a href="${pageContext.request.contextPath}/admin/brands">Thương hiệu</a>
-            <a href="${pageContext.request.contextPath}/admin/orders"
-               aria-current="page">Đơn hàng</a>
-        </nav>
-    </aside>
+    <admin:adminSidebar activePage="orders" />
 
     <main>
         <h1>Quản lý đơn hàng</h1>

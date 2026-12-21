@@ -6,6 +6,11 @@
   To change this template use File | Settings | File Templates.
 --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:if test="${empty requestScope.message and not empty sessionScope.message}">
+  <c:set var="message" value="${sessionScope.message}" scope="request" />
+  <c:remove var="message" scope="session" />
+</c:if>
 <html>
 <head>
   <meta charset="utf-8">
@@ -15,7 +20,7 @@
 <body>
 <div class="form-container">
   <h1> Đăng nhập </h1>
-  <p><i>${message}</i></p>
+  <p><i><c:out value="${message}" /></i></p>
   <form action="user" method="post">
     <input type="hidden" name="action" value="login">
     <label><b>Email</b></label>

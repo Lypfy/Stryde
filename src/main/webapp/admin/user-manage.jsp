@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="admin" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:if test="${requestScope.users == null and empty requestScope.error}">
   <c:redirect url="/user">
@@ -21,13 +22,7 @@
   </header>
 
   <div>
-    <aside>
-      <nav aria-label="Menu quản trị">
-        <a href="${pageContext.request.contextPath}/admin.jsp">Tổng quan</a>
-        <a href="${pageContext.request.contextPath}/user?action=getListUsers" aria-current="page">Người dùng</a>
-        <a href="${pageContext.request.contextPath}/admin/brands">Thương hiệu</a>
-      </nav>
-    </aside>
+    <admin:adminSidebar activePage="users" />
 
     <main>
       <section id="users" aria-labelledby="usersTitle">
