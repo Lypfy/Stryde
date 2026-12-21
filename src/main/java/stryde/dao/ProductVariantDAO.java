@@ -5,6 +5,7 @@ import jakarta.persistence.NoResultException;
 import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import stryde.model.Color;
+import stryde.model.ProductImage;
 import stryde.model.Size;
 import stryde.util.DBUtil;
 
@@ -52,6 +53,29 @@ public class ProductVariantDAO {
         }finally {
             em.close();
         }
+        return null;
+    }
+
+    public ProductImage  getProductImage(Long productId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+
+        String Squery = "SELECT pv.productImage FROM ProductVariant pv WHERE pv.product.productId = :productId AND pv.active = true";
+        TypedQuery<ProductImage> q = em.createQuery(Squery, ProductImage.class);
+        q.setParameter("productId", productId);
+        q.setMaxResults(1); // chi tra ve mot anh dai dien
+        ProductImage productImage = null;
+
+        try {
+            productImage = q.getSingleResult();
+            if(productImage != null){
+                return productImage;
+            }
+        }catch  (NoResultException e){
+            System.out.println(e);
+        }finally {
+            em.close();
+        }
+
         return null;
     }
 }

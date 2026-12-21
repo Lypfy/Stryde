@@ -7,7 +7,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title><c:out value="${product.productName}"/></title>
+    <title><c:out value="${product.name}"/></title>
 
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/styles/product-detail.css">
@@ -26,14 +26,14 @@
         <span>/</span>
 
         <a href="${pageContext.request.contextPath}/product?id=${product.productId}">
-            <c:out value="${product.productName}"/>
+            <c:out value="${product.name}"/>
         </a>
     </nav>
 
     <section class="introduction">
 
-        <img src="<c:out value='${product.imageUrl}'/>"
-             alt="<c:out value='${product.productName}'/>">
+        <img src="<c:out value='${productImage.imageUrl}'/>"
+             alt="<c:out value='${product.name}'/>">
 
         <form class="addToCart"
               action="${pageContext.request.contextPath}/cart"
@@ -47,7 +47,7 @@
             <p>Stryde essentials</p>
 
             <h1>
-                <c:out value="${product.productName}"/>
+                <c:out value="${product.name}"/>
             </h1>
 
             <p>
@@ -68,7 +68,7 @@
                     <label>
                         <input type="radio" name="color" value="${color.colorId}" required>
 
-                        <span class="color" style="background-color: ${color.hexCode};" title="<c:out value='${color.colorName}'/>"></span>
+                        <span class="color" style="background-color: ${color.hexCode};" title="<c:out value='${color.name}'/>"></span>
                     </label>
 
                 </c:forEach>
@@ -91,7 +91,7 @@
                         <input type="radio" name="size" value="${size.sizeId}" required>
 
                         <span class="size">
-                            <c:out value="${size.sizeName}"/>
+                            <c:out value="${size.sizeValue}"/>
                         </span>
 
                     </label>
@@ -123,11 +123,11 @@
         <div class="design">
 
             <h1>
-                <c:out value="${product.designTitle}"/>
+<%--                <c:out value="${product.designTitle}"/>--%>
             </h1>
 
             <p>
-                <c:out value="${product.designDescription}"/>
+<%--                <c:out value="${product.designDescription}"/>--%>
             </p>
 
         </div>
@@ -136,17 +136,17 @@
 
             <h3>Chi tiết sản phẩm</h3>
 
-            <ul>
+<%--            <ul>--%>
 
-                <c:forEach var="detail" items="${productDetails}">
+<%--                <c:forEach var="detail" items="${productDetails}">--%>
 
-                    <li>
-                        <c:out value="${detail}"/>
-                    </li>
+<%--                    <li>--%>
+<%--                        <c:out value="${detail}"/>--%>
+<%--                    </li>--%>
 
-                </c:forEach>
+<%--                </c:forEach>--%>
 
-            </ul>
+<%--            </ul>--%>
 
         </div>
 
@@ -156,33 +156,33 @@
 
     <section class="display-product">
 
-        <c:forEach var="item" items="${relatedProducts}">
+<%--        <c:forEach var="item" items="${relatedProducts}">--%>
 
-            <c:url var="detailUrl" value="/product">
-                <c:param name="id" value="${item.productId}"/>
-            </c:url>
+<%--            <c:url var="detailUrl" value="/product">--%>
+<%--                <c:param name="id" value="${item.productId}"/>--%>
+<%--            </c:url>--%>
 
-            <article>
+<%--            <article>--%>
 
-                <a href="${detailUrl}">
+<%--                <a href="${detailUrl}">--%>
 
-                    <img src="<c:out value='${item.imageUrl}'/>"
-                         alt="<c:out value='${item.productName}'/>">
+<%--                    <img src="<c:out value='${item.imageUrl}'/>"--%>
+<%--                         alt="<c:out value='${item.productName}'/>">--%>
 
-                    <h3>
-                        <c:out value="${item.productName}"/>
-                    </h3>
+<%--                    <h3>--%>
+<%--                        <c:out value="${item.productName}"/>--%>
+<%--                    </h3>--%>
 
-                    <p>
-                        <fmt:formatNumber value="${item.basePrice}"
-                                          pattern="#,##0"/> đ
-                    </p>
+<%--                    <p>--%>
+<%--                        <fmt:formatNumber value="${item.basePrice}"--%>
+<%--                                          pattern="#,##0"/> đ--%>
+<%--                    </p>--%>
 
-                </a>
+<%--                </a>--%>
 
-            </article>
+<%--            </article>--%>
 
-        </c:forEach>
+<%--        </c:forEach>--%>
 
     </section>
 
