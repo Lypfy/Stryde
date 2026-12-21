@@ -72,7 +72,13 @@
                 </dd>
             </div>
         </dl>
-
+        <c:if test="${order.status == 'PENDING'}">
+            <form method="post" action="${pageContext.request.contextPath}/orders">
+                <input type="hidden" name="action" value="cancel">
+                <input type="hidden" name="orderId" value="${order.orderId}">
+                <button type="submit">Hủy đơn</button>
+            </form>
+        </c:if>
         <h2>Sản phẩm</h2>
         <c:if test="${empty order.lineItems}">
             <p>Đơn hàng này chưa có thông tin sản phẩm.</p>
