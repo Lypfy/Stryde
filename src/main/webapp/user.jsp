@@ -4,7 +4,10 @@
 <c:if test="${tab == 'addresses' and not requestScope.addressLoaded}">
   <c:redirect url="/address" />
 </c:if>
-<c:if test="${tab != 'addresses' and tab != 'password' and not requestScope.profileLoaded}">
+<c:if test="${tab == 'orders' and requestScope.orders == null}">
+  <c:redirect url="/orders" />
+</c:if>
+<c:if test="${tab != 'addresses' and tab != 'password' and tab != 'orders' and not requestScope.profileLoaded}">
   <c:redirect url="/user">
     <c:param name="action" value="profile" />
     <c:param name="edit" value="${param.edit == 'true'}" />
@@ -40,9 +43,10 @@
         <h2>Menu tài khoản</h2>
         <nav>
           <ul>
-            <li><a href="${pageContext.request.contextPath}/user?action=profile" class="${tab != 'addresses' and tab != 'password' ? 'active' : ''}">Thông tin cá nhân</a></li>
+            <li><a href="${pageContext.request.contextPath}/user?action=profile" class="${tab != 'addresses' and tab != 'password' and tab != 'orders' ? 'active' : ''}">Thông tin cá nhân</a></li>
             <li><a href="${pageContext.request.contextPath}/address" class="${tab == 'addresses' ? 'active' : ''}">Địa chỉ của tôi</a></li>
             <li><a href="${pageContext.request.contextPath}/user.jsp?tab=password" class="${tab == 'password' ? 'active' : ''}">Đổi mật khẩu</a></li>
+            <li><a href="${pageContext.request.contextPath}/orders" class="${tab == 'orders' ? 'active' : ''}">Đơn hàng của tôi</a></li>
           </ul>
         </nav>
       </aside>
@@ -52,11 +56,12 @@
           <c:when test="${tab == 'addresses'}">
             <c:import url="/address.jsp" charEncoding="UTF-8" />
           </c:when>
-
           <c:when test="${tab == 'password'}">
             <c:import url="/change-password.jsp" charEncoding="UTF-8" />
           </c:when>
-
+          <c:when test="${tab == 'orders'}">
+            <c:import url="/order-history.jsp" charEncoding="UTF-8" />
+          </c:when>
           <c:otherwise>
             <c:import url="/profile.jsp" charEncoding="UTF-8" />
           </c:otherwise>

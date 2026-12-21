@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import stryde.enums.OrderStatus;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -17,7 +18,10 @@ public class Order {
     private Long orderId;
     private OrderStatus status;
     private String note;
-
+    @Column(name = "order_date")
+    private LocalDateTime orderDate;
+    @Column(name = "shipping_address")
+    private String shippingAddress;
     @ManyToOne
     @JoinColumn(name = "userId")
     private User user;
