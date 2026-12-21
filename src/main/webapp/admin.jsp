@@ -45,6 +45,16 @@
           </h2>
           <p>Xem danh sách, chi tiết và cập nhật trạng thái đơn hàng.</p>
         </div>
+
+        <div>
+          <h2><a href="${pageContext.request.contextPath}/admin/colors">Quản lý màu sắc</a></h2>
+          <p>Xem, thêm, sửa, ngừng sử dụng và xóa màu sắc sản phẩm</p>
+        </div>
+
+        <div>
+          <h2><a href="${pageContext.request.contextPath}/admin/sizes">Quản lý kích cỡ</a></h2>
+          <p>Xem, thêm, sửa, ngừng sử dụng và xóa kích cỡ giày.</p>
+        </div>
       </section>
     </main>
   </div>

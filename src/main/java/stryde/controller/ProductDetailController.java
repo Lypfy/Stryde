@@ -39,15 +39,15 @@ public class ProductDetailController extends HttpServlet {
 
         Long userId = (Long) session.getAttribute("userId");
 
-        Long productId ;
+        Integer productId ;
 
         String message = null;
 
         try {
-//            productId = Long.parseLong(
+//            productId = Integer.parseInt(
 //                    request.getParameter("productId")
 //            );
-            productId = (long) 1;
+            productId = 1;
 
             if (productId <= 0 ) {
                 message = "ID sản phẩm không hợp lệ.";
