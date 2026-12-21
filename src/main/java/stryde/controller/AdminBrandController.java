@@ -15,7 +15,8 @@ import java.io.IOException;
 @WebServlet("/admin/brands")
 public class AdminBrandController extends HttpServlet {
     private final BrandService brandService = new BrandService();
-    private final UserService userService =  new UserService();
+    private final UserService userService = new UserService();
+
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         HttpSession session = request.getSession(false);
@@ -27,32 +28,38 @@ public class AdminBrandController extends HttpServlet {
         String action = request.getParameter("action");
         String name = request.getParameter("name");
         String logoUrl = request.getParameter("logoUrl");
+        String message = "Không thể lưu thay đổi thương hiệu.";
+        boolean success = false;
         if (action == null) {
             action = "";
         }
         try {
-            if (action.equals("insert")) {
-                brandService.insertBrand(name, logoUrl);
-            }  else if (action.equals("update")) {
-                Long id = Long.parseLong(request.getParameter("id"));
-                brandService.updateBrand(id, name, logoUrl);
-            } else if (action.equals("hide")) {
-                Long id = Long.parseLong(request.getParameter("id"));
-                brandService.changeBrandStatus(id, false);
-            } else if (action.equals("restore")) {
-                Long id = Long.parseLong(request.getParameter("id"));
-                brandService.changeBrandStatus(id, true);
+            switch (action) {
+                case "insert" -> success = brandService.insertBrand(name, logoUrl);
+                case "update" ->
+                        success = brandService.updateBrand(Long.parseLong(request.getParameter("id")), name, logoUrl);
+                case "hide", "restore" -> success = brandService.changeBrandStatus(
+                        Long.parseLong(request.getParameter("id")), "restore".equals(action));
+                default -> {
+                    message = "Thao tác không hợp lệ!";
+                }
             }
-            response.sendRedirect(request.getContextPath() + "/admin/brands");
-        } catch (IllegalArgumentException e) {
-            request.setAttribute("error", e.getMessage());
-            request.setAttribute("brands", brandService.getBrands(null));
-            request.getRequestDispatcher("/admin/brand-manage.jsp").forward(request, response);
+        } catch (Exception e) {
+            System.out.print(e);
+            message = "Đã xảy ra lỗi khi xử lý thương hiệu! Vui lòng thử lại.";
         }
+        if (success) {
+            response.sendRedirect(request.getContextPath() + "/admin/brands");
+            return;
+        }
+        request.setAttribute("error", message);
+        request.setAttribute("brands", brandService.getBrands(null));
+        request.getRequestDispatcher("/admin/brand-manage.jsp").forward(request, response);
     }
+
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response)
-        throws IOException, ServletException {
+            throws IOException, ServletException {
         HttpSession session = request.getSession(false);
         Long userId = session != null ? (Long) session.getAttribute("userId") : null;
         if (!userService.isAdmin(userId)) {
@@ -69,7 +76,7 @@ public class AdminBrandController extends HttpServlet {
                 Long id = Long.parseLong(request.getParameter("id"));
                 Brand editBrand = brandService.getBrandById(id);
                 if (editBrand == null) {
-                    request.setAttribute("error", "Không tìm thấy thương hiệu!" );
+                    request.setAttribute("error", "Không tìm thấy thương hiệu!");
                 } else {
                     request.setAttribute("editBrand", editBrand);
                 }

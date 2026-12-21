@@ -22,32 +22,36 @@ public class BrandDAO {
     }
 
 //  Thêm thương hiệu mới
-    public void insert(Brand brand) {
+    public boolean insert(Brand brand) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
             trans.begin();
             em.persist(brand);
             trans.commit();
+            return true;
         } catch (Exception e) {
+            System.out.print(e);
             if (trans.isActive()) trans.rollback();
-            throw new RuntimeException("Lỗi khi lưu thương hiệu",e);
+            return false;
         } finally {
             em.close();
         }
     }
 
 //  Lưu thay đổi của thương hiệu khi sửa thông tin, ẩn hoặc mở lại
-    public void update(Brand brand){
+    public boolean update(Brand brand){
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
             trans.begin();
             em.merge(brand);
             trans.commit();
+            return true;
         } catch (Exception e) {
+            System.out.print(e);
             if (trans.isActive()) trans.rollback();
-            throw new RuntimeException("Lỗi khi update", e);
+            return false;
         } finally {
             em.close();
         }

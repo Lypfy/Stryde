@@ -10,46 +10,30 @@ public class PaymentService {
     private final PaymentDAO paymentDAO = new PaymentDAO();
     public Payment createPayment(PaymentMethod paymentMethod, BigDecimal amount) {
         if (paymentMethod == null) {
-            throw new IllegalArgumentException(
-                    "Vui lòng chọn phương thức thanh toán."
-            );
+            return null;
         }
         if  (amount == null || amount.signum() <= 0) {
-            throw new IllegalArgumentException(
-                    "Số tiền thanh toán không hợp lệ."
-            );
+            return null;
         }
         Payment payment = new Payment();
         payment.setPaymentMethod(paymentMethod);
         payment.setAmount(amount);
-        paymentDAO.insertPayment(payment);
-        return payment;
+        return paymentDAO.insertPayment(payment) ? payment : null;
     }
     public Payment getPaymentByOrderId(Long orderId) {
         if (orderId == null ||  orderId <= 0) {
-            throw new IllegalArgumentException(
-                    "Mã đơn hàng không hợp lệ."
-            );
+            return null;
         }
         Payment payment = paymentDAO.findByOrderId(orderId);
         if (payment == null) {
-            throw new IllegalArgumentException(
-                    "Không tìm thấy thông tin thanh toán của đơn hàng này."
-            );
+            return null;
         }
         return payment;
     }
-    public void confirmPayment(Long paymentId) {
+    public boolean confirmPayment(Long paymentId) {
         if  (paymentId == null || paymentId <= 0) {
-            throw new IllegalArgumentException(
-                    "Mã thanh toán không hợp lệ."
-            );
+            return false;
         }
-        boolean success = paymentDAO.confirmPayment(paymentId);
-        if (!success) {
-            throw new IllegalArgumentException(
-                    "Thanh toán không tồn tại hoặc đã được xác nhận."
-            );
-        }
+        return paymentDAO.confirmPayment(paymentId);
     }
 }

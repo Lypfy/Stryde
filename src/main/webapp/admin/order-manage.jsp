@@ -28,6 +28,10 @@
         <h1>Quản lý đơn hàng</h1>
         <p>Danh sách đơn hàng của khách hàng.</p>
 
+        <c:if test="${not empty error}">
+            <p role="alert"><c:out value="${error}"/></p>
+        </c:if>
+
         <fmt:setLocale value="vi_VN"/>
 
         <div role="region" aria-label="Danh sách đơn hàng" tabindex="0">

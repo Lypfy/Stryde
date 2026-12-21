@@ -61,9 +61,10 @@ public class OrderDAO {
             int res = query.executeUpdate();
             trans.commit();
             return res > 0;
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
+            System.out.print(e);
             if (trans.isActive()) trans.rollback();
-            throw e;
+            return false;
         } finally {
             em.close();
         }

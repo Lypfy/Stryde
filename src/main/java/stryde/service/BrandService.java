@@ -9,35 +9,35 @@ public class BrandService {
     private final BrandDAO brandDAO = new BrandDAO();
     private String cleanAndValidateBrandName(String name) {
         if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Tên thương hiệu không được để trống!");
+            return null;
         }
         return name.trim();
     }
-    public void insertBrand(String name, String logoUrl) {
+    public boolean insertBrand(String name, String logoUrl) {
         String cleanName = cleanAndValidateBrandName(name);
-        if (brandDAO.isExistByName(cleanName)){
-            throw new IllegalArgumentException("Thương hiệu " + cleanName + " đã tồn tại!");
+        if (cleanName == null || brandDAO.isExistByName(cleanName)){
+            return false;
         }
         Brand brand = new Brand();
         brand.setName(cleanName);
         brand.setLogoUrl(logoUrl != null ? logoUrl.trim() : null);
-        brandDAO.insert(brand);
+        return brandDAO.insert(brand);
     }
-    public void updateBrand(Long brandId, String name, String logoUrl) {
+    public boolean updateBrand(Long brandId, String name, String logoUrl) {
         if (brandId == null || brandId <= 0) {
-            throw new IllegalArgumentException("ID thương hiệu không hợp lệ!");
+            return false;
         }
         String cleanName = cleanAndValidateBrandName(name);
         Brand existing =  brandDAO.findById(brandId);
-        if (existing == null) {
-            throw new IllegalArgumentException("Không tìm thấy thương hiệu!");
+        if (existing == null || cleanName == null) {
+            return false;
         }
         if (!cleanName.equalsIgnoreCase(existing.getName()) && brandDAO.isExistByName(cleanName)) {
-            throw new IllegalArgumentException("Thương hiệu " + cleanName + " đã tồn tại!");
+            return false;
         }
         existing.setName(cleanName);
         existing.setLogoUrl(logoUrl != null ? logoUrl.trim() : null);
-        brandDAO.update(existing);
+        return  brandDAO.update(existing);
     }
     public List<Brand> getBrands(String keyword) {
         if (keyword == null || keyword.trim().isEmpty()) {
@@ -58,15 +58,15 @@ public class BrandService {
     }
 
 //  Ẩn/ Mở Brand
-    public void changeBrandStatus(Long brandId, boolean active) {
+    public boolean changeBrandStatus(Long brandId, boolean active) {
         if (brandId == null || brandId <= 0) {
-            throw new IllegalArgumentException("ID thương hiệu không hợp lệ!");
+            return false;
         }
         Brand existing = brandDAO.findById(brandId);
         if (existing == null) {
-            throw new IllegalArgumentException("Không tìm thấy thương hiệu!");
+            return false;
         }
         existing.setActive(active);
-        brandDAO.update(existing);
+        return brandDAO.update(existing);
     }
 }

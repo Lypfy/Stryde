@@ -28,61 +28,50 @@ public class OrderService {
 //    User xem lịch sử đơn hàng
     public List<Order> getOrdersByUserId(Long userId) {
         if (userId == null || userId <= 0) {
-            throw new IllegalArgumentException("Id người dùng không hợp lệ");
+            return List.of();
         }
         return orderDAO.findByUserId(userId);
     }
 //    Admin xem chi tiết đơn hàng
     public Order getOrderById(Long orderId) {
         if (orderId == null || orderId <= 0) {
-            throw new IllegalArgumentException("Id đơn hàng không hợp lệ!");
+            return  null;
         }
         Order order = orderDAO.findById(orderId);
         if (order == null) {
-            throw new IllegalArgumentException("Không tìm thấy đơn hàng!");
+            return  null;
         }
         return order;
     }
 //    user xem chi tiết đơn
     public Order getOrderByIdAndUserId(Long orderId, Long userId) {
         if (userId == null || userId <= 0) {
-            throw new IllegalArgumentException("Id người dùng không hợp lệ!");
+            return   null;
         }
         Order order = getOrderById(orderId);
-        if (order.getUser() == null
+        if (order == null || order.getUser() == null
                 || !userId.equals(order.getUser().getUserId())) {
-            throw new IllegalArgumentException("Không tìm thấy đơn hàng!");
+            return null;
         }
         return order;
     }
 //    Cập nhật trạng thái đơn hàng
-    public void updateOrderStatus(Long orderId, OrderStatus newStatus) {
-        if (newStatus == null) {
-            throw new IllegalArgumentException("Thiếu trạng thái mới của đơn hàng!");
-        }
-        if (newStatus == OrderStatus.CANCELLED) {
-            throw new IllegalArgumentException("Trạng thái không được chấp nhận");
+    public boolean updateOrderStatus(Long orderId, OrderStatus newStatus) {
+        if (newStatus == null ||  newStatus == OrderStatus.CANCELLED) {
+            return false;
         }
         Order order = getOrderById(orderId);
-        if (!isValidStatusTransition(order.getStatus(), newStatus)) {
-            throw new IllegalStateException(
-                    "Không thể chuyển trạng thái từ " + order.getStatus() + " sang " + newStatus
-            );
+        if (order == null || !isValidStatusTransition(order.getStatus(), newStatus)) {
+            return false;
         }
-        boolean updated = orderDAO.updateOrderStatus(orderId, order.getStatus(), newStatus);
-        if (!updated) {
-            throw new IllegalStateException("Đơn hàng có thể đã thay đổi. Vui lòng tải lại trang!");
-        }
+        return orderDAO.updateOrderStatus(orderId, order.getStatus(), newStatus);
     }
 //    Huỷ đơn hàng
-    public void cancelOrder(Long orderId, Long userId) {
+    public boolean cancelOrder(Long orderId, Long userId) {
         Order order = getOrderByIdAndUserId(orderId, userId);
-        if (!isValidStatusTransition(order.getStatus(), OrderStatus.CANCELLED)) {
-            throw new IllegalStateException("Chỉ có thể hủy đơn hàng đang chờ xác nhận!");
+        if (order == null || !isValidStatusTransition(order.getStatus(), OrderStatus.CANCELLED)) {
+            return false;
         }
-        boolean updated = orderDAO.updateOrderStatus(orderId, order.getStatus(), OrderStatus.CANCELLED);
-        if (!updated) {
-            throw new IllegalStateException("Đơn hàng có thể đã thay đổi. Vui lòng tải lại trang!");
-        }
+        return orderDAO.updateOrderStatus(orderId, order.getStatus(), OrderStatus.CANCELLED);
     }
 }

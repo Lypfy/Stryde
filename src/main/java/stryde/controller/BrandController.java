@@ -24,7 +24,9 @@ public class BrandController extends HttpServlet {
             for (String s :  rawBrandIds) {
                 try {
                     selectedBrandIds.add(Long.parseLong(s));
-                } catch (NumberFormatException ignored) {}
+                } catch (Exception e) {
+                    System.out.print(e);
+                }
             }
         }
         request.setAttribute("brands", brandService.getActiveBrands());

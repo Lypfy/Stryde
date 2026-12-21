@@ -7,16 +7,18 @@ import stryde.util.DBUtil;
 import java.time.LocalDateTime;
 
 public class PaymentDAO {
-    public void insertPayment(Payment payment) {
+    public boolean insertPayment(Payment payment) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
             trans.begin();
             em.persist(payment);
             trans.commit();
+            return true;
         } catch (Exception e) {
+            System.out.print(e);
             if (trans.isActive()) trans.rollback();
-            throw e;
+            return false;
         } finally {
             em.close();
         }
@@ -50,8 +52,9 @@ public class PaymentDAO {
             trans.commit();
             return res > 0;
         } catch (RuntimeException e) {
+            System.out.print(e);
             if (trans.isActive()) trans.rollback();
-            throw e;
+            return false;
         } finally {
             em.close();
         }
