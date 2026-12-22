@@ -262,11 +262,33 @@ footer {
   filter: brightness(0.95);
 }
 
-.category-actions {
+.color-actions,
+.size-actions {
   display: inline-block;
   margin: 0 0 0 8px;
   padding: 0;
   border: 0;
+}
+
+.color-swatch {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #bbb;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.color-hex-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-hex-field input[type="color"] {
+  width: 44px;
+  height: 38px;
+  padding: 2px;
 }
 
 @media (max-width: 700px) {

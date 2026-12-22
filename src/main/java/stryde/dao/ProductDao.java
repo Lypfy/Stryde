@@ -11,7 +11,7 @@ import stryde.util.DBUtil;
 import java.util.List;
 
 public class ProductDao {
-    public Product getProductById(Long productId) {
+    public Product getProductById(Integer productId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         String Squery = "SELECT p FROM Product p WHERE p.productId = :productId";
         TypedQuery<Product> query = em.createQuery(Squery, Product.class);
@@ -33,7 +33,7 @@ public class ProductDao {
         return null;
     }
 
-    public List<ProductVariant> getProductVariants(Long productId) {
+    public List<ProductVariant> getProductVariants(Integer productId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         String query = "SELECT DISTINCT p.productVariants FROM Product p WHERE p.productId = :productId " +
                 "AND p.active = true";

@@ -8,7 +8,13 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "ProductVariants")
+@Table(
+    name = "ProductVariants",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uq_productvariants_product_color_size",
+        columnNames = {"productId", "colorId", "sizeId"}
+    )
+)
 @Getter
 @Setter
 public class ProductVariant implements Serializable {
@@ -19,6 +25,9 @@ public class ProductVariant implements Serializable {
 
     @Column(precision = 12, scale = 2)
     private BigDecimal priceAdjustment;
+
+    @Column(name = "stockquantity", nullable = false)
+    private int stockQuantity = 0;
 
     @ManyToOne
     @JoinColumn(name = "colorId")

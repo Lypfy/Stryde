@@ -11,7 +11,7 @@ import java.util.List;
 
 public class ProductVariantService {
     private final ProductVariantDAO productVariantDAO = new ProductVariantDAO();
-    public List<Size>  getSize(Long productId) {
+    public List<Size>  getSize(Integer productId) {
         if(productId==null){
             return null;
         }else{
@@ -19,7 +19,7 @@ public class ProductVariantService {
         }
     }
 
-    public List<Color>  getColor(Long productId) {
+    public List<Color>  getColor(Integer productId) {
         if(productId==null){
             return null;
         }else {
@@ -27,7 +27,7 @@ public class ProductVariantService {
         }
     }
 
-    public ProductImage  getProductImage(Long productId) {
+    public ProductImage  getProductImage(Integer productId) {
         if(productId==null){
             return null;
         }else {

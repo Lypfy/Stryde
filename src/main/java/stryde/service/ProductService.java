@@ -8,7 +8,7 @@ import java.util.List;
 
 public class ProductService {
     private final ProductDao productDAO = new ProductDao();
-    public Product  getProductById(Long productId) {
+    public Product  getProductById(Integer productId) {
         if( productId == null) {
             return null;
         }else {
@@ -16,7 +16,7 @@ public class ProductService {
         }
     }
 
-    public List<ProductVariant> getProductVariants(Long productId) {
+    public List<ProductVariant> getProductVariants(Integer productId) {
         if( productId == null) {
             return null;
         }else {

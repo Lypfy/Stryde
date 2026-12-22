@@ -15,7 +15,7 @@ import java.util.List;
 public class Category implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long caterogryId;
+    private Long categoryId;
     private String name;
     private String description;
     private boolean active = true;
