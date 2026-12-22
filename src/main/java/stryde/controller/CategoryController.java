@@ -126,7 +126,7 @@ public class CategoryController extends HttpServlet {
             // Giữ chế độ sửa và dữ liệu đã nhập khi vẫn có thể thử lưu lại.
             if (result != UpdateCategoryResult.ID_INVALID && result != UpdateCategoryResult.NOT_FOUND) {
                 Category category = new Category();
-                category.setCaterogryId(categoryId);
+                category.setCategoryId(categoryId);
                 category.setName(name);
                 category.setDescription(description);
                 request.setAttribute("category", category);

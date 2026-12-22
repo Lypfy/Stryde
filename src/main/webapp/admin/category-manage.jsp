@@ -16,12 +16,12 @@
       <p><c:out value="${requestScope.message}" /></p>
     </c:if>
 
-    <c:set var="editing" value="${not empty requestScope.category.caterogryId}" />
+    <c:set var="editing" value="${not empty requestScope.category.categoryId}" />
     <h2>${editing ? 'Sửa danh mục' : 'Thêm danh mục'}</h2>
     <form action="${pageContext.request.contextPath}/admin/categories" method="post">
       <input type="hidden" name="action" value="${editing ? 'update' : 'insert'}">
       <c:if test="${editing}">
-        <input type="hidden" name="categoryId" value="${requestScope.category.caterogryId}">
+        <input type="hidden" name="categoryId" value="${requestScope.category.categoryId}">
       </c:if>
 
       <p>
@@ -60,10 +60,10 @@
                   <td><c:out value="${item.name}" /></td>
                   <td><c:out value="${item.description}" /></td>
                   <td>
-                    <a href="${pageContext.request.contextPath}/admin/categories?action=edit&amp;categoryId=${item.caterogryId}">Sửa</a>
+                    <a href="${pageContext.request.contextPath}/admin/categories?action=edit&amp;categoryId=${item.categoryId}">Sửa</a>
                     <form action="${pageContext.request.contextPath}/admin/categories" method="post">
                       <input type="hidden" name="action" value="delete">
-                      <input type="hidden" name="categoryId" value="${item.caterogryId}">
+                      <input type="hidden" name="categoryId" value="${item.categoryId}">
                       <button type="submit">Xóa</button>
                     </form>
                   </td>

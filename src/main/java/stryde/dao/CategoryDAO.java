@@ -51,7 +51,7 @@ public class CategoryDAO {
     private boolean existsByName(EntityManager em, String name, Long categoryId) {
         String qString = "SELECT COUNT(c) FROM Category c WHERE LOWER(TRIM(c.name)) = LOWER(:name)";
         if (categoryId != null) {
-            qString += " AND c.caterogryId <> :categoryId";
+            qString += " AND c.categoryId <> :categoryId";
         }
         TypedQuery<Long> q = em.createQuery(qString, Long.class);
         q.setParameter("name", name);
@@ -94,7 +94,7 @@ public class CategoryDAO {
 
             // Kiểm tra liên kết sản phẩm trong cùng transaction với thao tác xóa.
             String qString = "SELECT COUNT(p) FROM Product p JOIN p.categories c "
-                    + "WHERE c.caterogryId = :categoryId";
+                    + "WHERE c.categoryId = :categoryId";
             TypedQuery<Long> q = em.createQuery(qString, Long.class);
             q.setParameter("categoryId", categoryId);
             if (q.getSingleResult() > 0) {
