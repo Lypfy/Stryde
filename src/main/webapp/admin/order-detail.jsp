@@ -134,7 +134,23 @@
                 <c:otherwise>Chưa có thông tin</c:otherwise>
             </c:choose>
         </p>
+        <p>
+            <strong>Trạng thái thanh toán:</strong>
+            <c:choose>
+                <c:when test="${order.payment.paymentDate != null}">Đã thanh toán</c:when>
+                <c:otherwise>Chưa thanh toán</c:otherwise>
+            </c:choose>
+        </p>
 
+        <c:if test="${order.payment != null
+            && order.payment.paymentDate == null
+            && order.status != 'CANCELLED'}">
+            <form method="post" action="${pageContext.request.contextPath}/admin/orders">
+                <input type="hidden" name="action" value="confirmPayment">
+                <input type="hidden" name="orderId" value="${order.orderId}">
+                <button type="submit">Xác nhận đã thanh toán</button>
+            </form>
+        </c:if>
         <h2>Trạng thái đơn hàng</h2>
 
         <p>

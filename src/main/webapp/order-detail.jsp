@@ -71,6 +71,15 @@
                     </c:choose>
                 </dd>
             </div>
+            <div>
+                <dt>Trạng thái thanh toán</dt>
+                <dd>
+                    <c:choose>
+                        <c:when test="${order.payment.paymentDate != null}">Đã thanh toán</c:when>
+                        <c:otherwise>Chưa thanh toán</c:otherwise>
+                    </c:choose>
+                </dd>
+            </div>
         </dl>
         <c:if test="${order.status == 'PENDING'}">
             <form method="post" action="${pageContext.request.contextPath}/orders">
