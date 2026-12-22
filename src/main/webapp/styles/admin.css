@@ -262,13 +262,6 @@ footer {
   filter: brightness(0.95);
 }
 
-.category-actions {
-  display: inline-block;
-  margin: 0 0 0 8px;
-  padding: 0;
-  border: 0;
-}
-
 .color-actions,
 .size-actions {
   display: inline-block;

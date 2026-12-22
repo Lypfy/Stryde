@@ -1,6 +1,11 @@
 package stryde.dao;
 
-import jakarta.persistence.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.TypedQuery;
+import stryde.enums.category.DeleteCategoryResult;
+import stryde.enums.category.UpdateCategoryResult;
 import stryde.model.Category;
 import stryde.util.DBUtil;
 
@@ -10,9 +15,9 @@ public class CategoryDAO {
     public List<Category> getListCategories() {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
-            String qString = "SELECT c FROM Category c ORDER BY c.caterogryId";
-            TypedQuery<Category> query = em.createQuery(qString, Category.class);
-            return query.getResultList();
+            String qString = "SELECT c FROM Category c ORDER BY c.name";
+            TypedQuery<Category> q = em.createQuery(qString, Category.class);
+            return q.getResultList();
         }
         catch (Exception e) {
             System.out.println(e);
@@ -23,7 +28,17 @@ public class CategoryDAO {
         }
     }
 
-    public Category getCategoryById(Long categoryId) {
+    public boolean existsByName(String name) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            return existsByName(em, name, null);
+        }
+        finally {
+            em.close();
+        }
+    }
+
+    public Category findById(Long categoryId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             return em.find(Category.class, categoryId);
@@ -33,19 +48,17 @@ public class CategoryDAO {
         }
     }
 
-    public boolean isExistByName(String name, Long categoryId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            String qString = "SELECT COUNT(c) FROM Category c WHERE LOWER(TRIM(c.name)) = LOWER(:name)";
-            if (categoryId != null) qString += " AND c.caterogryId <> :categoryId";
-            TypedQuery<Long> query = em.createQuery(qString, Long.class);
-            query.setParameter("name", name);
-            if (categoryId != null) query.setParameter("categoryId", categoryId);
-            return query.getSingleResult() > 0;
+    private boolean existsByName(EntityManager em, String name, Long categoryId) {
+        String qString = "SELECT COUNT(c) FROM Category c WHERE LOWER(TRIM(c.name)) = LOWER(:name)";
+        if (categoryId != null) {
+            qString += " AND c.caterogryId <> :categoryId";
         }
-        finally {
-            em.close();
+        TypedQuery<Long> q = em.createQuery(qString, Long.class);
+        q.setParameter("name", name);
+        if (categoryId != null) {
+            q.setParameter("categoryId", categoryId);
         }
+        return q.getSingleResult() > 0;
     }
 
     public boolean insert(Category category) {
@@ -59,32 +72,9 @@ public class CategoryDAO {
         }
         catch (Exception e) {
             System.out.println(e);
-            if (trans.isActive()) trans.rollback();
-            return false;
-        }
-        finally {
-            em.close();
-        }
-    }
-
-    public boolean update(Category submitted) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Category category = em.find(Category.class, submitted.getCaterogryId(), LockModeType.PESSIMISTIC_WRITE);
-            if (category == null) {
+            if (trans.isActive()) {
                 trans.rollback();
-                return false;
             }
-            category.setName(submitted.getName());
-            category.setDescription(submitted.getDescription());
-            trans.commit();
-            return true;
-        }
-        catch (Exception e) {
-            System.out.println(e);
-            if (trans.isActive()) trans.rollback();
             return false;
         }
         finally {
@@ -92,95 +82,77 @@ public class CategoryDAO {
         }
     }
 
-    public boolean deactivate(Long categoryId) {
+    public DeleteCategoryResult delete(Long categoryId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
             trans.begin();
             Category category = em.find(Category.class, categoryId, LockModeType.PESSIMISTIC_WRITE);
             if (category == null) {
-                trans.rollback();
-                return false;
+                return DeleteCategoryResult.NOT_FOUND;
             }
-            category.setActive(false);
-            trans.commit();
-            return true;
-        }
-        catch (Exception e) {
-            System.out.println(e);
-            if (trans.isActive()) trans.rollback();
-            return false;
-        }
-        finally {
-            em.close();
-        }
-    }
 
-    public boolean activate(Long categoryId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Category category = em.find(Category.class, categoryId, LockModeType.PESSIMISTIC_WRITE);
-            if (category == null) {
-                trans.rollback();
-                return false;
+            // Kiểm tra liên kết sản phẩm trong cùng transaction với thao tác xóa.
+            String qString = "SELECT COUNT(p) FROM Product p JOIN p.categories c "
+                    + "WHERE c.caterogryId = :categoryId";
+            TypedQuery<Long> q = em.createQuery(qString, Long.class);
+            q.setParameter("categoryId", categoryId);
+            if (q.getSingleResult() > 0) {
+                return DeleteCategoryResult.HAS_PRODUCTS;
             }
-            category.setActive(true);
-            trans.commit();
-            return true;
-        }
-        catch (Exception e) {
-            System.out.println(e);
-            if (trans.isActive()) trans.rollback();
-            return false;
-        }
-        finally {
-            em.close();
-        }
-    }
 
-    public boolean hasProducts(Long categoryId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            String qString = "SELECT COUNT(p) FROM Product p JOIN p.categories c WHERE c.caterogryId = :categoryId";
-            TypedQuery<Long> query = em.createQuery(qString, Long.class);
-            query.setParameter("categoryId", categoryId);
-            return query.getSingleResult() > 0;
-        }
-        finally {
-            em.close();
-        }
-    }
-
-    public boolean delete(Long categoryId) {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans = em.getTransaction();
-        try {
-            trans.begin();
-            Category category = em.find(Category.class, categoryId, LockModeType.PESSIMISTIC_WRITE);
-            if (category == null) {
-                trans.rollback();
-                return false;
-            }
-            String qString = "SELECT COUNT(p) FROM Product p JOIN p.categories c WHERE c.caterogryId = :categoryId";
-            TypedQuery<Long> query = em.createQuery(qString, Long.class);
-            query.setParameter("categoryId", categoryId);
-            if (query.getSingleResult() > 0) {
-                trans.rollback();
-                return false;
-            }
             em.remove(category);
             trans.commit();
-            return true;
+            return DeleteCategoryResult.SUCCESS;
         }
         catch (Exception e) {
             System.out.println(e);
-            if (trans.isActive()) trans.rollback();
-            return false;
+            return DeleteCategoryResult.FAILED;
         }
         finally {
-            em.close();
+            try {
+                if (trans.isActive()) {
+                    trans.rollback();
+                }
+            }
+            finally {
+                em.close();
+            }
+        }
+    }
+
+    public UpdateCategoryResult update(Long categoryId, String name, String description) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            Category category = em.find(Category.class, categoryId, LockModeType.PESSIMISTIC_WRITE);
+            if (category == null) {
+                return UpdateCategoryResult.NOT_FOUND;
+            }
+            if (existsByName(em, name, categoryId)) {
+                return UpdateCategoryResult.NAME_EXISTS;
+            }
+
+            // Chỉ cập nhật hai trường của form trên entity đang được quản lý.
+            category.setName(name);
+            category.setDescription(description);
+            trans.commit();
+            return UpdateCategoryResult.SUCCESS;
+        }
+        catch (Exception e) {
+            System.out.println(e);
+            return UpdateCategoryResult.FAILED;
+        }
+        finally {
+            try {
+                if (trans.isActive()) {
+                    trans.rollback();
+                }
+            }
+            finally {
+                em.close();
+            }
         }
     }
 }

@@ -2,15 +2,19 @@ package stryde.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
-import stryde.enums.CategoryResult;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import stryde.enums.category.DeleteCategoryResult;
+import stryde.enums.category.InsertCategoryResult;
+import stryde.enums.category.UpdateCategoryResult;
 import stryde.model.Category;
 import stryde.service.CategoryService;
 import stryde.service.UserService;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 
 @WebServlet("/admin/categories")
 public class CategoryController extends HttpServlet {
@@ -18,115 +22,234 @@ public class CategoryController extends HttpServlet {
     private final UserService userService = new UserService();
 
     @Override
-    public void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        if (!checkAdmin(request, response)) return;
-        HttpSession session = request.getSession(false);
-        String message = (String) session.getAttribute("message");
-        session.removeAttribute("message");
-        try {
-            String action = request.getParameter("action");
-            if ("edit".equals(action)) {
-                Long categoryId = Long.valueOf(request.getParameter("categoryId"));
-                Category category = categoryService.getCategoryById(categoryId);
-                if (category == null) message = "Category not found.";
-                else request.setAttribute("formCategory", category);
-            }
-            else if (action != null && !action.equals("list")) {
-                message = "Invalid category action.";
-            }
-        }
-        catch (Exception e) {
-            System.out.println(e);
-            message = "Unable to load the category. Please check the category ID and try again.";
-        }
-        request.setAttribute("message", message);
-        showCategories(request, response);
-    }
-
-    @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
-        if (!checkAdmin(request, response)) return;
-        HttpSession session = request.getSession(false);
-        String token = (String) session.getAttribute("categoryToken");
-        if (token == null || !token.equals(request.getParameter("token"))) {
-            request.setAttribute("message", "Invalid request. Please reload the page and try again.");
-            showCategories(request, response);
-            return;
+        String action = request.getParameter("action");
+        String url = "/home.jsp";
+        if (action == null) {
+            action = "join";
         }
 
-        String action = request.getParameter("action");
-        String message;
-        CategoryResult result = CategoryResult.INVALID_ACTION;
-        try {
-            if ("insert".equals(action) || "update".equals(action)) {
+        if (action.equals("join")) {
+            url = "/home.jsp";
+        }
+        else if (action.equals("insert")) {
+            HttpSession session = requireAdmin(request, response);
+            if (session == null) {
+                return;
+            }
+
+            String name = request.getParameter("name");
+            String description = request.getParameter("description");
+            InsertCategoryResult result;
+            try {
+                result = categoryService.insertCategory(name, description);
+            }
+            catch (Exception e) {
+                System.out.println(e);
+                result = InsertCategoryResult.FAILED;
+            }
+
+            String message;
+            switch (result) {
+                case SUCCESS:
+                    // Redirect về GET để tránh gửi lại form khi tải lại trang.
+                    session.setAttribute("categoryMessage", "Category added successfully.");
+                    response.sendRedirect(request.getContextPath() + "/admin/categories?action=list");
+                    return;
+                case NAME_INVALID:
+                    message = "Category name must be between 1 and 255 characters.";
+                    break;
+                case DESCRIPTION_INVALID:
+                    message = "Description must not exceed 255 characters.";
+                    break;
+                case NAME_EXISTS:
+                    message = "Category name already exists.";
+                    break;
+                default:
+                    message = "Unable to add category. Please try again.";
+            }
+
+            Category category = new Category();
+            category.setName(name);
+            category.setDescription(description);
+            request.setAttribute("category", category);
+            request.setAttribute("message", message);
+            loadCategories(request);
+            url = "/admin/category-manage.jsp";
+        }
+        else if (action.equals("update")) {
+            HttpSession session = requireAdmin(request, response);
+            if (session == null) {
+                return;
+            }
+
+            String name = request.getParameter("name");
+            String description = request.getParameter("description");
+            Long categoryId = null;
+            UpdateCategoryResult result;
+            try {
+                categoryId = Long.valueOf(request.getParameter("categoryId"));
+                result = categoryService.updateCategory(categoryId, name, description);
+            }
+            catch (Exception e) {
+                System.out.println(e);
+                result = categoryId == null ? UpdateCategoryResult.ID_INVALID : UpdateCategoryResult.FAILED;
+            }
+
+            String message;
+            switch (result) {
+                case SUCCESS:
+                    session.setAttribute("categoryMessage", "Category updated successfully.");
+                    response.sendRedirect(request.getContextPath() + "/admin/categories?action=list");
+                    return;
+                case ID_INVALID:
+                    message = "Invalid category ID.";
+                    break;
+                case NOT_FOUND:
+                    message = "Category not found.";
+                    break;
+                case NAME_INVALID:
+                    message = "Category name must be between 1 and 255 characters.";
+                    break;
+                case DESCRIPTION_INVALID:
+                    message = "Description must not exceed 255 characters.";
+                    break;
+                case NAME_EXISTS:
+                    message = "Category name already exists.";
+                    break;
+                default:
+                    message = "Unable to update category. Please try again.";
+            }
+
+            // Giữ chế độ sửa và dữ liệu đã nhập khi vẫn có thể thử lưu lại.
+            if (result != UpdateCategoryResult.ID_INVALID && result != UpdateCategoryResult.NOT_FOUND) {
                 Category category = new Category();
-                category.setName(request.getParameter("name"));
-                category.setDescription(request.getParameter("description"));
-                request.setAttribute("formCategory", category);
-                if (action.equals("update")) {
-                    category.setCaterogryId(Long.valueOf(request.getParameter("categoryId")));
-                    result = categoryService.update(category);
+                category.setCaterogryId(categoryId);
+                category.setName(name);
+                category.setDescription(description);
+                request.setAttribute("category", category);
+            }
+            request.setAttribute("message", message);
+            loadCategories(request);
+            url = "/admin/category-manage.jsp";
+        }
+        else if (action.equals("delete")) {
+            HttpSession session = requireAdmin(request, response);
+            if (session == null) {
+                return;
+            }
+
+            Long categoryId = null;
+            DeleteCategoryResult result;
+            try {
+                categoryId = Long.valueOf(request.getParameter("categoryId"));
+                result = categoryService.deleteCategory(categoryId);
+            }
+            catch (Exception e) {
+                System.out.println(e);
+                result = categoryId == null ? DeleteCategoryResult.ID_INVALID : DeleteCategoryResult.FAILED;
+            }
+
+            String message;
+            switch (result) {
+                case SUCCESS:
+                    session.setAttribute("categoryMessage", "Category deleted successfully.");
+                    response.sendRedirect(request.getContextPath() + "/admin/categories?action=list");
+                    return;
+                case ID_INVALID:
+                    message = "Invalid category ID.";
+                    break;
+                case NOT_FOUND:
+                    message = "Category not found.";
+                    break;
+                case HAS_PRODUCTS:
+                    message = "Cannot delete a category that is assigned to products.";
+                    break;
+                default:
+                    message = "Unable to delete category. Please try again.";
+            }
+
+            request.setAttribute("message", message);
+            loadCategories(request);
+            url = "/admin/category-manage.jsp";
+        }
+        request.getRequestDispatcher(url).forward(request, response);
+    }
+
+    @Override
+    public void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String action = request.getParameter("action");
+        String url = "/home.jsp";
+        if (action == null) {
+            action = "join";
+        }
+        if (action.equals("join")) {
+            url = "/home.jsp";
+        }
+        else if (action.equals("list")) {
+            HttpSession session = requireAdmin(request, response);
+            if (session == null) {
+                return;
+            }
+
+            Object message = session.getAttribute("categoryMessage");
+            request.setAttribute("message", message);
+            session.removeAttribute("categoryMessage");
+            loadCategories(request);
+            url = "/admin/category-manage.jsp";
+        }
+        else if (action.equals("edit")) {
+            if (requireAdmin(request, response) == null) {
+                return;
+            }
+
+            Long categoryId = null;
+            String message = null;
+            try {
+                categoryId = Long.valueOf(request.getParameter("categoryId"));
+                if (categoryId <= 0) {
+                    message = "Invalid category ID.";
                 }
                 else {
-                    result = categoryService.insert(category);
+                    Category category = categoryService.getCategoryById(categoryId);
+                    if (category == null) {
+                        message = "Category not found.";
+                    }
+                    else {
+                        request.setAttribute("category", category);
+                    }
                 }
             }
-            else if ("deactivate".equals(action)) {
-                Long categoryId = Long.valueOf(request.getParameter("categoryId"));
-                result = categoryService.deactivate(categoryId);
+            catch (Exception e) {
+                System.out.println(e);
+                message = categoryId == null ? "Invalid category ID." : "Unable to load category. Please try again.";
             }
-            else if ("activate".equals(action)) {
-                Long categoryId = Long.valueOf(request.getParameter("categoryId"));
-                result = categoryService.activate(categoryId);
-            }
-            else if ("delete".equals(action)) {
-                Long categoryId = Long.valueOf(request.getParameter("categoryId"));
-                result = categoryService.delete(categoryId);
-            }
-            message = getMessage(result, action);
-        }
-        catch (Exception e) {
-            System.out.println(e);
-            result = CategoryResult.FAILED;
-            message = "Unable to process the category. Please check your information and try again.";
-        }
-
-        if (result == CategoryResult.SUCCESS) {
-            session.setAttribute("message", message);
-            response.sendRedirect(request.getContextPath() + "/admin/categories");
-        }
-        else {
             request.setAttribute("message", message);
-            showCategories(request, response);
+            loadCategories(request);
+            url = "/admin/category-manage.jsp";
         }
+        request.getRequestDispatcher(url).forward(request, response);
     }
 
-    private boolean checkAdmin(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    private HttpSession requireAdmin(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
         HttpSession session = request.getSession(false);
-        if (session == null || !(session.getAttribute("userId") instanceof Long userId) || userId <= 0) {
-            request.getSession().setAttribute("message", "Please log in to manage categories.");
+        if (session == null || session.getAttribute("userId") == null) {
             response.sendRedirect(request.getContextPath() + "/login.jsp");
-            return false;
+            return null;
         }
-        String message = "Only active administrators can manage categories.";
-        try {
-            if (userService.isAdmin(userId)) return true;
+        Long userId = (Long) session.getAttribute("userId");
+        if (!userService.isAdmin(userId)) {
+            response.sendRedirect(request.getContextPath() + "/home.jsp");
+            return null;
         }
-        catch (Exception e) {
-            System.out.println(e);
-            message = "Unable to verify administrator access. Please try again.";
-        }
-        request.setAttribute("message", message);
-        response.sendError(HttpServletResponse.SC_FORBIDDEN, message);
-        return false;
+        return session;
     }
 
-    private void showCategories(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    private void loadCategories(HttpServletRequest request) {
         List<Category> categories = null;
         try {
             categories = categoryService.getListCategories();
@@ -134,41 +257,12 @@ public class CategoryController extends HttpServlet {
         catch (Exception e) {
             System.out.println(e);
         }
-        if (categories == null) {
-            request.setAttribute("message", "Unable to load categories. Please try again.");
-            request.setAttribute("categoryLoadFailed", true);
-            categories = List.of();
+        if (categories != null) {
+            request.setAttribute("categories", categories);
         }
-        HttpSession session = request.getSession(false);
-        if (session.getAttribute("categoryToken") == null) {
-            session.setAttribute("categoryToken", UUID.randomUUID().toString());
-        }
-        request.setAttribute("categories", categories);
-        request.setAttribute("categoryLoaded", true);
-        request.getRequestDispatcher("/admin/category-manage.jsp").forward(request, response);
-    }
-
-    private String getMessage(CategoryResult result, String action) {
-        switch (result) {
-            case SUCCESS:
-                if ("delete".equals(action)) return "Category deleted successfully.";
-                if ("deactivate".equals(action)) return "Category deactivated successfully.";
-                if ("activate".equals(action)) return "Category activated successfully.";
-                return "Category saved successfully.";
-            case NAME_INVALID:
-                return "Category name must be between 1 and 255 characters.";
-            case DESCRIPTION_INVALID:
-                return "Description must not exceed 255 characters.";
-            case NAME_EXISTS:
-                return "A category with this name already exists.";
-            case NOT_FOUND:
-                return "Category not found.";
-            case HAS_PRODUCTS:
-                return "This category contains products. Deactivate it instead.";
-            case INVALID_ACTION:
-                return "Invalid category action.";
-            default:
-                return "Unable to save the category changes. Please try again.";
+        else if (request.getAttribute("message") == null) {
+            String message = "Unable to load categories. Please try again.";
+            request.setAttribute("message", message);
         }
     }
 }

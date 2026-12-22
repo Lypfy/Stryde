@@ -32,10 +32,6 @@
           <h2><a href="${pageContext.request.contextPath}/admin/brands">Quản lý thương hiệu</a></h2>
           <p>Xem danh sách, thêm, sửa và tìm kiếm thương hiệu.</p>
         </div>
-        <div>
-          <h2><a href="${pageContext.request.contextPath}/admin/categories">Quản lý danh mục</a></h2>
-          <p>Xem, thêm, sửa, ngừng sử dụng và xóa danh mục sản phẩm.</p>
-        </div>
 
         <div>
           <h2>
