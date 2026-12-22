@@ -12,10 +12,24 @@ import stryde.util.DBUtil;
 import java.util.List;
 
 public class CategoryDAO {
+    // lấy tất cả danh mục, kể cả danh mục đã tắt. Luồng admin dùng phương thức này.
     public List<Category> getListCategories() {
+        return getListCategories(false);
+    }
+
+    // lấy chỉ danh mục đang hoạt động. Luồng khách hàng dùng phương thức này.
+    public List<Category> getActiveCategories() {
+        return getListCategories(true);
+    }
+
+    private List<Category> getListCategories(boolean activeOnly) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
-            String qString = "SELECT c FROM Category c ORDER BY c.name";
+            String qString = "SELECT c FROM Category c";
+            if (activeOnly) {
+                qString += " WHERE c.active = true";
+            }
+            qString += " ORDER BY c.name";
             TypedQuery<Category> q = em.createQuery(qString, Category.class);
             return q.getResultList();
         }

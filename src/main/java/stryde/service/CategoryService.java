@@ -15,6 +15,10 @@ public class CategoryService {
         return categoryDAO.getListCategories();
     }
 
+    public List<Category> getActiveCategories() {
+        return categoryDAO.getActiveCategories();
+    }
+
     public Category getCategoryById(Long categoryId) {
         return categoryDAO.findById(categoryId);
     }
