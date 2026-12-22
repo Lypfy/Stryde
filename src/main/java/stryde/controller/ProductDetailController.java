@@ -13,7 +13,7 @@ import stryde.service.ProductVariantService;
 import java.io.IOException;
 import java.util.List;
 
-@WebServlet("/product-detail")
+@WebServlet("/product-details")
 public class ProductDetailController extends HttpServlet {
     private final ProductService productService = new ProductService();
     private final ProductVariantService productVariantService = new ProductVariantService();
@@ -43,11 +43,13 @@ public class ProductDetailController extends HttpServlet {
 
         String message = null;
 
+        String requestedId = request.getParameter("productId");
+        if (requestedId == null) {
+            requestedId = request.getParameter("id");
+        }
+
         try {
-//            productId = Integer.parseInt(
-//                    request.getParameter("productId")
-//            );
-            productId = 1;
+            productId = requestedId == null ? 4 : Integer.parseInt(requestedId);
 
             if (productId <= 0 ) {
                 message = "ID sản phẩm không hợp lệ.";
@@ -79,12 +81,14 @@ public class ProductDetailController extends HttpServlet {
         List<Size>  sizes = productVariantService.getSize(productId);
         ProductImage productImage = productVariantService.getProductImage(productId);
         List<ProductVariant> productVariants = productService.getProductVariants(productId);
+        List<Product> relatedProducts = productService.getRelatedProducts(productId);
 
         request.setAttribute("product", product);
         request.setAttribute("colors", colors);
         request.setAttribute("sizes", sizes);
         request.setAttribute("productImage", productImage);
         request.setAttribute("productVariants", productVariants);
+        request.setAttribute("relatedProducts", relatedProducts);
 
         request.getRequestDispatcher("/product-details.jsp")
                 .forward(request, response);

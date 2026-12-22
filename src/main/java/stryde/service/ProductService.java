@@ -23,4 +23,13 @@ public class ProductService {
             return productDAO.getProductVariants(productId);
         }
     }
+
+    public List<Product> getRelatedProducts(Integer productId) {
+        if( productId == null) {
+            return null;
+        }else {
+            return productDAO.getRelatedProducts(productId);
+        }
+
+    }
 }

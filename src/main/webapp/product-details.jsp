@@ -7,6 +7,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${product.name}"/></title>
 
     <link rel="stylesheet"
@@ -118,71 +119,68 @@
 
     </section>
 
-    <section class="introduction2">
+    <div class="product-story">
+        <p class="product-story-caption">${product.name}· TRẮNG / XÁM</p>
+        <div class="product-story-columns">
+            <section class="product-story-description">
+                <h2>Đơn giản, không đơn điệu.</h2>
+                <p>
+                    ${product.name} được thiết kế để trở thành đôi giày bạn luôn muốn mang theo.
+                    Đường nét gọn gàng, tông màu trung tính và đệm lót êm ái giúp mỗi bước chân đều nhẹ nhàng.
+                </p>
+            </section>
 
-        <div class="design">
-
-            <h1>
-<%--                <c:out value="${product.designTitle}"/>--%>
-            </h1>
-
-            <p>
-<%--                <c:out value="${product.designDescription}"/>--%>
-            </p>
-
+            <section class="product-story-details">
+                <h2>Chi tiết sản phẩm</h2>
+                <p>
+                    <strong>Phối đồ.</strong> Kết hợp giày với quần jeans và áo thun khi đi học hoặc dạo phố,
+                    hoặc với quần chinos và áo sơ mi khi cần ăn mặc chỉn chu hơn.
+                </p>
+                <p>
+                    <strong>Chọn size.</strong> Đo từ gót đến đầu ngón chân dài nhất
+                    và đối chiếu với bảng hướng dẫn chọn size trên trang.
+                </p>
+                <p>
+                    <strong>Bảo quản.</strong> Lau bụi bằng khăn mềm. Nếu giày bị ẩm,
+                    để khô tự nhiên ở nơi thoáng mát, tránh ánh nắng trực tiếp.
+                </p>
+            </section>
         </div>
 
-        <div class="information">
-
-            <h3>Chi tiết sản phẩm</h3>
-
-<%--            <ul>--%>
-
-<%--                <c:forEach var="detail" items="${productDetails}">--%>
-
-<%--                    <li>--%>
-<%--                        <c:out value="${detail}"/>--%>
-<%--                    </li>--%>
-
-<%--                </c:forEach>--%>
-
-<%--            </ul>--%>
-
-        </div>
-
-    </section>
-
-    <h2>Có thể bạn thích</h2>
+        <h2 class="product-recommendations-title">Có thể bạn sẽ thích</h2>
+    </div>
 
     <section class="display-product">
 
-<%--        <c:forEach var="item" items="${relatedProducts}">--%>
+        <c:forEach var="item" items="${relatedProducts}">
 
-<%--            <c:url var="detailUrl" value="/product">--%>
-<%--                <c:param name="id" value="${item.productId}"/>--%>
-<%--            </c:url>--%>
+            <c:url var="detailUrl" value="/product-details">
+                <c:param name="productId" value="${item.productId}"/>
+            </c:url>
 
-<%--            <article>--%>
+            <article>
 
-<%--                <a href="${detailUrl}">--%>
+                <a href="${detailUrl}">
 
-<%--                    <img src="<c:out value='${item.imageUrl}'/>"--%>
-<%--                         alt="<c:out value='${item.productName}'/>">--%>
+                    <c:if test="${not empty item.productVariants}">
+                        <img src="<c:out value='${item.productVariants[0].productImage.imageUrl}'/>"
+                             alt="<c:out value='${item.name}'/>">
+                    </c:if>
 
-<%--                    <h3>--%>
-<%--                        <c:out value="${item.productName}"/>--%>
-<%--                    </h3>--%>
+                    <h3>
+                        <c:out value="${item.name}"/>
+                    </h3>
 
-<%--                    <p>--%>
-<%--                        <fmt:formatNumber value="${item.basePrice}"--%>
-<%--                                          pattern="#,##0"/> đ--%>
-<%--                    </p>--%>
+                    <p>
+                        <fmt:formatNumber value="${item.basePrice}"
+                                          pattern="#,##0"/> đ
+                    </p>
 
-<%--                </a>--%>
+                </a>
 
-<%--            </article>--%>
+            </article>
 
-<%--        </c:forEach>--%>
+        </c:forEach>
 
     </section>
 
