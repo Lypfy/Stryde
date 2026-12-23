@@ -31,8 +31,12 @@ public class UserService {
         return user != null && user.isActive() ? user : null;
     }
 
+    private boolean isValidFullName(String fullName) {
+        return !fullName.isEmpty() && fullName.length() <= 255;
+    }
+
     private boolean isValidPhone(String phone) {
-        if (phone.length() < 8 || phone.length() > 15) return false;
+        if (phone == null || phone.length() < 8 || phone.length() > 15) return false;
         for (int i = 0 ; i < phone.length() ; i++) {
             if (phone.charAt(i) < '0' || phone.charAt(i) > '9') return false;
         }
@@ -54,8 +58,8 @@ public class UserService {
 
         Map<String, String> errors = new HashMap<>();
 
-        if (fullName.isEmpty()) {
-            errors.put("fullName", "Vui lòng nhập họ tên.");
+        if (!isValidFullName(fullName)) {
+            errors.put("fullName", "Full name must be between 1 and 255 characters.");
         }
         if (email.isEmpty()) {
             errors.put("email", "Please enter your email.");
@@ -67,16 +71,17 @@ public class UserService {
             errors.put("email", "This email is already registered!");
         }
 
-        if(user.getPassword() == null || user.getPassword().length() < 8) {
+        PasswordResult passwordResult = isValidPassword(user.getPassword());
+        if (passwordResult == PasswordResult.TOO_SHORT) {
             errors.put("password", "Password must be at least 8 characters long!");
         }
 
-        else if (user.getPassword().length() > 64) {
+        else if (passwordResult == PasswordResult.TOO_LONG) {
             errors.put("password", "Password must not exceed 64 characters!");
         }
 
-        if (user.getPhone() == null || !isValidPhone(user.getPhone())) {
-            errors.put("phone", "Invalid phone number!");
+        if (!isValidPhone(phone)) {
+            errors.put("phone", "Phone number must contain 8–15 digits.");
         }
 
         return errors;
@@ -87,6 +92,9 @@ public class UserService {
     }
 
     public boolean updatePassword(String email, String password) {
+        if (isValidPassword(password) != PasswordResult.SUCCESS) {
+            return false;
+        }
         return userDAO.updatePassword(email, password);
     }
 
@@ -148,7 +156,7 @@ public class UserService {
         fullName = fullName == null ? "" : fullName.trim();
         phone = phone == null ? "" : phone.trim();
 
-        if (fullName.isEmpty() || fullName.length() > 255) {
+        if (!isValidFullName(fullName)) {
             return UpdateProfileResult.FULLNAME_INVALID;
         }
         if (!isValidPhone(phone)) {

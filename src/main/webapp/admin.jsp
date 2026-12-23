@@ -24,7 +24,7 @@
         <p>Chọn mục cần quản lý bên dưới hoặc trong menu bên trái.</p>
 
         <div>
-          <h2><a href="${pageContext.request.contextPath}/user?action=getListUsers">Quản lý người dùng</a></h2>
+          <h2><a href="${pageContext.request.contextPath}/admin/user?action=getListUsers">Quản lý người dùng</a></h2>
           <p>Tài khoản khách hàng, quản trị viên và trạng thái hoạt động.</p>
         </div>
 
