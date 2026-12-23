@@ -76,7 +76,7 @@ public class CategoryController extends HttpServlet {
             category.setDescription(description);
             request.setAttribute("category", category);
             request.setAttribute("message", message);
-            loadCategories(request);
+            showCategories(request);
             url = "/admin/category-manage.jsp";
         }
         else if (action.equals("update")) {
@@ -132,7 +132,7 @@ public class CategoryController extends HttpServlet {
                 request.setAttribute("category", category);
             }
             request.setAttribute("message", message);
-            loadCategories(request);
+            showCategories(request);
             url = "/admin/category-manage.jsp";
         }
         else if (action.equals("delete")) {
@@ -172,7 +172,7 @@ public class CategoryController extends HttpServlet {
             }
 
             request.setAttribute("message", message);
-            loadCategories(request);
+            showCategories(request);
             url = "/admin/category-manage.jsp";
         }
         request.getRequestDispatcher(url).forward(request, response);
@@ -198,7 +198,7 @@ public class CategoryController extends HttpServlet {
             Object message = session.getAttribute("categoryMessage");
             request.setAttribute("message", message);
             session.removeAttribute("categoryMessage");
-            loadCategories(request);
+            showCategories(request);
             url = "/admin/category-manage.jsp";
         }
         else if (action.equals("edit")) {
@@ -228,7 +228,7 @@ public class CategoryController extends HttpServlet {
                 message = categoryId == null ? "Invalid category ID." : "Unable to load category. Please try again.";
             }
             request.setAttribute("message", message);
-            loadCategories(request);
+            showCategories(request);
             url = "/admin/category-manage.jsp";
         }
         request.getRequestDispatcher(url).forward(request, response);
@@ -249,7 +249,7 @@ public class CategoryController extends HttpServlet {
         return session;
     }
 
-    private void loadCategories(HttpServletRequest request) {
+    private void showCategories(HttpServletRequest request) {
         List<Category> categories = null;
         try {
             categories = categoryService.getListCategories();

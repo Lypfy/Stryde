@@ -13,7 +13,6 @@ import stryde.util.MailUtil;
 import java.io.IOException;
 import java.util.Map;
 import java.util.List;
-import java.util.UUID;
 
 @WebServlet("/user")
 public class UserController extends HttpServlet {
@@ -265,12 +264,6 @@ public class UserController extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/login.jsp");
                 return;
             }
-            String token = (String) session.getAttribute("profileToken");
-            if (token == null || !token.equals(request.getParameter("token"))) {
-                session.setAttribute("message", "Invalid request. Please reload the page and try again.");
-                response.sendRedirect(request.getContextPath() + "/user?action=profile&edit=true");
-                return;
-            }
             Long userId = (Long) session.getAttribute("userId");
             String fullName = request.getParameter("fullName");
             String phone = request.getParameter("phone");
@@ -417,9 +410,6 @@ public class UserController extends HttpServlet {
             catch (Exception e) {
                 System.out.println(e);
                 request.setAttribute("message", "Unable to load your profile. Please try again.");
-            }
-            if (session.getAttribute("profileToken") == null) {
-                session.setAttribute("profileToken", UUID.randomUUID().toString());
             }
             request.setAttribute("tab", "profile");
             request.setAttribute("profileLoaded", true);

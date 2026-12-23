@@ -8,7 +8,6 @@ import stryde.service.AddressService;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 
 @WebServlet("/address")
 public class AddressController extends HttpServlet {
@@ -59,25 +58,24 @@ public class AddressController extends HttpServlet {
         }
 
         HttpSession session = request.getSession(false);
-        String token = (String) session.getAttribute("addressToken");
-        if (token == null || !token.equals(request.getParameter("token"))) {
-            request.setAttribute("message", "Invalid request. Please reload the page and try again.");
-            showAddresses(request, response, userId);
-            return;
-        }
 
         String message;
         boolean success = false;
         try {
             String action = request.getParameter("action");
             if ("insert".equals(action) || "update".equals(action)) {
-                Address address = new Address();
-                address.setStreet(request.getParameter("street"));
-                address.setDistrict(request.getParameter("district"));
-                address.setCity(request.getParameter("city"));
-                address.setIsDefault("true".equals(request.getParameter("isDefault")));
+                
+                String street = request.getParameter("street");
+                String district = request.getParameter("district");
+                String city = request.getParameter("city");
+                Boolean isDefault = "true".equals(request.getParameter("isDefault"));
+                Address address = new Address(street, district, city, isDefault);
                 if (action.equals("update")) {
-                    address.setAddressId(Long.valueOf(request.getParameter("addressId")));
+                    String addressId = request.getParameter("addressId");
+                    if (addressId != null && !addressId.isBlank()) {
+                        address.setAddressId(Long.parseLong(addressId));
+                    }
+                    
                 }
                 request.setAttribute("formAddress", address);
                 message = addressService.validate(address);
@@ -118,6 +116,8 @@ public class AddressController extends HttpServlet {
 
     private Long getUserId(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
+        
+        // Nếu có userId thuộc kiểu Long thì gán vào biến userId, ko thì trả về false - tránh lỗi null
         if (session != null && session.getAttribute("userId") instanceof Long userId && userId > 0) {
             return userId;
         }
@@ -136,10 +136,6 @@ public class AddressController extends HttpServlet {
         if (addresses == null) {
             request.setAttribute("message", "Unable to load addresses. Please try again.");
             addresses = List.of();
-        }
-        HttpSession session = request.getSession(false);
-        if (session.getAttribute("addressToken") == null) {
-            session.setAttribute("addressToken", UUID.randomUUID().toString());
         }
         request.setAttribute("addresses", addresses);
         request.setAttribute("addressLoaded", true);
