@@ -18,7 +18,6 @@
         <a href="${pageContext.request.contextPath}/address?action=edit&amp;addressId=${address.addressId}">Chỉnh sửa</a>
         <form action="${pageContext.request.contextPath}/address" method="post">
           <input type="hidden" name="addressId" value="${address.addressId}">
-          <input type="hidden" name="token" value="<c:out value='${sessionScope.addressToken}' />">
           <c:if test="${not address.isDefault}">
             <button type="submit" name="action" value="setDefault">Đặt làm mặc định</button>
           </c:if>
@@ -33,7 +32,6 @@
     <form action="${pageContext.request.contextPath}/address" method="post">
       <input type="hidden" name="action" value="${empty requestScope.formAddress.addressId ? 'insert' : 'update'}">
       <input type="hidden" name="addressId" value="<c:out value='${requestScope.formAddress.addressId}' />">
-      <input type="hidden" name="token" value="<c:out value='${sessionScope.addressToken}' />">
       <p>
         <label>
           Số nhà, tên đường

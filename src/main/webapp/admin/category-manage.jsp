@@ -1,13 +1,17 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="admin" tagdir="/WEB-INF/tags" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/admin.css">
   <title>Quản lý danh mục</title>
 </head>
 <body>
+  <div>
+  <admin:adminSidebar activePage="categories" />
   <main>
     <a href="${pageContext.request.contextPath}/admin.jsp">Về trang quản trị</a>
     <h1>Quản lý danh mục</h1>
@@ -75,5 +79,6 @@
       </c:choose>
     </c:if>
   </main>
+</div>
 </body>
 </html>
