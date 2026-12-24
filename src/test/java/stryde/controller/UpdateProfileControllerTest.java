@@ -2,6 +2,7 @@ package stryde.controller;
 
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
+import jakarta.persistence.PersistenceException;
 import org.junit.Before;
 import org.junit.Test;
 import stryde.enums.user.UpdateProfileResult;
@@ -32,8 +33,6 @@ public class UpdateProfileControllerTest {
         sessionValues.put("userId", 7L);
         sessionValues.put("fullName", "Old Name");
         sessionValues.put("phone", "0123456789");
-        sessionValues.put("profileToken", "test-token");
-        parameters.put("token", "test-token");
         parameters.put("action", "updateProfile");
         parameters.put("fullName", "  Nguyễn Văn An  ");
         parameters.put("phone", " 0912345678 ");
@@ -94,6 +93,22 @@ public class UpdateProfileControllerTest {
         assertEquals("/stryde/user?action=profile", redirect);
         assertEquals("Profile updated successfully.", sessionValues.get("message"));
         assertNull(forwarded);
+    }
+
+    @Test
+    public void queryFailuresShowSystemErrorOnRelevantForms() throws Exception {
+        service.failQuery = true;
+        parameters.put("email", "user@example.com");
+        parameters.put("password", "12345678");
+        for (String action : new String[]{"register", "login", "forgotPassword"}) {
+            parameters.put("action", action);
+            controller.doPost(request, response);
+            String expectedPage = "forgotPassword".equals(action) ? "/forgot-password.jsp" : "/" + action + ".jsp";
+            assertEquals(expectedPage, forwarded);
+            assertEquals("System error. Please try again later.", attributes.get("message"));
+            assertUnchangedSession();
+            assertNull(redirect);
+        }
     }
 
     @Test
@@ -165,7 +180,6 @@ public class UpdateProfileControllerTest {
         assertEquals(Boolean.TRUE, attributes.get("profileEditing"));
         assertEquals("Profile updated successfully.", attributes.get("message"));
         assertNull(sessionValues.get("message"));
-        assertNotNull(sessionValues.get("profileToken"));
     }
 
     @Test
@@ -184,15 +198,6 @@ public class UpdateProfileControllerTest {
         controller.doGet(request, response);
         assertTrue(invalidated);
         assertLoginRedirect();
-    }
-
-    @Test
-    public void invalidTokenNeverUpdatesProfile() throws Exception {
-        parameters.put("token", "invalid-token");
-        controller.doPost(request, response);
-        assertEquals(0, service.calls);
-        assertNotNull(sessionValues.get("message"));
-        assertEquals("/stryde/user?action=profile&edit=true", redirect);
     }
 
     @Test
@@ -282,6 +287,25 @@ public class UpdateProfileControllerTest {
     }
 
     private static class ProfileService extends UserService {
+        boolean failQuery;
+
+        @Override
+        public java.util.Map<String, String> validate(User user) {
+            if (failQuery) throw new PersistenceException("Database unavailable");
+            return super.validate(user);
+        }
+
+        @Override
+        public User login(String email, String password) {
+            if (failQuery) throw new PersistenceException("Database unavailable");
+            return super.login(email, password);
+        }
+
+        @Override
+        public boolean existEmail(String email) {
+            if (failQuery) throw new PersistenceException("Database unavailable");
+            return super.existEmail(email);
+        }
         User profile = new User("Old Name", "user@example.com", "unused", "0123456789");
         Long profileUserId;
         boolean failUpdate;

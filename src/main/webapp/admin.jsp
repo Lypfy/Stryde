@@ -51,6 +51,11 @@
           <h2><a href="${pageContext.request.contextPath}/admin/sizes">Quản lý kích cỡ</a></h2>
           <p>Xem, thêm, sửa, ngừng sử dụng và xóa kích cỡ giày.</p>
         </div>
+
+        <div>
+          <h2><a href="${pageContext.request.contextPath}/admin/coupons">Quản lý mã giảm giá</a></h2>
+          <p>Danh sách mã, loại giảm giá, giá trị và số lượng.</p>
+        </div>
       </section>
     </main>
   </div>

@@ -291,6 +291,25 @@ footer {
   padding: 2px;
 }
 
+.coupon-admin-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 0 16px;
+  margin-top: 12px;
+}
+
+.coupon-admin-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.coupon-admin-search label {
+  width: min(100%, 280px);
+  margin-bottom: 0;
+}
+
 @media (max-width: 700px) {
   body > div {
     flex-direction: column;

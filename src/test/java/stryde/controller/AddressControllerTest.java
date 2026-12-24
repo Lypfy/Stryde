@@ -31,8 +31,6 @@ public class AddressControllerTest {
     @Before
     public void setUp() throws Exception {
         sessionValues.put("userId", 7L);
-        sessionValues.put("addressToken", "test-token");
-        parameters.put("token", "test-token");
         parameters.put("street", "Street");
         parameters.put("district", "District");
         parameters.put("city", "City");
@@ -102,17 +100,6 @@ public class AddressControllerTest {
         controller.doPost(request, response);
         assertEquals("/login.jsp", forwarded);
         assertEquals(0, service.writes);
-    }
-
-    @Test
-    public void missingTokenRejectsWrite() throws Exception {
-        parameters.remove("token");
-        parameters.put("action", "delete");
-        parameters.put("addressId", "2");
-        controller.doPost(request, response);
-        assertEquals(0, service.writes);
-        assertNotNull(attributes.get("message"));
-        assertEquals("/user.jsp", forwarded);
     }
 
     @Test

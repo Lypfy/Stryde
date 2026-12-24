@@ -54,4 +54,32 @@ public class ProductDao {
         }
         return null;
     }
+
+    public List<Product> getRelatedProducts(Long productId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+
+        String Squery = "SELECT DISTINCT p FROM Product p " +
+                "JOIN p.categories c " +
+                "WHERE c IN (SELECT c2 FROM Product p2 " +
+                "JOIN p2.categories c2 " +
+                "WHERE p2.productId = :productId) " +
+                "AND p.productId <> :productId " +
+                "ORDER BY p.productId ASC ";
+        TypedQuery<Product> query = em.createQuery(Squery, Product.class);
+        query.setParameter("productId", productId);
+        query.setMaxResults(3);
+        List<Product> products = null;
+
+        try {
+            products = query.getResultList();
+            if(products != null){
+                return products;
+            }
+        }catch (NoResultException e){
+            System.out.println(e);
+        }finally {
+            em.close();
+        }
+        return null;
+    }
 }
