@@ -10,7 +10,6 @@
     <c:when test="${requestScope.profileEditing}">
       <form action="${pageContext.request.contextPath}/user" method="post">
         <input type="hidden" name="action" value="updateProfile">
-        <input type="hidden" name="token" value="<c:out value='${sessionScope.profileToken}' />">
         <p>
           <label>
             Họ và tên

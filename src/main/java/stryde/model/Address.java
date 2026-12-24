@@ -19,8 +19,16 @@ public class Address implements Serializable {
     private String street;
     private Boolean isDefault = false;
 
-    @ManyToOne
-    @JoinColumn(name = "userId")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "userId", nullable = false)
     private User user;
 
+    public Address(){}
+
+    public Address(String street, String district, String city, Boolean isDefault){
+        this.street = street;
+        this.district = district;
+        this.city = city;
+        this.isDefault = isDefault;
+    }
 }

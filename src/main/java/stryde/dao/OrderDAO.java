@@ -1,10 +1,16 @@
 package stryde.dao;
 
 import jakarta.persistence.*;
+import stryde.enums.CouponDiscountType;
+import stryde.enums.CouponStatus;
 import stryde.enums.OrderStatus;
-import stryde.model.Order;
+import stryde.enums.PaymentMethod;
+import stryde.model.*;
 import stryde.util.DBUtil;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class OrderDAO {
@@ -68,5 +74,112 @@ public class OrderDAO {
         } finally {
             em.close();
         }
+    }
+//    Đặt hàng
+    public Order createOrder(Long userId, List<Long> itemIds, Long addressId, Long couponId, PaymentMethod paymentMethod, String note ) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans  = em.getTransaction();
+        String sQuery = "SELECT li FROM LineItem li WHERE li.lineItemId IN :itemIds\n" +
+                "          AND li.cart.user.userId = :userId AND li.order IS NULL";
+        TypedQuery<LineItem> query = em.createQuery(sQuery, LineItem.class);
+        query.setParameter("itemIds", itemIds);
+        query.setParameter("userId", userId);
+        try {
+            trans.begin();
+            User user = em.find(User.class, userId, LockModeType.PESSIMISTIC_WRITE);
+            if (user == null) {
+                trans.rollback();
+                return null;
+            }
+            List<LineItem> lineItems = query.getResultList();
+            if (lineItems.size() != itemIds.size()) {
+                trans.rollback();
+                return null;
+            }
+            Address address = em.find(Address.class, addressId);
+            if (address == null || !userId.equals(address.getUser().getUserId())) {
+                trans.rollback();
+                return null;
+            }
+            String shippingAddress = String.join(",", address.getStreet(), address.getDistrict(), address.getCity());
+//          Lấy danh sách item và tính tổng tiền
+            BigDecimal subTotal = BigDecimal.ZERO;
+            for (LineItem item : lineItems) {
+                ProductVariant variant = item.getProductVariant();
+                BigDecimal priceAdjustment = variant.getPriceAdjustment() == null ? BigDecimal.ZERO : variant.getPriceAdjustment();
+                BigDecimal price = variant.getProduct().getBasePrice().add(priceAdjustment);
+                BigDecimal totalLine = price.multiply(BigDecimal.valueOf(item.getQuantity()));
+                subTotal = subTotal.add(totalLine);
+            }
+            BigDecimal finalAmount = subTotal;
+            CouponOfUser appliedCoupon = null;
+//            Kiểm tra coupon hợp lệ
+            if (couponId != null) {
+                Coupon coupon = em.find(Coupon.class, couponId, LockModeType.PESSIMISTIC_WRITE);
+                if (coupon == null || coupon.getQuantity() <= 0) {
+                    trans.rollback();
+                    return null;
+                } else {
+                    String couponQuery = "SELECT c FROM CouponOfUser c " +
+                            "WHERE c.users.userId = :userId " +
+                            "AND c.coupon.couponId = :couponId " +
+                            "AND c.couponStatus = :status " +
+                            "AND c.expirationDate > :now ";
+                    TypedQuery<CouponOfUser> cQuery = em.createQuery(couponQuery, CouponOfUser.class);
+                    cQuery.setParameter("userId", userId);
+                    cQuery.setParameter("couponId", couponId);
+                    cQuery.setParameter("status", CouponStatus.AVAILABLE);
+                    cQuery.setParameter("now", LocalDateTime.now());
+                    List<CouponOfUser> coupons = cQuery.setMaxResults(1).getResultList();
+                    if (coupons.isEmpty()) {
+                        trans.rollback();
+                        return null;
+                    }
+                    appliedCoupon = coupons.get(0);
+                    BigDecimal discount = BigDecimal.ZERO;
+                    BigDecimal discountValue = coupon.getDiscountValue() == null ? BigDecimal.ZERO : coupon.getDiscountValue();
+                    if (coupon.getCouponDiscountType() == CouponDiscountType.FIXED_AMOUNT) {
+                        discount = discountValue;
+                    } else {
+                        discount = subTotal.multiply(discountValue).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                    }
+                    finalAmount = finalAmount.subtract(discount).max(BigDecimal.ZERO);
+                    appliedCoupon.setCouponStatus(CouponStatus.USED);
+                    coupon.setQuantity(coupon.getQuantity() - 1);
+                }
+            }
+//          Tạo Payment
+            Payment payment = new Payment();
+            payment.setPaymentMethod(paymentMethod);
+            payment.setAmount(finalAmount);
+            em.persist(payment);
+//            Tạo order
+            Order order = new Order();
+            order.setUser(user);
+            order.setStatus(OrderStatus.PENDING);
+            order.setOrderDate(LocalDateTime.now());
+            order.setShippingAddress(shippingAddress);
+            order.setNote(note);
+            order.setPayment(payment);
+            order.setCouponOfUser(appliedCoupon);
+            em.persist(order);
+//            Set Lineitem
+            for (LineItem item : lineItems) {
+                if (item.getCart() != null && item.getCart().getLineItems() != null) {
+                    item.getCart().getLineItems().remove(item);
+                }
+                item.setCart(null);
+                item.setOrder(order);
+            }
+            order.setLineItems(lineItems);
+            trans.commit();
+            return order;
+        } catch (Exception e) {
+            System.out.print(e);
+            if (trans.isActive()) trans.rollback();
+        } finally {
+            em.close();
+        }
+        return null;
     }
 }

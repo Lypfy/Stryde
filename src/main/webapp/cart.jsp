@@ -190,7 +190,7 @@
 
                     </dialog>
 
-                    <form form id="checkoutForm" class="coupon-form" action="cart" method="post">
+                    <form id="checkoutForm" class="coupon-form" action="cart" method="post">
 
                         <input type="hidden" name="action" value="applyCoupon">
 
@@ -210,7 +210,10 @@
                 </div>
                 <p class="summary-vat">Đã bao gồm VAT</p>
 
-                <button type="button" class="btn-checkout">Thanh toán</button>
+                <button type="submit" class="btn-checkout"
+                        form="checkoutForm"
+                        formaction="${pageContext.request.contextPath}/checkout"
+                        formnovalidate>Thanh toán</button>
 
                 <p class="summary-note">
                     Thông tin của bạn được bảo mật.<br>

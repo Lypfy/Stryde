@@ -5,8 +5,13 @@ import com.resend.services.emails.model.CreateEmailOptions;
 import com.resend.services.emails.model.CreateEmailResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import stryde.enums.PaymentMethod;
+import stryde.model.LineItem;
+import stryde.model.Order;
 
 import javax.swing.text.html.HTML;
+import java.text.NumberFormat;
+import java.util.Locale;
 
 public class MailUtil {
     private final Resend resend;
@@ -41,5 +46,48 @@ public class MailUtil {
         session.setAttribute("otp", otp);
         long expiresAt = System.currentTimeMillis() + 5 * 60 * 1000L;
         session.setAttribute("otpExpiresAt", expiresAt);
+    }
+    public void sendOrderConfirm(Order order) throws Exception {
+        if (order == null || order.getUser() == null || order.getUser().getEmail() == null) {
+            return;
+        }
+        String fullName = order.getUser().getFullName() != null ? order.getUser().getFullName() : "Quý khách";
+        String methodText = order.getPayment() != null && order.getPayment().getPaymentMethod() == PaymentMethod.BANK_TRANSFER
+                ? "Chuyển khoản ngân hàng"
+                : "Thanh toán khi nhận hàng (COD)";
+        String amountText = order.getPayment() != null && order.getPayment().getAmount() != null
+                ? NumberFormat.getInstance(Locale.of("vi", "VN")).format(order.getPayment().getAmount()) + " đ"
+                : "0 đ";
+        String noteLine = (order.getNote() != null && !order.getNote().isBlank())
+                ? "\nGhi chú: " + order.getNote()
+                : "";
+
+        String itemsText = "";
+        if (order.getLineItems() != null) {
+            for (LineItem item : order.getLineItems()) {
+                itemsText += "- " + item.getProductVariant().getProduct().getName()
+                        + " (" + item.getProductVariant().getColor().getName()
+                        + " - Size " + item.getProductVariant().getSize().getSizeValue() + ")"
+                        + " x" + item.getQuantity() + "\n";
+            }
+        }
+        CreateEmailOptions options = CreateEmailOptions.builder()
+                .from("Stryde <onboarding@resend.dev>")
+                .to(order.getUser().getEmail())
+                .subject("Xác nhận đơn hàng #" + order.getOrderId() + " - Stryde")
+                .text(
+                        "Xin chào " + fullName + ","
+                                + "\n\nCảm ơn bạn đã đặt hàng tại Stryde! Đơn hàng của bạn đã được tiếp nhận."
+                                + "\n\nMã đơn hàng: #" + order.getOrderId()
+                                + "\nĐịa chỉ giao hàng: " + order.getShippingAddress()
+                                + "\nPhương thức thanh toán: " + methodText
+                                + noteLine
+                                + "\n\nDanh sách sản phẩm:\n" + itemsText
+                                + "\nTổng thanh toán: " + amountText
+                                + "\n\nChúng tôi sẽ sớm xác nhận và giao hàng đến bạn."
+                                + "\nTrân trọng,\nStryde"
+                )
+                .build();
+        resend.emails().send(options);
     }
 }

@@ -147,6 +147,8 @@
             </section>
         </div>
 
+        <jsp:include page="/product-review.jsp"/>
+
         <h2 class="product-recommendations-title">Có thể bạn sẽ thích</h2>
     </div>
 

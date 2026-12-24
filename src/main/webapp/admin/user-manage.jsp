@@ -1,8 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="admin" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:if test="${requestScope.users == null and empty requestScope.error}">
-  <c:redirect url="/user">
+<c:if test="${not requestScope.userListLoaded}">
+  <c:redirect url="/admin/user">
     <c:param name="action" value="getListUsers" />
   </c:redirect>
 </c:if>
@@ -32,21 +32,14 @@
         </div>
 
         <dl id="userSummary" aria-label="Thống kê người dùng">
-          <div><dt>Tổng số người dùng</dt><dd id="totalUsers"><c:out value="${empty requestScope.error ? requestScope.totalUsers : '—'}" /></dd></div>
-          <div><dt>Đang hoạt động</dt><dd id="activeUsers"><c:out value="${empty requestScope.error ? requestScope.activeUsers : '—'}" /></dd></div>
-          <div><dt>Đã khóa</dt><dd id="lockedUsers"><c:out value="${empty requestScope.error ? requestScope.lockedUsers : '—'}" /></dd></div>
-          <div><dt>Quản trị viên</dt><dd id="adminUsers"><c:out value="${empty requestScope.error ? requestScope.adminUsers : '—'}" /></dd></div>
+          <div><dt>Tổng số người dùng</dt><dd id="totalUsers"><c:out value="${requestScope.users != null ? requestScope.totalUsers : '—'}" /></dd></div>
+          <div><dt>Đang hoạt động</dt><dd id="activeUsers"><c:out value="${requestScope.users != null ? requestScope.activeUsers : '—'}" /></dd></div>
+          <div><dt>Đã khóa</dt><dd id="lockedUsers"><c:out value="${requestScope.users != null ? requestScope.lockedUsers : '—'}" /></dd></div>
+          <div><dt>Quản trị viên</dt><dd id="adminUsers"><c:out value="${requestScope.users != null ? requestScope.adminUsers : '—'}" /></dd></div>
         </dl>
 
-        <c:if test="${not empty requestScope.error}">
-          <p role="alert"><c:out value="${requestScope.error}" /></p>
-        </c:if>
-
-        <c:if test="${not empty requestScope.accountMessage}">
-          <div class="account-notice" role="status" aria-live="polite">
-            <strong>Kết quả thao tác</strong>
-            <p><c:out value="${requestScope.accountMessage}" /></p>
-          </div>
+        <c:if test="${not empty requestScope.message}">
+          <p role="status"><c:out value="${requestScope.message}" /></p>
         </c:if>
 
         <details>
@@ -75,8 +68,8 @@
             <thead><tr><th scope="col">ID</th><th scope="col">Họ và tên</th><th scope="col">Email</th><th scope="col">Số điện thoại</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
             <tbody id="userRows">
               <c:choose>
-                <c:when test="${not empty requestScope.error}">
-                  <tr><td colspan="7">Không thể tải dữ liệu người dùng.</td></tr>
+                <c:when test="${requestScope.users == null}">
+                  <tr><td colspan="7">Unable to load users. Please try again later.</td></tr>
                 </c:when>
                 <c:otherwise>
                   <c:forEach var="account" items="${requestScope.users}">
@@ -97,7 +90,7 @@
                           <c:when test="${account.userId == sessionScope.userId}">
                           </c:when>
                           <c:otherwise>
-                            <form method="post" action="${pageContext.request.contextPath}/user" class="account-status-form">
+                            <form method="post" action="${pageContext.request.contextPath}/admin/user" class="account-status-form">
                               <input type="hidden" name="action" value="${account.active ? 'lockAccount' : 'unlockAccount'}">
                               <input type="hidden" name="targetUserId" value="<c:out value='${account.userId}' />">
                               <button type="submit" class="account-action ${account.active ? 'account-action--lock' : 'account-action--unlock'}">
@@ -111,7 +104,7 @@
                     </tr>
                   </c:forEach>
                   <c:if test="${empty requestScope.users}">
-                    <tr><td colspan="7">Chưa có tài khoản nào.</td></tr>
+                    <tr><td colspan="7">No users found.</td></tr>
                   </c:if>
                 </c:otherwise>
               </c:choose>

@@ -3,8 +3,12 @@ package stryde.service;
 import jakarta.persistence.NoResultException;
 import stryde.dao.OrderDAO;
 import stryde.enums.OrderStatus;
+import stryde.enums.PaymentMethod;
 import stryde.model.Order;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 public class OrderService {
@@ -73,5 +77,34 @@ public class OrderService {
             return false;
         }
         return orderDAO.updateOrderStatus(orderId, order.getStatus(), OrderStatus.CANCELLED);
+    }
+//    Tạo đơn hàng
+    public Order createOrder(Long userId, List<Long> itemIds, Long addressId, Long couponId, PaymentMethod paymentMethod, String note) {
+        if  (userId == null || userId <= 0) {
+            return  null;
+        }
+        if (itemIds == null || itemIds.isEmpty()) {
+            return  null;
+        }
+        for (Long id : itemIds) {
+            if (id == null || id <= 0) return null;
+        }
+        List<Long> uniqueItemIds = new ArrayList<>(new LinkedHashSet<>(itemIds));
+        if (addressId == null || addressId <= 0) {
+            return  null;
+        }
+        if (paymentMethod == null) {
+            return  null;
+        }
+        if (note != null) {
+            note = note.trim();
+            if (note.isEmpty()) {
+                note = null;
+            } else if (note.length() > 255) {
+                note = note.substring(0, 255);
+            }
+        }
+        if (couponId != null && couponId <= 0) return null;
+        return orderDAO.createOrder(userId, uniqueItemIds, addressId, couponId, paymentMethod, note);
     }
 }
