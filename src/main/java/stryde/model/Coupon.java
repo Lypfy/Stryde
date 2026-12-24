@@ -24,6 +24,15 @@ public class Coupon implements Serializable {
     private BigDecimal discountValue;
     private int quantity;
 
+    public Coupon() {}
+
+    public Coupon(Long couponId, String couponCode, CouponDiscountType couponDiscountType, BigDecimal discountValue, int quantity) {
+        this.couponId = couponId;
+        CouponCode = couponCode;
+        CouponDiscountType = couponDiscountType;
+        this.discountValue = discountValue;
+        this.quantity = quantity;
+    }
 
     @OneToMany(mappedBy = "coupon" , fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<CouponOfUser> couponOfUsers;

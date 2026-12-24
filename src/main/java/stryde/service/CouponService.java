@@ -2,11 +2,13 @@ package stryde.service;
 
 import stryde.dao.CouponDao;
 import stryde.dao.CouponOfUserDao;
+import stryde.model.Coupon;
 import stryde.model.CouponOfUser;
 
 import java.util.List;
 
 public class CouponService {
+    CouponDao couponDao = new CouponDao();
     public List<CouponOfUser> listCoupon(Long userId){
         CouponDao couponDao = new CouponDao();
         if( userId == null ){
@@ -32,5 +34,34 @@ public class CouponService {
         }else {
             return couponOfUserDao.ckeckCouponValid(userId, couponId);
         }
+    }
+
+    public boolean addCoupon(Coupon coupon){
+        if( coupon == null ){
+            return false;
+        }
+        return couponDao.addCoupon(coupon);
+    }
+
+    public boolean deleteCoupon(Long couponId){
+        if( couponId == null ){
+            return false;
+        }
+        return couponDao.deleteCoupon(couponId);
+
+    }
+
+    public boolean updateCoupon(Coupon coupon){
+        if( coupon == null ){
+            return false;
+        }
+        return couponDao.updateCoupon(coupon);
+    }
+
+    public List<Coupon>  listAllCoupon(){
+        if( couponDao == null ){
+            return null;
+        }
+        return couponDao.couponList();
     }
 }

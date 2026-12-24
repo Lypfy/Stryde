@@ -53,7 +53,7 @@
         </div>
 
         <div>
-          <h2><a href="${pageContext.request.contextPath}/admin/coupon-manage.jsp">Quản lý mã giảm giá</a></h2>
+          <h2><a href="${pageContext.request.contextPath}/admin/coupons">Quản lý mã giảm giá</a></h2>
           <p>Danh sách mã, loại giảm giá, giá trị và số lượng.</p>
         </div>
       </section>
