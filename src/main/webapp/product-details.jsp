@@ -152,6 +152,8 @@
 
     </section>
 
+    <jsp:include page="/product-review.jsp"/>
+
     <h2>Có thể bạn thích</h2>
 
     <section class="display-product">
