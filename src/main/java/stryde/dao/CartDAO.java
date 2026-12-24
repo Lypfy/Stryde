@@ -13,7 +13,7 @@ import java.util.List;
 
 public class CartDAO {
     public boolean addToCart(Long userId, Long variantId, int quantity) {
-        if (quantity <= 0 || variantId <= 0 || variantId > Integer.MAX_VALUE) {
+        if (quantity <= 0 || variantId == null || variantId <= 0) {
             return false;
         }
 
@@ -22,7 +22,7 @@ public class CartDAO {
             try {
                 transaction.begin();
                 User user = em.find(User.class, userId, LockModeType.PESSIMISTIC_WRITE);
-                ProductVariant variant = em.find(ProductVariant.class, variantId.intValue());
+                ProductVariant variant = em.find(ProductVariant.class, variantId);
                 if (user == null || variant == null) {
                     transaction.rollback();
                     return false;

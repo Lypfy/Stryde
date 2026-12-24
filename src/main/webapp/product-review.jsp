@@ -28,13 +28,13 @@
         </c:when>
         <c:otherwise>
             <c:if test="${not empty requestScope.myReview}">
-                <p>Bạn đã đánh giá sản phẩm này. Có thể sửa số sao và nội dung bên dưới.</p>
+                <p>Bạn đã đánh giá sản phẩm này.</p>
                 <c:if test="${not requestScope.myReview.visible}">
                     <p>Đánh giá của bạn đang được ẩn.</p>
                 </c:if>
             </c:if>
 
-            <form method="post" action="${pageContext.request.contextPath}/reviews">
+            <form method="post" action="${pageContext.request.contextPath}/review">
                 <input type="hidden" name="action"
                        value="${empty requestScope.myReview ? 'insert' : 'update'}">
                 <input type="hidden" name="productId" value="${product.productId}">
@@ -59,7 +59,7 @@
                               placeholder="Chia sẻ cảm nhận về sản phẩm..."><c:out value="${requestScope.myReview.comment}"/></textarea>
                 </p>
 
-                <button type="submit" disabled>
+                <button type="submit" ${not empty requestScope.myReview ? 'disabled' : ''}>
                     ${empty requestScope.myReview ? 'Gửi đánh giá' : 'Lưu thay đổi'}
                 </button>
                 <button type="reset">${empty requestScope.myReview ? 'Nhập lại' : 'Hủy thay đổi'}</button>
@@ -69,7 +69,7 @@
                 <details>
                     <summary>Xóa đánh giá của tôi</summary>
                     <p>Bạn có muốn xóa đánh giá này không?</p>
-                    <form method="post" action="${pageContext.request.contextPath}/reviews">
+                    <form method="post" action="${pageContext.request.contextPath}/review">
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="reviewId" value="${requestScope.myReview.reviewId}">
                         <input type="hidden" name="productId" value="${product.productId}">

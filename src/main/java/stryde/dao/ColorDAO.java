@@ -41,7 +41,7 @@ public class ColorDAO {
         }
     }
 
-    public Color getColorById(Integer colorId) {
+    public Color getColorById(Long colorId) {
         if (colorId == null || colorId <= 0) {
             return null;
         }
@@ -53,7 +53,7 @@ public class ColorDAO {
         }
     }
 
-    public boolean isExistByName(String name, Integer excludeColorId) {
+    public boolean isExistByName(String name, Long excludeColorId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             String jpql = "SELECT COUNT(c) FROM Color c WHERE LOWER(TRIM(c.name)) = LOWER(:name)";
@@ -71,7 +71,7 @@ public class ColorDAO {
         }
     }
 
-    public boolean hasVariants(Integer colorId) {
+    public boolean hasVariants(Long colorId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             TypedQuery<Long> query = em.createQuery(
@@ -129,15 +129,15 @@ public class ColorDAO {
         }
     }
 
-    public boolean deactivate(Integer colorId) {
+    public boolean deactivate(Long colorId) {
         return setActive(colorId, false);
     }
 
-    public boolean activate(Integer colorId) {
+    public boolean activate(Long colorId) {
         return setActive(colorId, true);
     }
 
-    private boolean setActive(Integer colorId, boolean active) {
+    private boolean setActive(Long colorId, boolean active) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -161,7 +161,7 @@ public class ColorDAO {
         }
     }
 
-    public boolean delete(Integer colorId) {
+    public boolean delete(Long colorId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {

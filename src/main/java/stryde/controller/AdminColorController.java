@@ -32,7 +32,7 @@ public class AdminColorController extends HttpServlet {
         try {
             String action = request.getParameter("action");
             if ("edit".equals(action)) {
-                Integer colorId = Integer.valueOf(request.getParameter("colorId"));
+                Long colorId = Long.valueOf(request.getParameter("colorId"));
                 Color color = colorService.getColorById(colorId);
                 if (color == null) {
                     message = "Không tìm thấy màu sắc.";
@@ -77,19 +77,19 @@ public class AdminColorController extends HttpServlet {
                 request.setAttribute("formColor", color);
 
                 if ("update".equals(action)) {
-                    color.setColorId(Integer.valueOf(request.getParameter("colorId")));
+                    color.setColorId(Long.valueOf(request.getParameter("colorId")));
                     result = colorService.update(color);
                 } else {
                     result = colorService.insert(color);
                 }
             } else if ("deactivate".equals(action)) {
-                Integer colorId = Integer.valueOf(request.getParameter("colorId"));
+                Long colorId = Long.valueOf(request.getParameter("colorId"));
                 result = colorService.deactivate(colorId);
             } else if ("activate".equals(action)) {
-                Integer colorId = Integer.valueOf(request.getParameter("colorId"));
+                Long colorId = Long.valueOf(request.getParameter("colorId"));
                 result = colorService.activate(colorId);
             } else if ("delete".equals(action)) {
-                Integer colorId = Integer.valueOf(request.getParameter("colorId"));
+                Long colorId = Long.valueOf(request.getParameter("colorId"));
                 result = colorService.delete(colorId);
             }
             message = getMessage(result, action);

@@ -12,7 +12,7 @@ import stryde.util.DBUtil;
 import java.util.List;
 
 public class ProductVariantDAO {
-    public List<Color> getColors(Integer productId) {
+    public List<Color> getColors(Long productId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         String query = "SELECT DISTINCT pv.color FROM ProductVariant pv WHERE pv.product.productId = :productId " +
                 "AND pv.active = true";
@@ -34,7 +34,7 @@ public class ProductVariantDAO {
         return null;
     }
 
-    public List<Size> getSizes(Integer productId) {
+    public List<Size> getSizes(Long productId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         String query = "SELECT DISTINCT pv.size FROM ProductVariant pv WHERE pv.product.productId = :productId " +
                 "AND pv.active = true";
@@ -56,7 +56,7 @@ public class ProductVariantDAO {
         return null;
     }
 
-    public ProductImage  getProductImage(Integer productId) {
+    public ProductImage  getProductImage(Long productId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
 
         String Squery = "SELECT pv.productImage FROM ProductVariant pv WHERE pv.product.productId = :productId AND pv.active = true";

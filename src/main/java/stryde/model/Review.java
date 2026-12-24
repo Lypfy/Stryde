@@ -45,6 +45,17 @@ public class Review implements Serializable {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    public Review() {
+
+    }
+
+    public Review(Product product, User user, int rating, String comment) {
+        this.product = product;
+        this.user = user;
+        this.rating = rating;
+        this.comment = comment;
+    }
+
     // JPA tự gọi để cập nhật thời gian
     @PrePersist
     private void onCreate() {
@@ -58,4 +69,5 @@ public class Review implements Serializable {
     private void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
 }

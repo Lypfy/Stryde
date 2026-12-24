@@ -39,18 +39,15 @@ public class ProductDetailController extends HttpServlet {
 
         Long userId = (Long) session.getAttribute("userId");
 
-        Integer productId ;
+        Long productId ;
 
         String message = null;
 
         try {
-//            productId = Integer.parseInt(
-//                    request.getParameter("productId")
-//            );
-            productId = 1;
+            productId = Long.parseLong(request.getParameter("productId"));
 
             if (productId <= 0 ) {
-                message = "ID sản phẩm không hợp lệ.";
+                message = "Invalid product ID.";
 
                 request.setAttribute("message", message);
                 request.getRequestDispatcher("/product-details.jsp")
@@ -58,8 +55,9 @@ public class ProductDetailController extends HttpServlet {
                 return;
             }
 
-        } catch (NumberFormatException e) {
-            message = "ID sản phẩm không hợp lệ hoặc không tồn tại.";
+        } catch (Exception e) {
+            System.out.println(e);
+            message = "Invalid or missing product ID.";
 
             request.setAttribute("message", message);
             request.getRequestDispatcher("/product-details.jsp")
@@ -70,7 +68,8 @@ public class ProductDetailController extends HttpServlet {
         Product product = productService.getProductById(productId);
 
         if (product == null) {
-            response.sendError(404);
+            request.setAttribute("message", "Product not found.");
+            request.getRequestDispatcher("/product-details.jsp").forward(request, response);
             return;
         }
 
@@ -86,7 +85,7 @@ public class ProductDetailController extends HttpServlet {
         request.setAttribute("productImage", productImage);
         request.setAttribute("productVariants", productVariants);
 
-        request.getRequestDispatcher("/product-details.jsp")
+        request.getRequestDispatcher("/review")
                 .forward(request, response);
 
 

@@ -32,7 +32,7 @@ public class AdminSizeController extends HttpServlet {
         try {
             String action = request.getParameter("action");
             if ("edit".equals(action)) {
-                Integer sizeId = Integer.valueOf(request.getParameter("sizeId"));
+                Long sizeId = Long.valueOf(request.getParameter("sizeId"));
                 Size size = sizeService.getSizeById(sizeId);
                 if (size == null) {
                     message = "Không tìm thấy kích cỡ.";
@@ -73,7 +73,7 @@ public class AdminSizeController extends HttpServlet {
             if ("insert".equals(action) || "update".equals(action)) {
                 Size size = new Size();
                 if ("update".equals(action)) {
-                    size.setSizeId(Integer.valueOf(request.getParameter("sizeId")));
+                    size.setSizeId(Long.valueOf(request.getParameter("sizeId")));
                 }
                 request.setAttribute("formSize", size);
 
@@ -87,13 +87,13 @@ public class AdminSizeController extends HttpServlet {
                             : sizeService.insert(size);
                 }
             } else if ("deactivate".equals(action)) {
-                Integer sizeId = Integer.valueOf(request.getParameter("sizeId"));
+                Long sizeId = Long.valueOf(request.getParameter("sizeId"));
                 result = sizeService.deactivate(sizeId);
             } else if ("activate".equals(action)) {
-                Integer sizeId = Integer.valueOf(request.getParameter("sizeId"));
+                Long sizeId = Long.valueOf(request.getParameter("sizeId"));
                 result = sizeService.activate(sizeId);
             } else if ("delete".equals(action)) {
-                Integer sizeId = Integer.valueOf(request.getParameter("sizeId"));
+                Long sizeId = Long.valueOf(request.getParameter("sizeId"));
                 result = sizeService.delete(sizeId);
             }
             message = getMessage(result, action);

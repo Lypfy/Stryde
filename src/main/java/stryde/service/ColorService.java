@@ -19,7 +19,7 @@ public class ColorService {
         return colorDAO.getActiveColors();
     }
 
-    public Color getColorById(Integer colorId) {
+    public Color getColorById(Long colorId) {
         if (colorId == null || colorId <= 0) {
             return null;
         }
@@ -75,21 +75,21 @@ public class ColorService {
         return colorDAO.update(color) ? ColorResult.SUCCESS : ColorResult.FAILED;
     }
 
-    public ColorResult deactivate(Integer colorId) {
+    public ColorResult deactivate(Long colorId) {
         if (getColorById(colorId) == null) {
             return ColorResult.NOT_FOUND;
         }
         return colorDAO.deactivate(colorId) ? ColorResult.SUCCESS : ColorResult.FAILED;
     }
 
-    public ColorResult activate(Integer colorId) {
+    public ColorResult activate(Long colorId) {
         if (getColorById(colorId) == null) {
             return ColorResult.NOT_FOUND;
         }
         return colorDAO.activate(colorId) ? ColorResult.SUCCESS : ColorResult.FAILED;
     }
 
-    public ColorResult delete(Integer colorId) {
+    public ColorResult delete(Long colorId) {
         if (getColorById(colorId) == null) {
             return ColorResult.NOT_FOUND;
         }

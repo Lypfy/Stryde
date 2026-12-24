@@ -1,9 +1,12 @@
 package stryde.dao;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import stryde.model.Review;
+import stryde.model.Product;
+import stryde.model.User;
 import stryde.util.DBUtil;
 
 import java.util.List;
@@ -34,11 +37,52 @@ public class ReviewDAO {
             q.setParameter("productId", productId);
             return q.getSingleResult();
         }
-        catch(NoResultException e){
+        catch(NoResultException e) {
             System.out.println(e);
             return null;
         }
         finally {
+            em.close();
+        }
+    }
+
+    public boolean insert(Long userId, Long productId, int rating, String comment) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            Product product = em.find(Product.class, productId);
+            User user = em.find(User.class, userId);
+            if (product == null || user == null || !user.isActive()) {
+                transaction.rollback();
+                return false;
+            }
+
+            Review review = new Review(product, user, rating, comment);
+            em.persist(review);
+            transaction.commit();
+            return true;
+        } catch (Exception e) {
+            System.out.println(e);
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            return false;
+        } finally {
+            em.close();
+        }
+    }
+
+    public double getAverageRating(Long productId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            String qString = "SELECT AVG(r.rating) FROM Review r "
+                    + "WHERE r.product.productId = :productId";
+            TypedQuery<Double> q = em.createQuery(qString, Double.class);
+            q.setParameter("productId", productId);
+            Double averageRating = q.getSingleResult();
+            return averageRating == null ? 0.0 : averageRating;
+        } finally {
             em.close();
         }
     }

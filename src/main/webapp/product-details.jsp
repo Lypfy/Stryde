@@ -18,6 +18,9 @@
 <%--<c:import url="/header.html" charEncoding="UTF-8"/>--%>
 
 <main>
+    <c:if test="${not empty requestScope.message}">
+        <p role="status"><c:out value="${requestScope.message}"/></p>
+    </c:if>
 
     <nav class="breadcrumb">
         <a href="home.jsp">Trang Chủ</a>
@@ -152,7 +155,9 @@
 
     </section>
 
-    <jsp:include page="/product-review.jsp"/>
+    <c:if test="${not empty product}">
+        <jsp:include page="/product-review.jsp"/>
+    </c:if>
 
     <h2>Có thể bạn thích</h2>
 

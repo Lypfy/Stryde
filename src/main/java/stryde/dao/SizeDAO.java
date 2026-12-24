@@ -41,7 +41,7 @@ public class SizeDAO {
         }
     }
 
-    public Size getSizeById(Integer sizeId) {
+    public Size getSizeById(Long sizeId) {
         if (sizeId == null || sizeId <= 0) {
             return null;
         }
@@ -53,7 +53,7 @@ public class SizeDAO {
         }
     }
 
-    public boolean isExistByValue(int sizeValue, Integer excludeSizeId) {
+    public boolean isExistByValue(int sizeValue, Long excludeSizeId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             String jpql = "SELECT COUNT(s) FROM Size s WHERE s.sizeValue = :sizeValue";
@@ -71,7 +71,7 @@ public class SizeDAO {
         }
     }
 
-    public boolean hasVariants(Integer sizeId) {
+    public boolean hasVariants(Long sizeId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
             TypedQuery<Long> query = em.createQuery(
@@ -128,15 +128,15 @@ public class SizeDAO {
         }
     }
 
-    public boolean deactivate(Integer sizeId) {
+    public boolean deactivate(Long sizeId) {
         return setActive(sizeId, false);
     }
 
-    public boolean activate(Integer sizeId) {
+    public boolean activate(Long sizeId) {
         return setActive(sizeId, true);
     }
 
-    private boolean setActive(Integer sizeId, boolean active) {
+    private boolean setActive(Long sizeId, boolean active) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {
@@ -160,7 +160,7 @@ public class SizeDAO {
         }
     }
 
-    public boolean delete(Integer sizeId) {
+    public boolean delete(Long sizeId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
         try {

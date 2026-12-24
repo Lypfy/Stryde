@@ -20,7 +20,7 @@ public class SizeService {
         return sizeDAO.getActiveSizes();
     }
 
-    public Size getSizeById(Integer sizeId) {
+    public Size getSizeById(Long sizeId) {
         if (sizeId == null || sizeId <= 0) {
             return null;
         }
@@ -65,21 +65,21 @@ public class SizeService {
         return sizeDAO.update(size) ? SizeResult.SUCCESS : SizeResult.FAILED;
     }
 
-    public SizeResult deactivate(Integer sizeId) {
+    public SizeResult deactivate(Long sizeId) {
         if (getSizeById(sizeId) == null) {
             return SizeResult.NOT_FOUND;
         }
         return sizeDAO.deactivate(sizeId) ? SizeResult.SUCCESS : SizeResult.FAILED;
     }
 
-    public SizeResult activate(Integer sizeId) {
+    public SizeResult activate(Long sizeId) {
         if (getSizeById(sizeId) == null) {
             return SizeResult.NOT_FOUND;
         }
         return sizeDAO.activate(sizeId) ? SizeResult.SUCCESS : SizeResult.FAILED;
     }
 
-    public SizeResult delete(Integer sizeId) {
+    public SizeResult delete(Long sizeId) {
         if (getSizeById(sizeId) == null) {
             return SizeResult.NOT_FOUND;
         }

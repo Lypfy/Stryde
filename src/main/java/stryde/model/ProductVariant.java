@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 public class ProductVariant implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer variantId;
+    private Long variantId;
     private boolean active = true;
 
     @Column(precision = 12, scale = 2)

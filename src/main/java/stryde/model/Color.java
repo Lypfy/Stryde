@@ -14,7 +14,7 @@ import java.util.List;
 public class Color implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer colorId;
+    private Long colorId;
     private boolean active = true;
 
     private String name;

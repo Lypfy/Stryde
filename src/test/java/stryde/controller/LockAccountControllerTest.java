@@ -1,7 +1,6 @@
 package stryde.controller;
 
-import jakarta.servlet.ServletConfig;
-import jakarta.servlet.ServletContext;
+import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.*;
 import org.junit.Before;
 import org.junit.Test;
@@ -19,21 +18,20 @@ import static org.junit.Assert.*;
 public class LockAccountControllerTest {
     private final MemoryUsers dao = new MemoryUsers();
     private final UserService service = new UserService();
-    private final UserController controller = new UserController();
+    private final AminUserController controller = new AminUserController();
     private String targetId = "2";
     private String action = "lockAccount";
     private Long actorId = 1L;
     private String redirect;
+    private String forwarded;
     private int status;
     private boolean hasSession = true;
     private final Map<String, Object> sessionAttributes = new HashMap<>();
+    private final Map<String, Object> requestAttributes = new HashMap<>();
 
     @Before public void setUp() throws Exception {
         inject(service, "userDAO", dao);
         inject(controller, "userService", service);
-        ServletContext context = proxy(ServletContext.class, (p, m, a) -> null);
-        controller.init(proxy(ServletConfig.class, (p, m, a) ->
-                m.getName().equals("getServletContext") ? context : null));
     }
 
     @Test public void locksSelectedUserAndReturnsToList() throws Exception {
@@ -41,19 +39,34 @@ public class LockAccountControllerTest {
         assertFalse(dao.customer.isActive());
         assertTrue(dao.admin.isActive());
         assertEquals(UserRole.USER, dao.customer.getRole());
-        assertEquals("Account locked successfully.", sessionAttributes.get("accountMessage"));
-        assertEquals("/stryde/user?action=getListUsers", redirect);
+        assertEquals("Account locked successfully.", sessionAttributes.get("message"));
+        assertEquals("/stryde/admin/user?action=getListUsers", redirect);
     }
 
     @Test public void malformedTargetDoesNotLockAnyone() throws Exception {
-        for (String value : new String[]{null, "", "abc", "0", "-1", "9223372036854775808"}) {
+        for (String value : new String[]{null, "", "abc", "9223372036854775808"}) {
             targetId = value;
             submit();
             assertEquals(0, status);
-            assertEquals("/stryde/user?action=getListUsers", redirect);
+            assertNull(redirect);
+            assertEquals("/admin/user-manage.jsp", forwarded);
+            assertEquals("Unable to update account. Please try again later.", requestAttributes.get("message"));
+            assertEquals(Boolean.TRUE, requestAttributes.get("userListLoaded"));
             assertTrue(dao.admin.isActive());
             assertTrue(dao.customer.isActive());
-            assertNotNull(sessionAttributes.get("accountMessage"));
+            assertNull(sessionAttributes.get("message"));
+        }
+    }
+
+    @Test public void nonPositiveTargetDoesNotLockAnyone() throws Exception {
+        for (String value : new String[]{"0", "-1"}) {
+            targetId = value;
+            submit();
+            assertEquals("/stryde/admin/user?action=getListUsers", redirect);
+            assertEquals("Unable to lock account.", sessionAttributes.get("message"));
+            assertNull(forwarded);
+            assertTrue(dao.admin.isActive());
+            assertTrue(dao.customer.isActive());
         }
     }
 
@@ -91,8 +104,8 @@ public class LockAccountControllerTest {
         submit();
         assertTrue(dao.customer.isActive());
         assertEquals(0, status);
-        assertEquals("/stryde/user?action=getListUsers", redirect);
-        assertEquals("Unable to lock account.", sessionAttributes.get("accountMessage"));
+        assertEquals("/stryde/admin/user?action=getListUsers", redirect);
+        assertEquals("Unable to lock account.", sessionAttributes.get("message"));
     }
 
     @Test public void unlocksSelectedAccount() throws Exception {
@@ -101,8 +114,8 @@ public class LockAccountControllerTest {
         submit();
         assertTrue(dao.customer.isActive());
         assertEquals(UserRole.USER, dao.customer.getRole());
-        assertEquals("/stryde/user?action=getListUsers", redirect);
-        assertEquals("Account unlocked successfully.", sessionAttributes.get("accountMessage"));
+        assertEquals("/stryde/admin/user?action=getListUsers", redirect);
+        assertEquals("Account unlocked successfully.", sessionAttributes.get("message"));
     }
 
     @Test public void unlockRejectsUnauthorizedAndInvalidRequests() throws Exception {
@@ -117,7 +130,9 @@ public class LockAccountControllerTest {
         submit();
         assertFalse(dao.customer.isActive());
         assertEquals(0, status);
-        assertEquals("/stryde/user?action=getListUsers", redirect);
+        assertNull(redirect);
+        assertEquals("/admin/user-manage.jsp", forwarded);
+        assertEquals("Unable to update account. Please try again later.", requestAttributes.get("message"));
     }
 
     @Test public void unlockRejectsMissingOrAlreadyActiveAccounts() {
@@ -147,6 +162,10 @@ public class LockAccountControllerTest {
     }
 
     private void submit() throws Exception {
+        redirect = null;
+        forwarded = null;
+        status = 0;
+        requestAttributes.clear();
         HttpSession session = proxy(HttpSession.class, (p, m, a) -> {
             if (m.getName().equals("getAttribute")) {
                 return "userId".equals(a[0]) ? actorId : sessionAttributes.get(a[0]);
@@ -156,9 +175,22 @@ public class LockAccountControllerTest {
         });
         HttpServletRequest request = proxy(HttpServletRequest.class, (p, m, a) -> {
             switch (m.getName()) {
-                case "getParameter": return "action".equals(a[0]) ? action : targetId;
+                case "getParameter":
+                    return switch ((String) a[0]) {
+                        case "action" -> action;
+                        case "targetUserId" -> targetId;
+                        default -> null;
+                    };
                 case "getSession": return hasSession ? session : null;
                 case "getContextPath": return "/stryde";
+                case "setAttribute": requestAttributes.put((String) a[0], a[1]); return null;
+                case "getAttribute": return requestAttributes.get(a[0]);
+                case "getRequestDispatcher":
+                    String path = (String) a[0];
+                    return proxy(RequestDispatcher.class, (dispatcher, method, args) -> {
+                        if (method.getName().equals("forward")) forwarded = path;
+                        return null;
+                    });
                 default: return null;
             }
         });
