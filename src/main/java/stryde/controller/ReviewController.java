@@ -74,7 +74,7 @@ public class ReviewController extends HttpServlet {
             if (!reviewService.validProductId(productId)) {
                 productId = null;
                 message = "Invalid product ID.";
-            } else if (!action.equals("insert")) {
+            } else if (!"insert".equals(action)) {
                 message = "Invalid review action.";
             } else {
                 int rating = Integer.parseInt(request.getParameter("rating"));
