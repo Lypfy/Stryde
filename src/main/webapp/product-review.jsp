@@ -59,7 +59,7 @@
                               placeholder="Chia sẻ cảm nhận về sản phẩm..."><c:out value="${requestScope.myReview.comment}"/></textarea>
                 </p>
 
-                <button type="submit" ${not empty requestScope.myReview ? 'disabled' : ''}>
+                <button type="submit">
                     ${empty requestScope.myReview ? 'Gửi đánh giá' : 'Lưu thay đổi'}
                 </button>
                 <button type="reset">${empty requestScope.myReview ? 'Nhập lại' : 'Hủy thay đổi'}</button>
@@ -73,7 +73,7 @@
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="reviewId" value="${requestScope.myReview.reviewId}">
                         <input type="hidden" name="productId" value="${product.productId}">
-                        <button type="submit" disabled>Xác nhận xóa</button>
+                        <button type="submit">Xác nhận xóa</button>
                     </form>
                 </details>
             </c:if>

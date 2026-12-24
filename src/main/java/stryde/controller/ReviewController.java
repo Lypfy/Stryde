@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import stryde.enums.review.DeleteReviewResult;
 import stryde.model.Review;
 import stryde.model.Product;
 import stryde.service.ReviewService;
@@ -62,7 +63,15 @@ public class ReviewController extends HttpServlet {
 
         HttpSession session = request.getSession(false);
         if (session == null || session.getAttribute("userId") == null) {
-            request.getSession().setAttribute("message", "Please log in to submit a review.");
+            String message;
+            if ("delete".equals(action)) {
+                message = "Please log in to delete a review.";
+            } else if ("update".equals(action)) {
+                message = "Please log in to update a review.";
+            } else {
+                message = "Please log in to submit a review.";
+            }
+            request.getSession().setAttribute("message", message);
             response.sendRedirect(request.getContextPath() + "/login.jsp");
             return;
         }
@@ -74,6 +83,10 @@ public class ReviewController extends HttpServlet {
             if (!reviewService.validProductId(productId)) {
                 productId = null;
                 message = "Invalid product ID.";
+            } else if ("update".equals(action)) {
+                message = updateReview(request, session, productId);
+            } else if ("delete".equals(action)) {
+                message = deleteReview(request, session, productId);
             } else if (!"insert".equals(action)) {
                 message = "Invalid review action.";
             } else {
@@ -91,7 +104,13 @@ public class ReviewController extends HttpServlet {
             }
         } catch (Exception e) {
             System.out.println(e);
-            message = "Unable to submit your review. Please check your input and try again.";
+            if ("delete".equals(action)) {
+                message = "Unable to delete your review. Please check your input and try again.";
+            } else if ("update".equals(action)) {
+                message = "Unable to update your review. Please check your input and try again.";
+            } else {
+                message = "Unable to submit your review. Please check your input and try again.";
+            }
         }
 
         if (productId == null) {
@@ -102,5 +121,67 @@ public class ReviewController extends HttpServlet {
         session.setAttribute("message", message);
         response.sendRedirect(request.getContextPath()
                 + "/product-detail?productId=" + productId + "#reviews");
+    }
+
+    private String deleteReview(HttpServletRequest request, HttpSession session, Long productId) {
+        Long reviewId;
+        try {
+            reviewId = Long.parseLong(request.getParameter("reviewId"));
+        } catch (Exception e) {
+            return "Invalid review ID.";
+        }
+
+        Long userId = (Long) session.getAttribute("userId");
+        DeleteReviewResult result = reviewService.deleteReview(userId, productId, reviewId);
+
+        String message;
+        switch (result) {
+            case SUCCESS:
+                message = "Your review has been deleted successfully.";
+                break;
+            case LOGIN_REQUIRED:
+                message = "Please log in to delete a review.";
+                break;
+            case PRODUCT_INVALID:
+                message = "Invalid product ID.";
+                break;
+            case REVIEW_INVALID:
+                message = "Invalid review ID.";
+                break;
+            case NOT_FOUND:
+                message = "Review not found or you do not have permission to delete it.";
+                break;
+            case FAILED:
+            default:
+                message = "Unable to delete your review. Please try again.";
+                break;
+        }
+        return message;
+    }
+
+    private String updateReview(HttpServletRequest request, HttpSession session, Long productId) {
+        Long reviewId;
+        try {
+            reviewId = Long.parseLong(request.getParameter("reviewId"));
+        } catch (Exception e) {
+            return "Invalid review ID.";
+        }
+        int rating;
+        try {
+            rating = Integer.parseInt(request.getParameter("rating"));
+        } catch (Exception e) {
+            return "Please choose a rating from 1 to 5.";
+        }
+        Long userId = (Long) session.getAttribute("userId");
+        String comment = request.getParameter("comment");
+        return switch (reviewService.updateReview(userId, productId, reviewId, rating, comment)) {
+            case SUCCESS -> "Your review has been updated successfully.";
+            case LOGIN_REQUIRED -> "Please log in to update a review.";
+            case PRODUCT_INVALID -> "Invalid product ID.";
+            case REVIEW_INVALID -> "Invalid review ID.";
+            case RATING_INVALID -> "Please choose a rating from 1 to 5.";
+            case NOT_FOUND -> "Review not found or you do not have permission to edit it.";
+            case FAILED -> "Unable to update your review. Please try again.";
+        };
     }
 }

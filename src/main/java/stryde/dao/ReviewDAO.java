@@ -13,6 +13,62 @@ import java.util.List;
 
 public class ReviewDAO {
 
+    public boolean delete(Long userId, Long productId, Long reviewId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            Review review = em.find(Review.class, reviewId);
+            if (review == null
+                    || !review.getUser().getUserId().equals(userId)
+                    || !review.getProduct().getProductId().equals(productId)
+                    || !review.getUser().isActive()) {
+                transaction.rollback();
+                return false;
+            }
+
+            em.remove(review);
+            transaction.commit();
+            return true;
+        } catch (Exception e) {
+            System.out.println(e);
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            return false;
+        } finally {
+            em.close();
+        }
+    }
+
+    public boolean update(Long userId, Long productId, Long reviewId, int rating, String comment) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            Review review = em.find(Review.class, reviewId);
+            if (review == null
+                    || !review.getUser().getUserId().equals(userId)
+                    || !review.getProduct().getProductId().equals(productId)
+                    || !review.getUser().isActive()) {
+                transaction.rollback();
+                return false;
+            }
+            review.setRating(rating);
+            review.setComment(comment);
+            transaction.commit();
+            return true;
+        } catch (Exception e) {
+            System.out.println(e);
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            return false;
+        } finally {
+            em.close();
+        }
+    }
+
     public List<Review> getReviews(Long productId){
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
 

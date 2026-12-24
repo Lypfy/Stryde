@@ -58,6 +58,11 @@
         </p>
 
         <p>
+            <strong>Địa chỉ giao hàng:</strong>
+            <c:out value="${order.shippingAddress}" default="—"/>
+        </p>
+
+        <p>
             <strong>Ghi chú:</strong>
             <c:out value="${order.note}" default="Không có"/>
         </p>
