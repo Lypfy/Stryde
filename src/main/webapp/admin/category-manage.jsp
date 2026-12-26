@@ -7,22 +7,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/admin.css">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/category.css">
   <title>Quản lý danh mục</title>
 </head>
-<body>
+<body class="category-page">
   <div>
   <admin:adminSidebar activePage="categories" />
   <main>
-    <a href="${pageContext.request.contextPath}/admin.jsp">Về trang quản trị</a>
+    <a class="category-back" href="${pageContext.request.contextPath}/admin.jsp">Về trang quản trị</a>
     <h1>Quản lý danh mục</h1>
 
     <c:if test="${not empty requestScope.message}">
-      <p><c:out value="${requestScope.message}" /></p>
+      <p class="category-notice" role="status"><c:out value="${requestScope.message}" /></p>
     </c:if>
 
     <c:set var="editing" value="${not empty requestScope.category.categoryId}" />
-    <h2>${editing ? 'Sửa danh mục' : 'Thêm danh mục'}</h2>
-    <form action="${pageContext.request.contextPath}/admin/categories" method="post">
+    <section class="category-panel" aria-labelledby="category-form-title">
+    <h2 id="category-form-title">${editing ? 'Sửa danh mục' : 'Thêm danh mục'}</h2>
+    <form class="category-form" action="${pageContext.request.contextPath}/admin/categories" method="post">
       <input type="hidden" name="action" value="${editing ? 'update' : 'insert'}">
       <c:if test="${editing}">
         <input type="hidden" name="categoryId" value="${requestScope.category.categoryId}">
@@ -37,20 +39,25 @@
         <label for="description">Mô tả</label>
         <textarea id="description" name="description" maxlength="255"><c:out value="${requestScope.category.description}" /></textarea>
       </p>
-      <button type="submit">Lưu</button>
+      <div class="category-form-actions">
+      <button class="category-save" type="submit">Lưu</button>
       <c:if test="${editing}">
-        <a href="${pageContext.request.contextPath}/admin/categories?action=list">Hủy sửa</a>
+        <a class="category-cancel" href="${pageContext.request.contextPath}/admin/categories?action=list">Hủy sửa</a>
       </c:if>
+      </div>
     </form>
+    </section>
 
-    <h2>Danh sách danh mục</h2>
+    <section class="category-panel" aria-labelledby="category-list-title">
+    <h2 id="category-list-title">Danh sách danh mục</h2>
     <c:if test="${requestScope.categories != null}">
       <c:choose>
         <c:when test="${empty requestScope.categories}">
-          <p>No categories found.</p>
+          <p class="category-empty">Chưa có danh mục nào.</p>
         </c:when>
         <c:otherwise>
-          <table>
+          <div class="category-table-wrap" role="region" aria-labelledby="category-list-title" tabindex="0">
+          <table class="category-table" aria-labelledby="category-list-title">
             <thead>
               <tr>
                 <th scope="col">Tên danh mục</th>
@@ -64,21 +71,26 @@
                   <td><c:out value="${item.name}" /></td>
                   <td><c:out value="${item.description}" /></td>
                   <td>
-                    <a href="${pageContext.request.contextPath}/admin/categories?action=edit&amp;categoryId=${item.categoryId}">Sửa</a>
-                    <form action="${pageContext.request.contextPath}/admin/categories" method="post">
+                    <div class="category-row-actions">
+                    <a class="category-edit" href="${pageContext.request.contextPath}/admin/categories?action=edit&amp;categoryId=${item.categoryId}">Sửa</a>
+                    <form class="category-delete-form" action="${pageContext.request.contextPath}/admin/categories" method="post">
                       <input type="hidden" name="action" value="delete">
                       <input type="hidden" name="categoryId" value="${item.categoryId}">
                       <button type="submit">Xóa</button>
                     </form>
+                    </div>
                   </td>
                 </tr>
               </c:forEach>
             </tbody>
           </table>
+          </div>
         </c:otherwise>
       </c:choose>
     </c:if>
+    </section>
   </main>
 </div>
+  <footer>STRYDE ADMIN · Quản lý danh mục</footer>
 </body>
 </html>
