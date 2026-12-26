@@ -15,9 +15,14 @@
 <head>
   <meta charset="utf-8">
   <title>Login</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/login-layout.css">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/header.css">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/footer.css">
   <link rel="stylesheet" href="styles/form-login.css">
 </head>
 <body>
+<c:import url="/header.jsp" charEncoding="UTF-8"/>
 <div class="form-container">
   <h1> Đăng nhập </h1>
   <p><i><c:out value="${message}" /></i></p>
@@ -42,5 +47,6 @@
     <a href="register.jsp">Register now</a>
   </div>
 </div>
+<c:import url="/footer.jsp" charEncoding="UTF-8"/>
 </body>
 </html>
