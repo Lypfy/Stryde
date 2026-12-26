@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
 <section id="reviews">
     <h2>Đánh giá sản phẩm</h2>
@@ -65,18 +66,6 @@
                 <button type="reset">${empty requestScope.myReview ? 'Nhập lại' : 'Hủy thay đổi'}</button>
             </form>
 
-            <c:if test="${not empty requestScope.myReview}">
-                <details>
-                    <summary>Xóa đánh giá của tôi</summary>
-                    <p>Bạn có muốn xóa đánh giá này không?</p>
-                    <form method="post" action="${pageContext.request.contextPath}/review">
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="reviewId" value="${requestScope.myReview.reviewId}">
-                        <input type="hidden" name="productId" value="${product.productId}">
-                        <button type="submit">Xác nhận xóa</button>
-                    </form>
-                </details>
-            </c:if>
         </c:otherwise>
     </c:choose>
 
@@ -86,10 +75,26 @@
             <hr>
             <h4><c:out value="${review.user.fullName}"/></h4>
             <p>Số sao: <c:out value="${review.rating}"/> / 5</p>
-            <p>Ngày đánh giá: <c:out value="${review.createdAt}"/></p>
-            <p><c:out value="${review.comment}"/></p>
+            <p class="review-date">
+                Ngày đánh giá:
+                <c:if test="${not empty review.createdAt}">
+                    <fmt:parseDate value="${fn:substring(review.createdAt, 0, 16)}"
+                                   pattern="yyyy-MM-dd'T'HH:mm" var="reviewDate"/>
+                    <time datetime="<c:out value='${review.createdAt}'/>"><fmt:formatDate value="${reviewDate}" pattern="dd/MM/yyyy HH:mm"/></time>
+                </c:if>
+            </p>
+            <p class="review-comment"><c:out value="${review.comment}"/></p>
             <c:if test="${sessionScope.userId == review.user.userId}">
-                <p>Đánh giá của bạn — <a href="#review-form">Sửa / Xóa</a></p>
+                <div class="review-actions">
+                    <a class="review-edit" href="#review-form">Sửa</a>
+                    <form method="post" action="${pageContext.request.contextPath}/review"
+                          onsubmit="return confirm('Bạn có muốn xóa đánh giá này không?');">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="reviewId" value="${review.reviewId}">
+                        <input type="hidden" name="productId" value="${product.productId}">
+                        <button class="review-delete" type="submit">Xóa</button>
+                    </form>
+                </div>
             </c:if>
         </article>
     </c:forEach>

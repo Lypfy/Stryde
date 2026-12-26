@@ -12,6 +12,8 @@
 
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/styles/product-detail.css">
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/styles/product-review.css">
 </head>
 
 <body>
