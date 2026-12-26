@@ -41,14 +41,29 @@
         <img src="<c:out value='${productImage.imageUrl}'/>"
              alt="<c:out value='${product.name}'/>">
 
-        <form class="addToCart"
+        <form id="product-purchase" class="addToCart"
               action="${pageContext.request.contextPath}/cart"
               method="post">
 
             <input type="hidden" name="action" value="addToCart">
+            <input type="hidden" name="variantId">
 
             <input type="hidden" name="productId"
                    value="${product.productId}">
+
+<%--            <template id="purchase-variants">--%>
+<%--                <c:forEach var="variant" items="${productVariants}">--%>
+<%--                    <c:if test="${variant.active}">--%>
+<%--                        <span data-variant-id="${variant.variantId}"--%>
+<%--                              data-color-id="${variant.color.colorId}"--%>
+<%--                              data-size-id="${variant.size.sizeId}"--%>
+<%--                              data-name="<c:out value='${product.name}'/>"--%>
+<%--                              data-color="<c:out value='${variant.color.name}'/>"--%>
+<%--                              data-size="<c:out value='${variant.size.sizeValue}'/>"--%>
+<%--                              data-image="<c:out value='${variant.productImage.imageUrl}'/>"></span>--%>
+<%--                    </c:if>--%>
+<%--                </c:forEach>--%>
+<%--            </template>--%>
 
             <p>Stryde essentials</p>
 
@@ -107,14 +122,15 @@
             </div>
 
             <div class="quantity">
-
-                <p>Số Lượng:</p>
-
-                <input type="number" name="quantity" value="1" min="1" max="99" required>
-
+                <label for="product-quantity">Số lượng</label>
+                <input id="product-quantity" type="number" name="quantity" value="1" min="1" max="99" required>
             </div>
 
-            <input class="add-cart" type="submit" name="addToCart" value="Thêm vào giỏ hàng">
+            <div class="purchase-actions">
+                <button class="add-cart" type="submit">Thêm vào giỏ hàng</button>
+                <button class="buy-now" type="submit" id="buy-now">Mua ngay</button>
+            </div>
+            <p id="purchase-message" role="alert" hidden></p>
 
             <h3>Miễn phí giao hàng cho đơn từ 1.000.000đ</h3>
 
@@ -123,6 +139,10 @@
         </form>
 
     </section>
+
+    <form id="buy-now-checkout" action="${pageContext.request.contextPath}/checkout" method="post" hidden>
+        <input type="hidden" name="selectedItems">
+    </form>
 
     <div class="product-story">
         <p class="product-story-caption">${product.name}· TRẮNG / XÁM</p>

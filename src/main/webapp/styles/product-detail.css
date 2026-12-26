@@ -123,9 +123,7 @@ main {
 .size-item {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-
-    grid-template-rows: repeat(2, 1fr);
-    gap: 20px;
+    gap: 12px 20px;
 }
 
 .size-item label {
@@ -160,17 +158,34 @@ main {
 }
 
 .quantity {
-    display : flex ;
-    flex-direction: row ;
-    justify-content: space-between ;
+    display: flex;
     align-items: center;
-
+    gap: 12px;
+    margin: 16px 0 12px;
 }
 
-.quantity input{
-    width: 85px ;
-    height: 30px ;
+.quantity label {
+    color: #171717;
+    font-size: 14px;
+    font-weight: 600;
+}
 
+.quantity input {
+    box-sizing: border-box;
+    width: 72px;
+    height: 40px;
+    padding: 0 8px 0 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    color: #171717;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+.quantity input:focus-visible {
+    outline: 2px solid #171717;
+    outline-offset: 2px;
 }
 
 .add-cart {
@@ -274,4 +289,35 @@ main {
     font-size: 22px;
     line-height: 28px;
     font-weight: 650;
+}
+
+.purchase-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+}
+
+.purchase-actions button {
+    min-height: 40px;
+    padding: 8px;
+    border: 1px solid #111;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.purchase-actions .add-cart {
+    background: #fff;
+    color: #111;
+}
+
+.purchase-actions .buy-now {
+    background: #111;
+    color: #fff;
+}
+
+.purchase-actions button:disabled {
+    cursor: wait;
+    opacity: 0.65;
 }
