@@ -30,10 +30,10 @@ public class PaymentService {
         }
         return payment;
     }
-    public boolean confirmPayment(Long paymentId) {
-        if  (paymentId == null || paymentId <= 0) {
+    public boolean confirmPaymentByOrderId(Long orderId) {
+        if (orderId == null ||  orderId <= 0) {
             return false;
         }
-        return paymentDAO.confirmPayment(paymentId);
+        return paymentDAO.confirmPaymentByOrderId(orderId);
     }
 }

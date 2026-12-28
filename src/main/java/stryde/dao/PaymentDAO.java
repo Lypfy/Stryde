@@ -1,6 +1,9 @@
 package stryde.dao;
 
 import jakarta.persistence.*;
+import stryde.enums.OrderStatus;
+import stryde.enums.PaymentMethod;
+import stryde.model.Order;
 import stryde.model.Payment;
 import stryde.util.DBUtil;
 
@@ -38,19 +41,24 @@ public class PaymentDAO {
         }
     }
 
-    public boolean confirmPayment(Long paymentId) {
+    public boolean confirmPaymentByOrderId(Long orderId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = em.getTransaction();
-        String query = "UPDATE Payment p " +
-                "SET p.paymentDate = :paymentDate WHERE p.paymentId = :paymentId AND p.paymentDate IS NULL";
         try {
             trans.begin();
-            Query q = em.createQuery(query);
-            q.setParameter("paymentId", paymentId);
-            q.setParameter("paymentDate", LocalDateTime.now());
-            int res = q.executeUpdate();
+            Order order = em.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
+            if (order == null || order.getStatus() == OrderStatus.CANCELLED
+                    || order.getPayment() == null || order.getPayment().getPaymentDate() != null) {
+                trans.rollback();
+                return false;
+            }
+            order.getPayment().setPaymentDate(LocalDateTime.now());
+            if (order.getPayment().getPaymentMethod() == PaymentMethod.BANK_TRANSFER
+                    && order.getStatus() == OrderStatus.PENDING) {
+                order.setStatus(OrderStatus.CONFIRMED);
+            }
             trans.commit();
-            return res > 0;
+            return true;
         } catch (RuntimeException e) {
             System.out.print(e);
             if (trans.isActive()) trans.rollback();

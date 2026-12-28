@@ -51,13 +51,10 @@ public class AdminOrderController extends HttpServlet {
             } catch (Exception e) {
                 System.out.print(e);
             }
-            Order order = orderService.getOrderById(orderId);
-            if (order != null && order.getStatus() != OrderStatus.CANCELLED
-                    && order.getPayment() != null &&
-                    order.getPayment().getPaymentDate() == null && paymentService.confirmPayment(order.getPayment().getPaymentId())) {
+            if (paymentService.confirmPaymentByOrderId(orderId)) {
                 response.sendRedirect(request.getContextPath() + "/admin/orders?action=detail&orderId=" + orderId);
                 return;
-            } else {
+            }else {
                 message = "Không thể xác nhận thanh toán!";
             }
         }

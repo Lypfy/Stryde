@@ -15,6 +15,7 @@ import stryde.model.Order;
 import stryde.service.AddressService;
 import stryde.service.CartService;
 import stryde.service.OrderService;
+import stryde.util.BankTransferUtil;
 import stryde.util.MailUtil;
 
 import java.io.IOException;
@@ -54,6 +55,14 @@ public class OrderController extends HttpServlet {
             if (order == null) {
                 message = "Không tìm thấy đơn hàng!";
             } else {
+                if (order.getPayment() != null
+                        && order.getPayment().getPaymentMethod() == PaymentMethod.BANK_TRANSFER) {
+                    request.setAttribute("bankName", BankTransferUtil.getBankName());
+                    request.setAttribute("bankAccountNo", BankTransferUtil.getAccountNo());
+                    request.setAttribute("bankAccountName", BankTransferUtil.getAccountName());
+                    request.setAttribute("transferContent", BankTransferUtil.buildTransferContent(order.getOrderId()));
+                    request.setAttribute("vietQrUrl", BankTransferUtil.buildQrUrl(order.getPayment().getAmount(), order.getOrderId()));
+                }
                 request.setAttribute("order", order);
                 request.getRequestDispatcher("/order-detail.jsp").forward(request, response);
                 return;

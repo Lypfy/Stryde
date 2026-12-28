@@ -81,6 +81,58 @@
                 </dd>
             </div>
         </dl>
+
+        <c:if test="${order.status == 'PENDING'
+                      && order.payment.paymentMethod == 'BANK_TRANSFER'
+                      && order.payment.paymentDate == null}">
+            <section>
+                <h2>Thông tin chuyển khoản</h2>
+                <c:if test="${not empty vietQrUrl}">
+                    <p>
+                        <img src="<c:out value='${vietQrUrl}'/>"
+                             alt="Mã QR chuyển khoản đơn hàng #${order.orderId}"
+                             width="260">
+                    </p>
+                </c:if>
+                <dl class="profile-details">
+                    <div>
+                        <dt>Ngân hàng</dt>
+                        <dd><c:out value="${bankName}" default="—"/></dd>
+                    </div>
+                    <div>
+                        <dt>Số tài khoản</dt>
+                        <dd>
+                            <c:out value="${bankAccountNo}" default="—"/>
+                            <button type="button"
+                                    data-copy="<c:out value='${bankAccountNo}'/>"
+                                    onclick="copyTransferText(this)">Sao chép</button>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Chủ tài khoản</dt>
+                        <dd><c:out value="${bankAccountName}" default="—"/></dd>
+                    </div>
+                    <div>
+                        <dt>Số tiền</dt>
+                        <dd>
+                            <fmt:formatNumber value="${order.payment.amount}"
+                                              type="currency" currencyCode="VND"/>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Nội dung chuyển khoản</dt>
+                        <dd>
+                            <strong><c:out value="${transferContent}" default="—"/></strong>
+                            <button type="button"
+                                    data-copy="<c:out value='${transferContent}'/>"
+                                    onclick="copyTransferText(this)">Sao chép</button>
+                        </dd>
+                    </div>
+                </dl>
+                <p>Vui lòng chuyển khoản đúng số tiền và nội dung trong vòng 24 giờ để cửa hàng đối soát và xác nhận đơn.</p>
+            </section>
+        </c:if>
+
         <c:if test="${order.status == 'PENDING'}">
             <form method="post" action="${pageContext.request.contextPath}/orders">
                 <input type="hidden" name="action" value="cancel">
@@ -103,5 +155,16 @@
         </c:forEach>
     </section>
 </main>
+<script>
+    function copyTransferText(btn) {
+        const text = btn.getAttribute("data-copy");
+        if (!text || !navigator.clipboard) return;
+        navigator.clipboard.writeText(text).then(() => {
+            const oldText = btn.textContent;
+            btn.textContent = "Đã chép";
+            setTimeout(() => { btn.textContent = oldText; }, 1500);
+        });
+    }
+</script>
 </body>
 </html>

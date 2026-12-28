@@ -68,6 +68,13 @@ public class OrderService {
         if (order == null || !isValidStatusTransition(order.getStatus(), newStatus)) {
             return false;
         }
+        if (order.getStatus() == OrderStatus.PENDING
+                && newStatus == OrderStatus.CONFIRMED
+                && order.getPayment() != null
+                && order.getPayment().getPaymentMethod() == PaymentMethod.BANK_TRANSFER
+                && order.getPayment().getPaymentDate() == null) {
+            return false;
+        }
         return orderDAO.updateOrderStatus(orderId, order.getStatus(), newStatus);
     }
 //    Huỷ đơn hàng

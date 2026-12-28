@@ -127,6 +127,13 @@
             </c:choose>
         </p>
 
+        <c:if test="${order.payment != null && order.payment.paymentMethod == 'BANK_TRANSFER'}">
+            <p>
+                <strong>Nội dung chuyển khoản:</strong>
+                <strong>STRYDE${order.orderId}</strong>
+            </p>
+        </c:if>
+
         <p>
             <strong>Số tiền thanh toán:</strong>
 
@@ -186,33 +193,43 @@
                     || order.status == 'CONFIRMED'
                     || order.status == 'SHIPPING'}">
 
-            <form method="post"
-                  action="${pageContext.request.contextPath}/admin/orders">
+            <c:choose>
+                <c:when test="${order.status == 'PENDING'
+                                && order.payment != null
+                                && order.payment.paymentMethod == 'BANK_TRANSFER'
+                                && order.payment.paymentDate == null}">
+                    <p>Vui lòng xác nhận đã thanh toán trước khi xác nhận đơn hàng.</p>
+                </c:when>
+                <c:otherwise>
+                    <form method="post"
+                          action="${pageContext.request.contextPath}/admin/orders">
 
-                <input type="hidden" name="action" value="updateStatus">
-                <input type="hidden" name="orderId" value="${order.orderId}">
+                        <input type="hidden" name="action" value="updateStatus">
+                        <input type="hidden" name="orderId" value="${order.orderId}">
 
-                <c:choose>
-                    <c:when test="${order.status == 'PENDING'}">
-                        <button type="submit" name="status" value="CONFIRMED">
-                            Xác nhận đơn hàng
-                        </button>
-                    </c:when>
+                        <c:choose>
+                            <c:when test="${order.status == 'PENDING'}">
+                                <button type="submit" name="status" value="CONFIRMED">
+                                    Xác nhận đơn hàng
+                                </button>
+                            </c:when>
 
-                    <c:when test="${order.status == 'CONFIRMED'}">
-                        <button type="submit" name="status" value="SHIPPING">
-                            Bắt đầu giao hàng
-                        </button>
-                    </c:when>
+                            <c:when test="${order.status == 'CONFIRMED'}">
+                                <button type="submit" name="status" value="SHIPPING">
+                                    Bắt đầu giao hàng
+                                </button>
+                            </c:when>
 
-                    <c:when test="${order.status == 'SHIPPING'}">
-                        <button type="submit" name="status" value="DELIVERED">
-                            Xác nhận đã giao hàng
-                        </button>
-                    </c:when>
-                </c:choose>
+                            <c:when test="${order.status == 'SHIPPING'}">
+                                <button type="submit" name="status" value="DELIVERED">
+                                    Xác nhận đã giao hàng
+                                </button>
+                            </c:when>
+                        </c:choose>
 
-            </form>
+                    </form>
+                </c:otherwise>
+            </c:choose>
         </c:if>
     </main>
 </div>

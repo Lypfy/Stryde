@@ -61,6 +61,16 @@ public class MailUtil {
         String noteLine = (order.getNote() != null && !order.getNote().isBlank())
                 ? "\nGhi chú: " + order.getNote()
                 : "";
+        String bankTransferInfo = "";
+        if (order.getPayment() != null && order.getPayment().getPaymentMethod() == PaymentMethod.BANK_TRANSFER) {
+            bankTransferInfo = "\n\nThông tin chuyển khoản:"
+                    + "\n- Ngân hàng: " + BankTransferUtil.getBankName()
+                    + "\n- Số tài khoản: " + BankTransferUtil.getAccountNo()
+                    + "\n- Chủ tài khoản: " + BankTransferUtil.getAccountName()
+                    + "\n- Số tiền: " + amountText
+                    + "\n- Nội dung chuyển khoản: " + BankTransferUtil.buildTransferContent(order.getOrderId())
+                    + "\nVui lòng hoàn tất chuyển khoản trong vòng 24 giờ và ghi đúng nội dung để cửa hàng đối soát.";
+        }
 
         String itemsText = "";
         if (order.getLineItems() != null) {
@@ -82,6 +92,7 @@ public class MailUtil {
                                 + "\nĐịa chỉ giao hàng: " + order.getShippingAddress()
                                 + "\nPhương thức thanh toán: " + methodText
                                 + noteLine
+                                + bankTransferInfo
                                 + "\n\nDanh sách sản phẩm:\n" + itemsText
                                 + "\nTổng thanh toán: " + amountText
                                 + "\n\nChúng tôi sẽ sớm xác nhận và giao hàng đến bạn."

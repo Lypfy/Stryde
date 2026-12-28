@@ -82,6 +82,12 @@
                                 </c:when>
                                 <c:otherwise>—</c:otherwise>
                             </c:choose>
+                            <c:if test="${order.payment != null}">
+                                <c:choose>
+                                    <c:when test="${order.payment.paymentDate != null}">— Đã TT</c:when>
+                                    <c:otherwise>— Chưa TT</c:otherwise>
+                                </c:choose>
+                            </c:if>
                         </td>
 
                         <td>
