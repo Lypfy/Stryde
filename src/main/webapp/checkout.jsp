@@ -24,84 +24,94 @@
     </header>
 
     <c:if test="${not empty message}">
-        <p role="alert"><c:out value="${message}"/></p>
+        <p class="order-alert" role="alert"><c:out value="${message}"/></p>
     </c:if>
 
-    <form method="post" action="${pageContext.request.contextPath}/checkout">
+    <form class="checkout-form" method="post" action="${pageContext.request.contextPath}/checkout">
         <input type="hidden" name="action" value="createOrder">
         <input type="hidden" name="couponCode" value="<c:out value='${couponCode}'/>">
         <c:forEach var="id" items="${selectedItems}">
             <input type="hidden" name="selectedItems" value="${id}">
         </c:forEach>
 
-        <section class="user-content">
-            <h2>Sản phẩm</h2>
-            <c:forEach var="item" items="${items}">
-                <c:set var="variant" value="${item.productVariant}"/>
-                <c:set var="product" value="${variant.product}"/>
-                <c:set var="unitPrice" value="${product.basePrice + variant.priceAdjustment}"/>
-                <article>
-                    <h3><c:out value="${product.name}"/></h3>
-                    <p>
-                        <c:out value="${variant.color.name}"/> &middot;
-                        Size <c:out value="${variant.size.sizeValue}"/> &middot;
-                        SL: ${item.quantity}
-                    </p>
-                    <p>
-                        <fmt:formatNumber value="${unitPrice * item.quantity}"
-                                          type="currency" currencyCode="VND"/>
-                    </p>
-                </article>
-            </c:forEach>
-        </section>
-
-        <section class="user-content">
-            <h2>Địa chỉ giao hàng</h2>
-            <c:choose>
-                <c:when test="${empty addresses}">
-                    <p>
-                        Bạn chưa có địa chỉ giao hàng.
-                        <a href="${pageContext.request.contextPath}/address">Thêm địa chỉ</a>
-                    </p>
-                </c:when>
-                <c:otherwise>
-                    <c:forEach var="addr" items="${addresses}" varStatus="st">
-                        <label style="display:block; margin-bottom:8px;">
-                            <input type="radio" name="addressId" value="${addr.addressId}" required
-                                ${addr.isDefault or st.first ? 'checked' : ''}>
-                            <c:out value="${addr.street}, ${addr.district}, ${addr.city}"/>
-                            <c:if test="${addr.isDefault}"> (Mặc định)</c:if>
-                        </label>
+        <div class="checkout-main">
+            <section class="user-content">
+                <h2>Sản phẩm</h2>
+                <div class="order-items-list">
+                    <c:forEach var="item" items="${items}">
+                        <c:set var="variant" value="${item.productVariant}"/>
+                        <c:set var="product" value="${variant.product}"/>
+                        <c:set var="unitPrice" value="${product.basePrice + variant.priceAdjustment}"/>
+                        <article class="order-item-card">
+                            <div>
+                                <h3><c:out value="${product.name}"/></h3>
+                                <p>
+                                    <c:out value="${variant.color.name}"/> &middot;
+                                    Size <c:out value="${variant.size.sizeValue}"/> &middot;
+                                    SL: ${item.quantity}
+                                </p>
+                            </div>
+                            <p class="order-item-price">
+                                <fmt:formatNumber value="${unitPrice * item.quantity}"
+                                                  type="currency" currencyCode="VND"/>
+                            </p>
+                        </article>
                     </c:forEach>
-                </c:otherwise>
-            </c:choose>
-        </section>
+                </div>
+            </section>
 
-        <section class="user-content">
-            <h2>Phương thức thanh toán</h2>
-            <label style="display:block; margin-bottom:8px;">
-                <input type="radio" name="paymentMethod" value="COD" checked required>
-                Thanh toán khi nhận hàng (COD)
-            </label>
-            <label style="display:block; margin-bottom:8px;">
-                <input type="radio" name="paymentMethod" value="BANK_TRANSFER" required>
-                Chuyển khoản ngân hàng
-            </label>
-            <p>
-                <small>
+            <section class="user-content">
+                <h2>Địa chỉ giao hàng</h2>
+                <c:choose>
+                    <c:when test="${empty addresses}">
+                        <p class="order-empty">
+                            Bạn chưa có địa chỉ giao hàng.
+                            <a href="${pageContext.request.contextPath}/address">Thêm địa chỉ</a>
+                        </p>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="checkout-option-list">
+                            <c:forEach var="addr" items="${addresses}" varStatus="st">
+                                <label class="checkout-option">
+                                    <input type="radio" name="addressId" value="${addr.addressId}" required
+                                        ${addr.isDefault or st.first ? 'checked' : ''}>
+                                    <span>
+                                        <c:out value="${addr.street}, ${addr.district}, ${addr.city}"/>
+                                        <c:if test="${addr.isDefault}"> <strong>(Mặc định)</strong></c:if>
+                                    </span>
+                                </label>
+                            </c:forEach>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
+            </section>
+
+            <section class="user-content">
+                <h2>Phương thức thanh toán</h2>
+                <div class="checkout-option-list">
+                    <label class="checkout-option">
+                        <input type="radio" name="paymentMethod" value="COD" checked required>
+                        <span>Thanh toán khi nhận hàng (COD)</span>
+                    </label>
+                    <label class="checkout-option">
+                        <input type="radio" name="paymentMethod" value="BANK_TRANSFER" required>
+                        <span>Chuyển khoản ngân hàng</span>
+                    </label>
+                </div>
+                <p class="checkout-hint">
                     Nếu chọn chuyển khoản, vui lòng ghi rõ mã đơn hàng sau khi đặt.
                     Đơn hàng sẽ được xác nhận thanh toán sau khi Admin kiểm tra.
-                </small>
-            </p>
-        </section>
+                </p>
+            </section>
 
-        <section class="user-content">
-            <h2>Ghi chú</h2>
-            <textarea name="note" maxlength="255" rows="3"
-                      placeholder="Ghi chú cho người giao hàng (không bắt buộc)"></textarea>
-        </section>
+            <section class="user-content">
+                <h2>Ghi chú</h2>
+                <textarea class="checkout-note" name="note" maxlength="255" rows="3"
+                          placeholder="Ghi chú cho người giao hàng (không bắt buộc)"></textarea>
+            </section>
+        </div>
 
-        <section class="user-content">
+        <aside class="user-content checkout-summary">
             <h2>Tóm tắt thanh toán</h2>
             <dl class="profile-details">
                 <div>
@@ -114,13 +124,13 @@
                         <dd><c:out value="${couponCode}"/></dd>
                     </div>
                 </c:if>
-                <div>
+                <div class="checkout-total">
                     <dt>Tổng cộng</dt>
-                    <dd><strong><fmt:formatNumber value="${total}" type="currency" currencyCode="VND"/></strong></dd>
+                    <dd><fmt:formatNumber value="${total}" type="currency" currencyCode="VND"/></dd>
                 </div>
             </dl>
-            <button type="submit" ${empty addresses ? 'disabled' : ''}>Đặt hàng</button>
-        </section>
+            <button type="submit" class="checkout-submit" ${empty addresses ? 'disabled' : ''}>Đặt hàng</button>
+        </aside>
     </form>
 </main>
 </body>
