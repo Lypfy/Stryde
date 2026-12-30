@@ -141,13 +141,7 @@
                     </div>
                     <div>
                         <dt>Số tài khoản</dt>
-                        <dd>
-                            <c:out value="${bankAccountNo}" default="—"/>
-                            <button type="button"
-                                    class="btn-copy"
-                                    data-copy="<c:out value='${bankAccountNo}'/>"
-                                    onclick="copyTransferText(this)">Sao chép</button>
-                        </dd>
+                        <dd><c:out value="${bankAccountNo}" default="—"/></dd>
                     </div>
                     <div>
                         <dt>Chủ tài khoản</dt>
@@ -162,13 +156,7 @@
                     </div>
                     <div>
                         <dt>Nội dung chuyển khoản</dt>
-                        <dd>
-                            <strong><c:out value="${transferContent}" default="—"/></strong>
-                            <button type="button"
-                                    class="btn-copy"
-                                    data-copy="<c:out value='${transferContent}'/>"
-                                    onclick="copyTransferText(this)">Sao chép</button>
-                        </dd>
+                        <dd><strong><c:out value="${transferContent}" default="—"/></strong></dd>
                     </div>
                 </dl>
                 <p class="order-transfer-note">Vui lòng chuyển khoản đúng số tiền và nội dung trong vòng 24 giờ để cửa hàng đối soát và xác nhận đơn.</p>
@@ -177,16 +165,5 @@
     </div>
 </main>
 <c:import url="/footer.jsp" charEncoding="UTF-8" />
-<script>
-    function copyTransferText(btn) {
-        const text = btn.getAttribute("data-copy");
-        if (!text || !navigator.clipboard) return;
-        navigator.clipboard.writeText(text).then(() => {
-            const oldText = btn.textContent;
-            btn.textContent = "Đã chép";
-            setTimeout(() => { btn.textContent = oldText; }, 1500);
-        });
-    }
-</script>
 </body>
 </html>
