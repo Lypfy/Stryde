@@ -197,6 +197,34 @@ main {
     padding : 10px;
 }
 
+.size-item input:disabled + .size,
+.color-item input:disabled + .color {
+    opacity: 0.35;
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+.variant-stock {
+    font-size: 14px;
+    margin: 4px 0 8px;
+    color: #555555;
+}
+
+.variant-stock.in-stock {
+    color: #287034;
+    font-weight: 600;
+}
+
+.variant-stock.out-of-stock {
+    color: #b42318;
+    font-weight: 600;
+}
+
+.purchase-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .introduction2 {
     display: flex ;
     justify-content: space-between ;

@@ -23,7 +23,7 @@ public class AdminColorController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!isAdmind(request, response)) return;
+        if (!isAdmin(request, response)) return;
 
         HttpSession session = request.getSession(false);
         String message = (String) session.getAttribute("message");
@@ -55,7 +55,7 @@ public class AdminColorController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
-        if (!isAdmind(request, response)) return;
+        if (!isAdmin(request, response)) return;
 
         HttpSession session = request.getSession(false);
         String token = (String) session.getAttribute("colorToken");
@@ -108,7 +108,7 @@ public class AdminColorController extends HttpServlet {
         }
     }
 
-    private boolean isAdmind(HttpServletRequest request, HttpServletResponse response)
+    private boolean isAdmin(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
         if (session == null || !(session.getAttribute("userId") instanceof Long userId) || userId <= 0) {

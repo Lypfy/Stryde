@@ -56,6 +56,11 @@
           <h2><a href="${pageContext.request.contextPath}/admin/coupons">Quản lý mã giảm giá</a></h2>
           <p>Danh sách mã, loại giảm giá, giá trị và số lượng.</p>
         </div>
+
+        <div>
+          <h2><a href="${pageContext.request.contextPath}/admin/products?action=list">Quản lý sản phẩm</a></h2>
+          <p>Tìm kiếm, lọc, thêm, sửa, ẩn/hiện và xóa sản phẩm.</p>
+        </div>
       </section>
     </main>
   </div>

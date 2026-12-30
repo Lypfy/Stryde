@@ -60,16 +60,20 @@ public class CartController extends HttpServlet {
 
         if(action.equals("joinCart")){
             url =  "/cart.jsp";
-        }else if (action.equals("addToCart")){
-            int quantity = Integer.parseInt(request.getParameter("quantity"));
-            Long variantId = Long.parseLong(request.getParameter("variantId"));
+        } else if (action.equals("addToCart")){
+            try {
+                int quantity = Integer.parseInt(request.getParameter("quantity"));
+                Long variantId = Long.parseLong(request.getParameter("variantId"));
 
-            if (quantity <= 0) {
-                message = "The quantity must be greater than zero";
-            } else {
-                if (!cartService.addToCart(userId, variantId, quantity)) {
-                    message = "Add to cart failed";
+                if (quantity <= 0) {
+                    message = "The quantity must be greater than zero";
+                } else {
+                    if (!cartService.addToCart(userId, variantId, quantity)) {
+                        message = "Add to cart failed, this product stopped selling or quantity exceeded available stock.";
+                    }
                 }
+            } catch (NumberFormatException e) {
+                message = "Invalid product data or invalid quantity";
             }
         } else if (action.equals("down")) {
             Long lineItemId = Long.parseLong(

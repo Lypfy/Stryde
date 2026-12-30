@@ -82,7 +82,7 @@
         <div class="container">
           <div class="section-header">
             <h2 class="section-title">Được yêu thích nhất</h2>
-            <a href="#" class="view-all-link">Xem tất cả sản phẩm &rarr;</a>
+            <a href="${pageContext.request.contextPath}/product" class="view-all-link">Xem tất cả sản phẩm &rarr;</a>
           </div>
 
           <div class="featured-grid">

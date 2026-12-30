@@ -12,5 +12,6 @@
     <a href="${pageContext.request.contextPath}/admin/colors"<c:if test="${activePage eq 'colors'}"> aria-current="page"</c:if>>Màu sắc</a>
     <a href="${pageContext.request.contextPath}/admin/sizes"<c:if test="${activePage eq 'sizes'}"> aria-current="page"</c:if>>Kích cỡ</a>
     <a href="${pageContext.request.contextPath}/admin/coupons"<c:if test="${activePage eq 'coupons'}"> aria-current="page"</c:if>>Mã giảm giá</a>
+    <a href="${pageContext.request.contextPath}/admin/products?action=list"<c:if test="${activePage eq 'products'}"> aria-current="page"</c:if>>Sản phẩm</a>
   </nav>
 </aside>

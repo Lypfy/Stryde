@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-@WebServlet("/product")
+// Route /product đã chuyển qua ProductController
 public class BrandController extends HttpServlet {
     private final BrandService brandService = new BrandService();
     @Override

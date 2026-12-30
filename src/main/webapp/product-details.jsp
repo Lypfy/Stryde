@@ -31,14 +31,16 @@
         <a href="sneaker.jsp">Sneaker</a>
         <span>/</span>
 
-        <a href="${pageContext.request.contextPath}/product?id=${product.productId}">
+        <a href="${pageContext.request.contextPath}/product-detail?productId=${product.productId}">
             <c:out value="${product.name}"/>
         </a>
     </nav>
 
     <section class="introduction">
 
-        <img src="<c:out value='${productImage.imageUrl}'/>"
+        <img id="main-product-image"
+             src="<c:out value='${productImage.imageUrl}'/>"
+             data-default-src="<c:out value='${productImage.imageUrl}'/>"
              alt="<c:out value='${product.name}'/>">
 
         <form id="product-purchase" class="addToCart"
@@ -46,24 +48,28 @@
               method="post">
 
             <input type="hidden" name="action" value="addToCart">
-            <input type="hidden" name="variantId">
+            <input type="hidden" id="selected-variant-id" name="variantId" value="">
 
             <input type="hidden" name="productId"
                    value="${product.productId}">
 
-<%--            <template id="purchase-variants">--%>
-<%--                <c:forEach var="variant" items="${productVariants}">--%>
-<%--                    <c:if test="${variant.active}">--%>
-<%--                        <span data-variant-id="${variant.variantId}"--%>
-<%--                              data-color-id="${variant.color.colorId}"--%>
-<%--                              data-size-id="${variant.size.sizeId}"--%>
-<%--                              data-name="<c:out value='${product.name}'/>"--%>
-<%--                              data-color="<c:out value='${variant.color.name}'/>"--%>
-<%--                              data-size="<c:out value='${variant.size.sizeValue}'/>"--%>
-<%--                              data-image="<c:out value='${variant.productImage.imageUrl}'/>"></span>--%>
-<%--                    </c:if>--%>
-<%--                </c:forEach>--%>
-<%--            </template>--%>
+            <template id="purchase-variants">
+                <c:forEach var="variant" items="${productVariants}">
+                    <c:if test="${variant.active}">
+                        <c:set var="adj" value="${variant.priceAdjustment != null ? variant.priceAdjustment : 0}"/>
+                        <c:set var="finalPrice" value="${product.basePrice + adj}"/>
+                        <span data-variant-id="${variant.variantId}"
+                              data-color-id="${variant.color.colorId}"
+                              data-size-id="${variant.size.sizeId}"
+                              data-price="${finalPrice}"
+                              data-stock="${variant.stockQuantity}"
+                              data-name="<c:out value='${product.name}'/>"
+                              data-color="<c:out value='${variant.color.name}'/>"
+                              data-size="<c:out value='${variant.size.sizeValue}'/>"
+                              data-image="<c:out value='${variant.productImage != null ? variant.productImage.imageUrl : ""}'/>"></span>
+                    </c:if>
+                </c:forEach>
+            </template>
 
             <p>Stryde essentials</p>
 
@@ -71,10 +77,11 @@
                 <c:out value="${product.name}"/>
             </h1>
 
-            <p>
+            <p id="variant-price" class="variant-price">
                 <fmt:formatNumber value="${product.basePrice}"
                                   pattern="#,##0"/> đ
             </p>
+            <p id="variant-stock" class="variant-stock">Vui lòng chọn màu sắc và size để xem tồn hàng.</p>
 
             <p>
                 <c:out value="${product.description}"/>
@@ -127,8 +134,8 @@
             </div>
 
             <div class="purchase-actions">
-                <button class="add-cart" type="submit">Thêm vào giỏ hàng</button>
-                <button class="buy-now" type="submit" id="buy-now">Mua ngay</button>
+                <button class="add-cart" id="add-to-cart-btn" type="submit" disabled>Thêm vào giỏ hàng</button>
+                <button class="buy-now" type="submit" id="buy-now" disabled>Mua ngay</button>
             </div>
             <p id="purchase-message" role="alert" hidden></p>
 
@@ -217,5 +224,135 @@
 
 <%--<c:import url="/footer.jsp" charEncoding="UTF-8"/>--%>
 
+<script>
+(function () {
+    const tpl = document.getElementById('purchase-variants');
+    if (!tpl) return;
+
+    const variants = Array.from(tpl.content.querySelectorAll('span')).map(el => ({
+        variantId: el.dataset.variantId,
+        colorId: el.dataset.colorId,
+        sizeId: el.dataset.sizeId,
+        price: Number(el.dataset.price),
+        stock: Number(el.dataset.stock),
+        color: el.dataset.color,
+        size: el.dataset.size,
+        image: el.dataset.image
+    }));
+
+    const colorInputs = Array.from(document.querySelectorAll('input[name="color"]'));
+    const sizeInputs = Array.from(document.querySelectorAll('input[name="size"]'));
+    const variantIdInput = document.getElementById('selected-variant-id');
+    const mainImage = document.getElementById('main-product-image');
+    const priceEl = document.getElementById('variant-price');
+    const stockEl = document.getElementById('variant-stock');
+    const qtyInput = document.getElementById('product-quantity');
+    const addCartBtn = document.getElementById('add-to-cart-btn');
+    const buyNowBtn = document.getElementById('buy-now');
+    const msgEl = document.getElementById('purchase-message');
+    const form = document.getElementById('product-purchase');
+    const formatter = new Intl.NumberFormat('vi-VN');
+
+    function getSelected(inputs) {
+        const checked = inputs.find(i => i.checked && !i.disabled);
+        return checked ? checked.value : null;
+    }
+
+    function setButtonsEnabled(enabled) {
+        if (addCartBtn) addCartBtn.disabled = !enabled;
+        if (buyNowBtn) buyNowBtn.disabled = !enabled;
+    }
+
+    function updateAvailableSizes(colorId) {
+        if (!colorId) {
+            sizeInputs.forEach(s => { s.disabled = false; });
+            return;
+        }
+        const validSizeIds = new Set(
+            variants.filter(v => v.colorId === colorId).map(v => v.sizeId)
+        );
+        sizeInputs.forEach(s => {
+            const allowed = validSizeIds.has(s.value);
+            s.disabled = !allowed;
+            if (!allowed && s.checked) {
+                s.checked = false;
+            }
+        });
+    }
+
+    function updateUI() {
+        const colorId = getSelected(colorInputs);
+        updateAvailableSizes(colorId);
+        const sizeId = getSelected(sizeInputs);
+
+        if (msgEl) {
+            msgEl.hidden = true;
+            msgEl.textContent = '';
+        }
+
+        if (colorId && mainImage) {
+            const byColor = variants.find(v => v.colorId === colorId && v.image);
+            mainImage.src = byColor ? byColor.image : (mainImage.dataset.defaultSrc || mainImage.src);
+        }
+
+        if (!colorId || !sizeId) {
+            variantIdInput.value = '';
+            stockEl.textContent = 'Vui lòng chọn màu sắc và size để xem tồn hàng.';
+            stockEl.className = 'variant-stock';
+            setButtonsEnabled(false);
+            return;
+        }
+
+        const match = variants.find(v => v.colorId === colorId && v.sizeId === sizeId);
+        if (!match) {
+            variantIdInput.value = '';
+            stockEl.textContent = 'Tổ hợp màu và size này không khả dụng.';
+            stockEl.className = 'variant-stock out-of-stock';
+            setButtonsEnabled(false);
+            return;
+        }
+
+        variantIdInput.value = match.variantId;
+        priceEl.textContent = formatter.format(match.price) + ' đ';
+        if (match.image && mainImage) {
+            mainImage.src = match.image;
+        }
+
+        if (match.stock > 0) {
+            stockEl.textContent = 'Còn ' + match.stock + ' sản phẩm';
+            stockEl.className = 'variant-stock in-stock';
+            qtyInput.disabled = false;
+            qtyInput.max = String(match.stock);
+            if (Number(qtyInput.value) > match.stock) {
+                qtyInput.value = String(match.stock);
+            }
+            if (Number(qtyInput.value) < 1) {
+                qtyInput.value = '1';
+            }
+            setButtonsEnabled(true);
+        } else {
+            stockEl.textContent = 'Hết hàng';
+            stockEl.className = 'variant-stock out-of-stock';
+            qtyInput.disabled = true;
+            setButtonsEnabled(false);
+        }
+    }
+
+    colorInputs.forEach(i => i.addEventListener('change', updateUI));
+    sizeInputs.forEach(i => i.addEventListener('change', updateUI));
+
+    form.addEventListener('submit', function (e) {
+        if (!variantIdInput.value) {
+            e.preventDefault();
+            if (msgEl) {
+                msgEl.textContent = 'Vui lòng chọn màu sắc và size hợp lệ trước khi mua.';
+                msgEl.hidden = false;
+            }
+        }
+    });
+
+    updateUI();
+})();
+</script>
 </body>
 </html>

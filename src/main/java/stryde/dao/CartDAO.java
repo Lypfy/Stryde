@@ -22,8 +22,13 @@ public class CartDAO {
             try {
                 transaction.begin();
                 User user = em.find(User.class, userId, LockModeType.PESSIMISTIC_WRITE);
-                ProductVariant variant = em.find(ProductVariant.class, variantId);
-                if (user == null || variant == null) {
+                ProductVariant variant = em.find(ProductVariant.class, variantId, LockModeType.PESSIMISTIC_WRITE);
+                if (user == null || variant == null
+                                 || !variant.isActive()
+                                 || !variant.getProduct().isActive()
+                                 || !variant.getColor().isActive()
+                                 || !variant.getSize().isActive()
+                                 || variant.getStockQuantity() <= 0) {
                     transaction.rollback();
                     return false;
                 }
@@ -31,25 +36,36 @@ public class CartDAO {
                 Cart cart = em.createQuery("SELECT c FROM Cart c WHERE c.user.userId = :userId", Cart.class)
                         .setParameter("userId", userId)
                         .getResultStream().findFirst().orElse(null);
+                LineItem item = null;
                 if (cart == null) {
                     cart = new Cart();
                     cart.setUser(user);
                     cart.setLineItems(new ArrayList<>());
                     em.persist(cart);
+                } else {
+                    // Query DB directly with refresh hint to avoid stale L2 cache after bulk JPQL delete/update in LineItemDAO
+                    item = em.createQuery(
+                                    "SELECT li FROM LineItem li WHERE li.cart.cartId = :cartId AND li.productVariant.variantId = :variantId",
+                                    LineItem.class)
+                            .setParameter("cartId", cart.getCartId())
+                            .setParameter("variantId", variant.getVariantId())
+                            .setHint("eclipselink.refresh", "true")
+                            .getResultStream().findFirst().orElse(null);
                 }
 
-                LineItem item = cart.getLineItems().stream()
-                        .filter(line -> line.getProductVariant().getVariantId().equals(variant.getVariantId()))
-                        .findFirst().orElse(null);
+                int newQuantity = (item == null) ? quantity : Math.addExact(item.getQuantity(), quantity);
+                if (newQuantity > variant.getStockQuantity()) {
+                    transaction.rollback();
+                    return false;
+                }
                 if (item == null) {
                     item = new LineItem();
                     item.setProductVariant(variant);
-                    item.setQuantity(quantity);
+                    item.setQuantity(newQuantity);
                     item.setCart(cart);
-                    cart.getLineItems().add(item);
                     em.persist(item);
                 } else {
-                    item.setQuantity(Math.addExact(item.getQuantity(), quantity));
+                    item.setQuantity(newQuantity);
                 }
                 transaction.commit();
                 return true;

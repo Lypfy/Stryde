@@ -29,15 +29,7 @@ public class ProductDetailController extends HttpServlet {
     protected void doGet (HttpServletRequest request, HttpServletResponse response)
         throws IOException, ServletException{
 
-
         HttpSession session = request.getSession(false);
-
-        if (session == null || session.getAttribute("userId") == null) {
-            response.sendRedirect(request.getContextPath() + "/login.jsp");
-            return;
-        }
-
-        Long userId = (Long) session.getAttribute("userId");
 
         Long productId ;
 
@@ -72,8 +64,8 @@ public class ProductDetailController extends HttpServlet {
 
         Product product = productService.getProductById(productId);
 
-        if (product == null) {
-            request.setAttribute("message", "Product not found.");
+        if (product == null || !product.isActive()) {
+            request.setAttribute("message", "Sản phẩm không tồn tại hoặc đã ngừng kinh doanh");
             request.getRequestDispatcher("/product-details.jsp").forward(request, response);
             return;
         }
@@ -94,7 +86,5 @@ public class ProductDetailController extends HttpServlet {
 
         request.getRequestDispatcher("/review")
                 .forward(request, response);
-
-
     }
 }
