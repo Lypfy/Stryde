@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html lang="vi">
   <head>
@@ -42,38 +43,24 @@
           <h2 class="section-title">Đôi giày cho nhịp sống của bạn</h2>
 
           <div class="category-grid">
-            <a href="#" class="category-card">
-              <div class="category-thumb">
-                <img
-                  src="assets/images/samba-adidas.webp"
-                  alt="Giày Sneaker"
-                />
-              </div>
-              <h3 class="category-name">Sneaker</h3>
-              <p class="category-desc">Tối giản mỗi ngày</p>
-            </a>
-
-            <a href="#" class="category-card">
-              <div class="category-thumb">
-                <img
-                  src="assets/images/samba-adidas.webp"
-                  alt="Giày Chạy bộ"
-                />
-              </div>
-              <h3 class="category-name">Chạy bộ</h3>
-              <p class="category-desc">Bền bỉ từng chuyển động</p>
-            </a>
-
-            <a href="#" class="category-card">
-              <div class="category-thumb">
-                <img
-                  src="assets/images/samba-adidas.webp"
-                  alt="Giày Lifestyle"
-                />
-              </div>
-              <h3 class="category-name">Lifestyle</h3>
-              <p class="category-desc">Dấu ấn của riêng bạn</p>
-            </a>
+            <c:forEach var="cat" items="${homeCategories}">
+              <c:url var="catUrl" value="/product">
+                <c:param name="categoryId" value="${cat.categoryId}"/>
+              </c:url>
+              <a href="<c:out value='${catUrl}'/>" class="category-card">
+                <div class="category-thumb">
+                  <img
+                    src="${pageContext.request.contextPath}/assets/images/samba-adidas.webp"
+                    alt="<c:out value='${cat.name}'/>"
+                    loading="lazy"
+                  />
+                </div>
+                <h3 class="category-name"><c:out value="${cat.name}"/></h3>
+                <p class="category-desc">
+                  <c:out value="${not empty cat.description ? cat.description : 'Khám phá ngay'}"/>
+                </p>
+              </a>
+            </c:forEach>
           </div>
         </div>
       </section>
@@ -86,61 +73,32 @@
           </div>
 
           <div class="featured-grid">
-            <article class="home-product-card">
-              <a href="product-details.jsp" class="home-product-link">
-                <div class="home-product-thumb">
-                  <img
-                    src="assets/images/samba-adidas.webp"
-                    alt="Stryde Court 01"
-                  />
-                </div>
-                <h3 class="home-product-name">Stryde Court 01</h3>
-                <p class="home-product-meta">Trắng &middot; Giày sneaker</p>
-                <p class="home-product-price">1.290.000đ</p>
-              </a>
-            </article>
-
-            <article class="home-product-card">
-              <a href="product-details.jsp" class="home-product-link">
-                <div class="home-product-thumb">
-                  <img
-                    src="assets/images/samba-adidas.webp"
-                    alt="Stryde Runner 02"
-                  />
-                </div>
-                <h3 class="home-product-name">Stryde Runner 02</h3>
-                <p class="home-product-meta">Đen &middot; Giày chạy bộ</p>
-                <p class="home-product-price">1.590.000đ</p>
-              </a>
-            </article>
-
-            <article class="home-product-card">
-              <a href="product-details.jsp" class="home-product-link">
-                <div class="home-product-thumb">
-                  <img
-                    src="assets/images/samba-adidas.webp"
-                    alt="Stryde Retro 03"
-                  />
-                </div>
-                <h3 class="home-product-name">Stryde Retro 03</h3>
-                <p class="home-product-meta">Be &middot; Giày lifestyle</p>
-                <p class="home-product-price">1.390.000đ</p>
-              </a>
-            </article>
-
-            <article class="home-product-card">
-              <a href="product-details.jsp" class="home-product-link">
-                <div class="home-product-thumb">
-                  <img
-                    src="assets/images/samba-adidas.webp"
-                    alt="Stryde Motion 04"
-                  />
-                </div>
-                <h3 class="home-product-name">Stryde Motion 04</h3>
-                <p class="home-product-meta">Xám &middot; Giày chạy bộ</p>
-                <p class="home-product-price">1.790.000đ</p>
-              </a>
-            </article>
+            <c:forEach var="p" items="${featuredProducts}">
+              <c:url var="detailUrl" value="/product-detail">
+                <c:param name="productId" value="${p.productId}"/>
+              </c:url>
+              <c:set var="thumbUrl" value="${productThumbnails[p.productId]}"/>
+              <c:if test="${empty thumbUrl}">
+                <c:set var="thumbUrl" value="${pageContext.request.contextPath}/assets/images/samba-adidas.webp"/>
+              </c:if>
+              <article class="home-product-card">
+                <a href="<c:out value='${detailUrl}'/>" class="home-product-link">
+                  <div class="home-product-thumb">
+                    <img
+                      src="<c:out value='${thumbUrl}'/>"
+                      alt="<c:out value='${p.name}'/>"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="home-product-name"><c:out value="${p.name}"/></h3>
+                  <p class="home-product-meta"><c:out value="${p.brand != null ? p.brand.name : 'Stryde'}"/></p>
+                  <p class="home-product-price"><fmt:formatNumber value="${p.basePrice}" pattern="#,##0"/>đ</p>
+                </a>
+              </article>
+            </c:forEach>
+            <c:if test="${empty featuredProducts}">
+              <p>Chưa có sản phẩm nào.</p>
+            </c:if>
           </div>
         </div>
       </section>

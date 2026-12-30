@@ -198,10 +198,27 @@ main {
 }
 
 .size-item input:disabled + .size,
-.color-item input:disabled + .color {
+.color-item input:disabled + .color,
+.size.disabled,
+.color.disabled {
     opacity: 0.35;
     cursor: not-allowed;
     text-decoration: line-through;
+}
+
+.color-item a.color,
+.size-item a.size {
+    text-decoration: none;
+}
+
+.color.selected {
+    border: 3px solid #333;
+}
+
+.size.selected {
+    border: 3px solid #333;
+    background-color: #000;
+    color: #fff;
 }
 
 .variant-stock {

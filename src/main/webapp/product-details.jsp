@@ -42,37 +42,18 @@
     <section class="introduction">
 
         <img id="main-product-image"
-             src="<c:out value='${productImage.imageUrl}'/>"
-             data-default-src="<c:out value='${productImage.imageUrl}'/>"
+             src="<c:out value='${displayImage}'/>"
              alt="<c:out value='${product.name}'/>">
 
         <form id="product-purchase" class="addToCart"
               action="${pageContext.request.contextPath}/cart"
               method="post">
 
-<%--            <input type="hidden" name="action" value="addToCart">--%>
-            <input type="hidden" id="selected-variant-id" name="variantId" value="">
+            <input type="hidden" id="selected-variant-id" name="variantId"
+                   value="${selectedVariant != null ? selectedVariant.variantId : ''}">
 
             <input type="hidden" name="productId"
                    value="${product.productId}">
-
-            <template id="purchase-variants">
-                <c:forEach var="variant" items="${productVariants}">
-                    <c:if test="${variant.active}">
-                        <c:set var="adj" value="${variant.priceAdjustment != null ? variant.priceAdjustment : 0}"/>
-                        <c:set var="finalPrice" value="${product.basePrice + adj}"/>
-                        <span data-variant-id="${variant.variantId}"
-                              data-color-id="${variant.color.colorId}"
-                              data-size-id="${variant.size.sizeId}"
-                              data-price="${finalPrice}"
-                              data-stock="${variant.stockQuantity}"
-                              data-name="<c:out value='${product.name}'/>"
-                              data-color="<c:out value='${variant.color.name}'/>"
-                              data-size="<c:out value='${variant.size.sizeValue}'/>"
-                              data-image="<c:out value='${variant.productImage != null ? variant.productImage.imageUrl : ""}'/>"></span>
-                    </c:if>
-                </c:forEach>
-            </template>
 
             <p>Stryde essentials</p>
 
@@ -81,10 +62,20 @@
             </h1>
 
             <p id="variant-price" class="variant-price">
-                <fmt:formatNumber value="${product.basePrice}"
+                <fmt:formatNumber value="${displayPrice}"
                                   pattern="#,##0"/> đ
             </p>
-            <p id="variant-stock" class="variant-stock">Vui lòng chọn màu sắc và size để xem tồn hàng.</p>
+            <c:choose>
+                <c:when test="${selectedVariant == null}">
+                    <p id="variant-stock" class="variant-stock">Vui lòng chọn màu sắc và size để xem tồn hàng.</p>
+                </c:when>
+                <c:when test="${selectedVariant.stockQuantity > 0}">
+                    <p id="variant-stock" class="variant-stock in-stock">Còn ${selectedVariant.stockQuantity} sản phẩm</p>
+                </c:when>
+                <c:otherwise>
+                    <p id="variant-stock" class="variant-stock out-of-stock">Hết hàng</p>
+                </c:otherwise>
+            </c:choose>
 
             <p>
                 <c:out value="${product.description}"/>
@@ -95,13 +86,18 @@
             <div class="color-item">
 
                 <c:forEach var="color" items="${colors}">
-
-                    <label>
-                        <input type="radio" name="color" value="${color.colorId}" required>
-
-                        <span class="color" style="background-color: ${color.hexCode};" title="<c:out value='${color.name}'/>"></span>
-                    </label>
-
+                    <c:url var="colorUrl" value="/product-detail">
+                        <c:param name="productId" value="${product.productId}"/>
+                        <c:param name="colorId" value="${color.colorId}"/>
+                        <c:if test="${not empty selectedSizeId}">
+                            <c:param name="sizeId" value="${selectedSizeId}"/>
+                        </c:if>
+                    </c:url>
+                    <a href="<c:out value='${colorUrl}'/>"
+                       class="color ${selectedColorId eq color.colorId ? 'selected' : ''}"
+                       style="background-color: ${color.hexCode};"
+                       title="<c:out value='${color.name}'/>"
+                       aria-label="<c:out value='${color.name}'/>"></a>
                 </c:forEach>
 
             </div>
@@ -116,31 +112,44 @@
             <div class="size-item">
 
                 <c:forEach var="size" items="${sizes}">
-
-                    <label>
-
-                        <input type="radio" name="size" value="${size.sizeId}" required>
-
-                        <span class="size">
-                            <c:out value="${size.sizeValue}"/>
-                        </span>
-
-                    </label>
-
+                    <c:set var="sizeAllowed" value="${empty selectedColorId or validSizeIds.contains(size.sizeId)}"/>
+                    <c:choose>
+                        <c:when test="${sizeAllowed}">
+                            <c:url var="sizeUrl" value="/product-detail">
+                                <c:param name="productId" value="${product.productId}"/>
+                                <c:if test="${not empty selectedColorId}">
+                                    <c:param name="colorId" value="${selectedColorId}"/>
+                                </c:if>
+                                <c:param name="sizeId" value="${size.sizeId}"/>
+                            </c:url>
+                            <a href="<c:out value='${sizeUrl}'/>"
+                               class="size ${selectedSizeId eq size.sizeId ? 'selected' : ''}">
+                                <c:out value="${size.sizeValue}"/>
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="size disabled" aria-disabled="true">
+                                <c:out value="${size.sizeValue}"/>
+                            </span>
+                        </c:otherwise>
+                    </c:choose>
                 </c:forEach>
 
             </div>
 
             <div class="quantity">
                 <label for="product-quantity">Số lượng</label>
-                <input id="product-quantity" type="number" name="quantity" value="1" min="1" max="99" required>
+                <input id="product-quantity" type="number" name="quantity" value="1"
+                       min="1" max="${canBuy ? selectedVariant.stockQuantity : 1}"
+                       ${canBuy ? '' : 'disabled'} required>
             </div>
 
             <div class="purchase-actions">
-                <button class="add-cart" id="add-to-cart-btn" type="submit" name="action" value="addToCart" disabled>Thêm vào giỏ hàng</button>
+                <button class="add-cart" id="add-to-cart-btn" type="submit" name="action" value="addToCart"
+                        ${canBuy ? '' : 'disabled'}>Thêm vào giỏ hàng</button>
                 <button class="buy-now" type="submit" id="buy-now"
                         formaction="${pageContext.request.contextPath}/checkout"
-                        name="action" value="buyNow" disabled>
+                        name="action" value="buyNow" ${canBuy ? '' : 'disabled'}>
                     Mua ngay
                 </button>
             </div>
@@ -234,136 +243,5 @@
 </main>
 
 <c:import url="/footer.jsp" charEncoding="UTF-8"/>
-
-<script>
-(function () {
-    const tpl = document.getElementById('purchase-variants');
-    if (!tpl) return;
-
-    const variants = Array.from(tpl.content.querySelectorAll('span')).map(el => ({
-        variantId: el.dataset.variantId,
-        colorId: el.dataset.colorId,
-        sizeId: el.dataset.sizeId,
-        price: Number(el.dataset.price),
-        stock: Number(el.dataset.stock),
-        color: el.dataset.color,
-        size: el.dataset.size,
-        image: el.dataset.image
-    }));
-
-    const colorInputs = Array.from(document.querySelectorAll('input[name="color"]'));
-    const sizeInputs = Array.from(document.querySelectorAll('input[name="size"]'));
-    const variantIdInput = document.getElementById('selected-variant-id');
-    const mainImage = document.getElementById('main-product-image');
-    const priceEl = document.getElementById('variant-price');
-    const stockEl = document.getElementById('variant-stock');
-    const qtyInput = document.getElementById('product-quantity');
-    const addCartBtn = document.getElementById('add-to-cart-btn');
-    const buyNowBtn = document.getElementById('buy-now');
-    const msgEl = document.getElementById('purchase-message');
-    const form = document.getElementById('product-purchase');
-    const formatter = new Intl.NumberFormat('vi-VN');
-
-    function getSelected(inputs) {
-        const checked = inputs.find(i => i.checked && !i.disabled);
-        return checked ? checked.value : null;
-    }
-
-    function setButtonsEnabled(enabled) {
-        if (addCartBtn) addCartBtn.disabled = !enabled;
-        if (buyNowBtn) buyNowBtn.disabled = !enabled;
-    }
-
-    function updateAvailableSizes(colorId) {
-        if (!colorId) {
-            sizeInputs.forEach(s => { s.disabled = false; });
-            return;
-        }
-        const validSizeIds = new Set(
-            variants.filter(v => v.colorId === colorId).map(v => v.sizeId)
-        );
-        sizeInputs.forEach(s => {
-            const allowed = validSizeIds.has(s.value);
-            s.disabled = !allowed;
-            if (!allowed && s.checked) {
-                s.checked = false;
-            }
-        });
-    }
-
-    function updateUI() {
-        const colorId = getSelected(colorInputs);
-        updateAvailableSizes(colorId);
-        const sizeId = getSelected(sizeInputs);
-
-        if (msgEl) {
-            msgEl.hidden = true;
-            msgEl.textContent = '';
-        }
-
-        if (colorId && mainImage) {
-            const byColor = variants.find(v => v.colorId === colorId && v.image);
-            mainImage.src = byColor ? byColor.image : (mainImage.dataset.defaultSrc || mainImage.src);
-        }
-
-        if (!colorId || !sizeId) {
-            variantIdInput.value = '';
-            stockEl.textContent = 'Vui lòng chọn màu sắc và size để xem tồn hàng.';
-            stockEl.className = 'variant-stock';
-            setButtonsEnabled(false);
-            return;
-        }
-
-        const match = variants.find(v => v.colorId === colorId && v.sizeId === sizeId);
-        if (!match) {
-            variantIdInput.value = '';
-            stockEl.textContent = 'Tổ hợp màu và size này không khả dụng.';
-            stockEl.className = 'variant-stock out-of-stock';
-            setButtonsEnabled(false);
-            return;
-        }
-
-        variantIdInput.value = match.variantId;
-        priceEl.textContent = formatter.format(match.price) + ' đ';
-        if (match.image && mainImage) {
-            mainImage.src = match.image;
-        }
-
-        if (match.stock > 0) {
-            stockEl.textContent = 'Còn ' + match.stock + ' sản phẩm';
-            stockEl.className = 'variant-stock in-stock';
-            qtyInput.disabled = false;
-            qtyInput.max = String(match.stock);
-            if (Number(qtyInput.value) > match.stock) {
-                qtyInput.value = String(match.stock);
-            }
-            if (Number(qtyInput.value) < 1) {
-                qtyInput.value = '1';
-            }
-            setButtonsEnabled(true);
-        } else {
-            stockEl.textContent = 'Hết hàng';
-            stockEl.className = 'variant-stock out-of-stock';
-            qtyInput.disabled = true;
-            setButtonsEnabled(false);
-        }
-    }
-
-    colorInputs.forEach(i => i.addEventListener('change', updateUI));
-    sizeInputs.forEach(i => i.addEventListener('change', updateUI));
-
-    form.addEventListener('submit', function (e) {
-        if (!variantIdInput.value) {
-            e.preventDefault();
-            if (msgEl) {
-                msgEl.textContent = 'Vui lòng chọn màu sắc và size hợp lệ trước khi mua.';
-                msgEl.hidden = false;
-            }
-        }
-    });
-
-    updateUI();
-})();
-</script>
 </body>
 </html>

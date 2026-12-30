@@ -11,7 +11,10 @@ import stryde.service.ProductService;
 import stryde.service.ProductVariantService;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @WebServlet({"/product-detail", "/product-details"})
 public class ProductDetailController extends HttpServlet {
@@ -78,14 +81,80 @@ public class ProductDetailController extends HttpServlet {
         List<ProductVariant> productVariants = productService.getProductVariants(productId);
         List<Product> relatedProducts = productService.getRelatedProducts(productId);
 
+        Long selectedColorId = parsePositiveLong(request.getParameter("colorId"));
+        Long selectedSizeId = parsePositiveLong(request.getParameter("sizeId"));
+
+        // Tính các size hợp lệ với màu đang chọn và ảnh theo màu
+        Set<Long> validSizeIds = new HashSet<>();
+        String displayImage = productImage != null && productImage.getImageUrl() != null
+                ? productImage.getImageUrl()
+                : "";
+
+        if (selectedColorId != null && productVariants != null) {
+            for (ProductVariant pv : productVariants) {
+                if (pv.isActive() && pv.getColor() != null
+                        && selectedColorId.equals(pv.getColor().getColorId())) {
+                    if (pv.getSize() != null) {
+                        validSizeIds.add(pv.getSize().getSizeId());
+                    }
+                    if (pv.getProductImage() != null && pv.getProductImage().getImageUrl() != null) {
+                        displayImage = pv.getProductImage().getImageUrl();
+                    }
+                }
+            }
+            if (selectedSizeId != null && !validSizeIds.contains(selectedSizeId)) {
+                selectedSizeId = null;
+            }
+        }
+
+        // Tìm biến thể khớp cả màu và size để cập nhật giá, ảnh và tồn kho
+        ProductVariant selectedVariant = null;
+        BigDecimal displayPrice = product.getBasePrice() != null ? product.getBasePrice() : BigDecimal.ZERO;
+        if (selectedColorId != null && selectedSizeId != null && productVariants != null) {
+            for (ProductVariant pv : productVariants) {
+                if (pv.isActive()
+                        && pv.getColor() != null && selectedColorId.equals(pv.getColor().getColorId())
+                        && pv.getSize() != null && selectedSizeId.equals(pv.getSize().getSizeId())) {
+                    selectedVariant = pv;
+                    BigDecimal adj = pv.getPriceAdjustment() != null ? pv.getPriceAdjustment() : BigDecimal.ZERO;
+                    displayPrice = displayPrice.add(adj);
+                    if (pv.getProductImage() != null && pv.getProductImage().getImageUrl() != null) {
+                        displayImage = pv.getProductImage().getImageUrl();
+                    }
+                    break;
+                }
+            }
+        }
+
+        boolean canBuy = selectedVariant != null && selectedVariant.getStockQuantity() > 0;
+
         request.setAttribute("product", product);
         request.setAttribute("colors", colors);
         request.setAttribute("sizes", sizes);
         request.setAttribute("productImage", productImage);
         request.setAttribute("productVariants", productVariants);
         request.setAttribute("relatedProducts", relatedProducts);
+        request.setAttribute("selectedColorId", selectedColorId);
+        request.setAttribute("selectedSizeId", selectedSizeId);
+        request.setAttribute("validSizeIds", validSizeIds);
+        request.setAttribute("selectedVariant", selectedVariant);
+        request.setAttribute("displayPrice", displayPrice);
+        request.setAttribute("displayImage", displayImage);
+        request.setAttribute("canBuy", canBuy);
 
         request.getRequestDispatcher("/review")
                 .forward(request, response);
+    }
+
+    private Long parsePositiveLong(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            long val = Long.parseLong(raw.trim());
+            return val > 0 ? val : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

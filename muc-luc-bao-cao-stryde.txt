@@ -1,0 +1,121 @@
+MỤC LỤC ĐỀ XUẤT – BÁO CÁO ĐỒ ÁN THƯƠNG MẠI ĐIỆN TỬ: DỰ ÁN STRYDE
+==================================================================
+
+Đề tài: Xây dựng Website bán giày trực tuyến Stryde
+Mô hình: B2C (Business to Consumer)
+Công nghệ: Java 21, Jakarta Servlet, JSP/JSTL, JPA (EclipseLink), PostgreSQL, Maven, Tomcat 10.1
+Tham khảo cấu trúc: Kết hợp điểm mạnh của hai báo cáo mẫu (GVHD: TS. Nguyễn Thanh Tuấn) — phần lý thuyết/thị trường/chính sách từ báo cáo "Xây dựng Website bán đồ công nghệ" (Nhóm 10) và phần kiến trúc MVC/nghiệp vụ gắn với mã nguồn thực tế từ báo cáo "Xây dựng Website bán mỹ phẩm OneShop" (Nhóm 4).
+
+------------------------------------------------------------------
+CÁC PHẦN ĐẦU BÁO CÁO
+- Trang bìa
+- Bảng phân chia nhiệm vụ & Nhận xét của giảng viên
+- Lời cảm ơn
+- Mục lục
+- Danh mục bảng biểu
+- Danh mục hình ảnh
+
+PHẦN MỞ ĐẦU
+1. Tính cấp thiết của đề tài
+2. Mục đích và phạm vi đề tài
+3. Phương pháp thực hiện
+   3.1. Phương pháp nghiên cứu lý thuyết
+   3.2. Phương pháp thực nghiệm (Công cụ và Kỹ thuật: Java 21, Jakarta Servlet, JSP/JSTL, JPA/EclipseLink, PostgreSQL, Maven, Tomcat 10.1)
+   3.3. Quy trình triển khai đề tài
+
+CHƯƠNG 1: TỔNG QUAN VỀ THƯƠNG MẠI ĐIỆN TỬ VÀ ĐỀ TÀI STRYDE
+1.1. Tổng quan về Thương mại điện tử
+     1.1.1. Khái niệm và đặc trưng của Thương mại điện tử
+     1.1.2. Các mô hình giao dịch chủ yếu trong E-commerce (B2B, B2C, C2C, B2G)
+     1.1.3. Tổng quan thị trường TMĐT ngành giày dép tại Việt Nam
+1.2. Giới thiệu dự án và mục tiêu xây dựng website Stryde
+     1.2.1. Định hướng mô hình kinh doanh (B2C bán lẻ giày trực tuyến)
+     1.2.2. Mục tiêu của hệ thống (trải nghiệm người dùng, chuẩn hóa vận hành, xây dựng thương hiệu)
+
+CHƯƠNG 2: PHÂN TÍCH KIẾN TRÚC VÀ GIỚI THIỆU WEBSITE STRYDE
+2.1. Kiến trúc tổng thể hệ thống
+     2.1.1. Kiến trúc MVC 3 tầng (Controller - Service/DAO/Model - JSP View)
+     2.1.2. Thiết kế cơ sở dữ liệu cốt lõi (User, Address, Category, Brand, Product, ProductImage, ProductVariant, Color, Size, Cart, LineItem, Coupon, CouponOfUser, Order, Payment, Review)
+     2.1.3. Cơ chế xác thực, phân quyền và bảo mật (Session/Cookie, phân quyền Khách hàng/Admin, OTP qua Email)
+2.2. Giới thiệu các chức năng dành cho Khách hàng (UI/UX)
+     2.2.1. Đăng ký, đăng nhập, quên mật khẩu (OTP) và đổi mật khẩu
+     2.2.2. Quản lý hồ sơ cá nhân và sổ địa chỉ giao hàng
+     2.2.3. Trang chủ, duyệt danh mục, thương hiệu và xem chi tiết sản phẩm (chọn màu sắc, kích cỡ)
+     2.2.4. Giỏ hàng và áp dụng mã giảm giá (Coupon)
+     2.2.5. Đặt hàng và thanh toán (COD, chuyển khoản ngân hàng)
+     2.2.6. Theo dõi lịch sử và chi tiết đơn hàng
+     2.2.7. Đánh giá và nhận xét sản phẩm (Review)
+2.3. Giới thiệu các chức năng dành cho Quản trị viên (Admin Panel)
+     2.3.1. Quản lý danh mục và thương hiệu sản phẩm
+     2.3.2. Quản lý thuộc tính sản phẩm (Màu sắc, Kích cỡ)
+     2.3.3. Quản lý mã giảm giá (Coupon)
+     2.3.4. Quản lý đơn hàng và cập nhật trạng thái đơn hàng
+     2.3.5. Quản lý tài khoản người dùng (xem danh sách, khóa/mở khóa tài khoản)
+
+CHƯƠNG 3: PHÂN TÍCH THỊ TRƯỜNG, ĐỐI THỦ CẠNH TRANH VÀ MÔ HÌNH KINH DOANH
+3.1. Phân tích môi trường kinh doanh và khách hàng mục tiêu
+     3.1.1. Xu hướng mua sắm giày trực tuyến và các rào cản (chọn nhầm size, hàng giả, đổi trả)
+     3.1.2. Chân dung khách hàng mục tiêu (Customer Persona)
+     3.1.3. Phân tích khách hàng theo mô hình Value Proposition Canvas (Customer Jobs - Pains - Gains)
+3.2. Phân tích đối thủ cạnh tranh
+     3.2.1. Đại diện chuỗi bán lẻ đa kênh (ví dụ: Biti's / Supersports)
+     3.2.2. Đại diện sàn TMĐT (Shopee Mall / Lazada Mall)
+     3.2.3. Đại diện website chuyên biệt bán giày chính hãng (ví dụ: MyShoes / SneakerBuzz)
+     3.2.4. Bảng so sánh năng lực cạnh tranh
+3.3. Phân tích SWOT của Stryde
+     3.3.1. Strengths (Điểm mạnh)
+     3.3.2. Weaknesses (Điểm hạn chế)
+     3.3.3. Opportunities (Cơ hội)
+     3.3.4. Threats (Thách thức)
+3.4. Chiến lược kinh doanh và định vị thương hiệu
+     3.4.1. Chiến lược sản phẩm, giá bán và dịch vụ khác biệt hóa
+     3.4.2. Dự trù chi phí đầu tư và hiệu quả tài chính ban đầu
+
+CHƯƠNG 4: LỢI ÍCH MANG LẠI, QUY TRÌNH NGHIỆP VỤ VÀ CHÍNH SÁCH VẬN HÀNH
+4.1. Lợi ích mang lại của hệ thống
+     4.1.1. Đối với khách hàng (giảm ma sát khi chọn size/đặt hàng, tăng niềm tin qua thông tin & đánh giá minh bạch)
+     4.1.2. Đối với doanh nghiệp (quản lý tập trung kho/biến thể, tối ưu chi phí vận hành, sở hữu dữ liệu khách hàng)
+4.2. Quy trình bán hàng và xử lý đơn hàng (kèm lưu đồ)
+     4.2.1. Quy trình tìm kiếm, chọn biến thể (màu/size) và thêm vào giỏ hàng
+     4.2.2. Quy trình áp dụng mã giảm giá và thanh toán (COD / chuyển khoản ngân hàng)
+     4.2.3. Quy trình tiếp nhận, xác nhận, đóng gói và giao hàng
+     4.2.4. Quy trình sau mua hàng (đánh giá sản phẩm, hỗ trợ đổi size/bảo hành)
+4.3. Hệ thống chính sách hoạt động
+     4.3.1. Chính sách mua hàng, kiểm tra hàng hóa (đồng kiểm) và giao nhận
+     4.3.2. Chính sách thanh toán và hoàn tiền
+     4.3.3. Chính sách đổi trả, đổi size và bảo hành giày
+     4.3.4. Chính sách hủy đơn hàng
+     4.3.5. Chính sách bảo mật thông tin người dùng (tham chiếu Nghị định 13/2023/NĐ-CP)
+
+CHƯƠNG 5: CHIẾN LƯỢC MARKETING VÀ CHĂM SÓC KHÁCH HÀNG
+5.1. Chiến lược khuyến mãi và hệ thống Coupon trên Stryde
+     5.1.1. Phân loại mã giảm giá (giảm theo %, giảm tiền cố định) và điều kiện áp dụng
+     5.1.2. Quy trình sử dụng và kiểm soát ngân sách/chống lạm dụng mã giảm giá
+     5.1.3. Vai trò của chương trình giảm giá trong tăng tỷ lệ chuyển đổi và giá trị đơn hàng trung bình (AOV)
+5.2. Chiến lược truyền thông số (Digital Marketing)
+     5.2.1. Social Media Marketing (TikTok, Facebook, Instagram - review phối đồ, unbox)
+     5.2.2. Content Marketing & SEO (hướng dẫn chọn size, phân biệt giày chính hãng, vệ sinh giày)
+     5.2.3. Quảng cáo trả phí và hợp tác KOL/Reviewer
+5.3. Chiến lược chăm sóc khách hàng và giữ chân người mua (Loyalty)
+     5.3.1. Xây dựng mối quan hệ khách hàng (mô hình Ban - Bạn - Bàn - Bán - Bè)
+     5.3.2. Phân tích hành vi mua sắm và khai thác đánh giá người dùng (UGC / Review)
+     5.3.3. Giải pháp nâng cao chất lượng dịch vụ hậu mãi
+
+CHƯƠNG 6: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+6.1. Kết quả đạt được
+     6.1.1. Ưu điểm
+     6.1.2. Hạn chế còn tồn tại
+6.2. Hướng phát triển trong tương lai
+     6.2.1. Về công nghệ & bảo mật (tích hợp cổng thanh toán tự động, chatbot AI tư vấn size, hoàn thiện CSRF/OAuth2)
+     6.2.2. Về nghiệp vụ & trải nghiệm (tích điểm thành viên, gợi ý sản phẩm cá nhân hóa, theo dõi vận chuyển realtime)
+     6.2.3. Về mở rộng kinh doanh
+
+TÀI LIỆU THAM KHẢO
+- Văn bản pháp lý: Nghị định 52/2013/NĐ-CP, Nghị định 85/2021/NĐ-CP, Nghị định 13/2023/NĐ-CP.
+- Báo cáo thị trường: Sách trắng TMĐT Việt Nam (Bộ Công Thương), VECOM EBI, Google/Temasek/Bain e-Conomy SEA, DataReportal, Baymard Institute.
+- Tài liệu kỹ thuật: Jakarta Servlet / JSP Specification, EclipseLink JPA, PostgreSQL Documentation, OWASP Top Ten.
+
+------------------------------------------------------------------
+LƯU Ý KHI VIẾT BÁO CÁO
+- Không đưa các tính năng không có trong mã nguồn Stryde vào chương mô tả hệ thống (ví dụ: One Xu/check-in, giỏ hàng đa shop/marketplace, shipper nội bộ, blog/comment bài viết của OneShop, hay thu cũ đổi mới / module Odoo của Nhóm 10).
+- Nếu muốn đề cập các ý tưởng đó, hãy đặt ở Mục 6.2 (Hướng phát triển) để báo cáo đồng nhất với sản phẩm demo.
