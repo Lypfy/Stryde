@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import stryde.enums.OrderStatus;
+import stryde.enums.PaymentMethod;
 import stryde.model.Order;
 import stryde.service.OrderService;
 import stryde.service.PaymentService;
@@ -92,8 +93,45 @@ public class AdminOrderController extends HttpServlet {
         } else if (action != null && !action.isBlank()) {
             message = "Thao tác không hợp lệ.";
         }
+        String keyword = request.getParameter("keyword");
+        String statusParam = request.getParameter("status");
+        String paymentMethodParam = request.getParameter("paymentMethod");
+        String paymentStatusParam = request.getParameter("paymentStatus");
+        OrderStatus status = null;
+        if (statusParam != null && !statusParam.isBlank()) {
+            try {
+                status = OrderStatus.valueOf(statusParam.trim().toUpperCase());
+            } catch (Exception e) {
+                System.out.print(e);
+            }
+        }
+        PaymentMethod paymentMethod = null;
+        if (paymentMethodParam != null && !paymentMethodParam.isBlank()) {
+            try {
+                paymentMethod = PaymentMethod.valueOf(paymentMethodParam.trim().toUpperCase());
+            }  catch (Exception e) {
+                System.out.print(e);
+            }
+        }
+        String paymentStatus = null;
+        if (paymentStatusParam != null) {
+            String upper =  paymentStatusParam.trim().toUpperCase();
+            if ("PAID".equals(upper) || "UNPAID".equals(upper)) {
+                paymentStatus = upper;
+            }
+        }
+        boolean hasFilter = (keyword != null && !keyword.isBlank())
+                || status != null
+                || paymentMethod != null
+                || paymentStatus != null;
+
         request.setAttribute("error", message);
-        request.setAttribute("orders", orderService.getAllOrders());
+        request.setAttribute("orders", orderService.getFilteredOrder(keyword, status, paymentMethod, paymentStatus));
+        request.setAttribute("keyword", keyword == null ? "" : keyword.trim());
+        request.setAttribute("selectedStatus", status == null ? "" : status.name());
+        request.setAttribute("selectedPaymentMethod", paymentMethod == null ? "" : paymentMethod.name());
+        request.setAttribute("selectedPaymentStatus", paymentStatus == null ? "" : paymentStatus);
+        request.setAttribute("hasFilter", hasFilter);
         request.getRequestDispatcher("/admin/order-manage.jsp").forward(request, response);
     }
 }

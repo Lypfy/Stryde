@@ -14,17 +14,18 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class OrderDAO {
-//    Admin xem danh sách đơn hàng
+    //    Admin xem danh sách đơn hàng
     public List<Order> findAll() {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
-            return em.createQuery("SELECT o FROM Order o ORDER BY o.orderId DESC",  Order.class)
+            return em.createQuery("SELECT o FROM Order o ORDER BY o.orderId DESC", Order.class)
                     .getResultList();
         } finally {
             em.close();
         }
     }
-//    User xem danh sách đơn hàng
+
+    //    User xem danh sách đơn hàng
     public List<Order> findByUserId(Long userId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         try {
@@ -34,7 +35,8 @@ public class OrderDAO {
             em.close();
         }
     }
-//    Xem chi tiết đơn hàng
+
+    //    Xem chi tiết đơn hàng
     public Order findById(Long orderId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         String sql = """
@@ -53,10 +55,11 @@ public class OrderDAO {
             em.close();
         }
     }
-//    Cập nhật trạng thái đơn hàng
+
+    //    Cập nhật trạng thái đơn hàng
     public boolean updateOrderStatus(Long orderId, OrderStatus currentOrderStatus, OrderStatus newOrderStatus) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans  = em.getTransaction();
+        EntityTransaction trans = em.getTransaction();
         String squery = "UPDATE Order o SET o.status = :newOrderStatus WHERE o.orderId = :orderId and o.status = :currentOrderStatus";
         try {
             trans.begin();
@@ -75,10 +78,11 @@ public class OrderDAO {
             em.close();
         }
     }
-//    Đặt hàng
-    public Order createOrder(Long userId, List<Long> itemIds, Long addressId, Long couponId, PaymentMethod paymentMethod, String note ) {
+
+    //    Đặt hàng
+    public Order createOrder(Long userId, List<Long> itemIds, Long addressId, Long couponId, PaymentMethod paymentMethod, String note) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        EntityTransaction trans  = em.getTransaction();
+        EntityTransaction trans = em.getTransaction();
         String sQuery = "SELECT li FROM LineItem li WHERE li.lineItemId IN :itemIds\n" +
                 "          AND li.cart.user.userId = :userId AND li.order IS NULL";
         TypedQuery<LineItem> query = em.createQuery(sQuery, LineItem.class);
@@ -181,5 +185,47 @@ public class OrderDAO {
             em.close();
         }
         return null;
+    }
+
+    //    Tìm đơn
+    public List<Order> findWithFilter(Long orderId, String phone, OrderStatus status,
+                                      PaymentMethod paymentMethod, String paymentStatus) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        String sql = "SELECT o FROM Order o LEFT JOIN o.user u LEFT JOIN o.payment p WHERE 1=1";
+        if (orderId != null) {
+            sql += " AND (o.orderId = :orderId) ";
+        } else if (phone != null) {
+            sql += " AND u.phone LIKE :phone ";
+        }
+        if (status != null) {
+            sql += " AND o.status = :status ";
+        }
+        if (paymentMethod != null) {
+            sql += " AND p.paymentMethod = :paymentMethod ";
+        }
+        if ("PAID".equals(paymentStatus)) {
+            sql += " AND p.paymentDate IS NOT NULL";
+        } else if ("UNPAID".equals(paymentStatus)) {
+            sql += " AND p.paymentDate IS NULL";
+        }
+        sql += " ORDER BY o.orderId DESC";
+        try {
+            TypedQuery<Order> query = em.createQuery(sql, Order.class);
+            if (orderId != null) {
+                query.setParameter("orderId", orderId);
+            }
+            else if (phone != null) {
+                query.setParameter("phone",  phone + "%");
+            }
+            if (status != null) {
+                query.setParameter("status", status);
+            }
+            if (paymentMethod != null) {
+                query.setParameter("paymentMethod", paymentMethod);
+            }
+            return query.getResultList();
+        } finally {
+            em.close();
+        }
     }
 }

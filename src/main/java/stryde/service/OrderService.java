@@ -29,6 +29,37 @@ public class OrderService {
     public List<Order> getAllOrders() {
         return orderDAO.findAll();
     }
+//    Lấy DS đơn theo filter
+    public List<Order> getFilteredOrder(String key, OrderStatus status, PaymentMethod paymentMethod, String paymentStatus) {
+        Long orderId = null;
+        String phone = null;
+        if (key != null) {
+            String clean = key.trim();
+            if (!clean.isEmpty()) {
+                if (clean.startsWith("#")) {
+                    String idPart = clean.substring(1).trim();
+                    try {
+                        orderId = Long.parseLong(idPart);
+                        if (orderId <= 0) {
+                            return List.of();
+                        }
+                    } catch (NumberFormatException e) {
+                        return List.of();
+                    }
+                } else {
+                    phone = clean;
+                }
+            }
+        }
+        String cleanPaymentStatus = null;
+        if (paymentStatus != null) {
+            String upper = paymentStatus.trim().toUpperCase();
+            if ("PAID".equals(upper) || "UNPAID".equals(upper)) {
+                cleanPaymentStatus = upper;
+            }
+        }
+        return orderDAO.findWithFilter(orderId, phone, status, paymentMethod, cleanPaymentStatus);
+    }
 //    User xem lịch sử đơn hàng
     public List<Order> getOrdersByUserId(Long userId) {
         if (userId == null || userId <= 0) {

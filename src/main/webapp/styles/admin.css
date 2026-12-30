@@ -440,6 +440,58 @@ footer {
   background: #444;
 }
 
+/* ===== Admin order filter ===== */
+.order-filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #f9f9f9;
+}
+
+.order-filter-form input,
+.order-filter-form select,
+.order-filter-form button {
+  margin: 0;
+  height: 36px;
+}
+
+.order-filter-form input {
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+.order-filter-form select {
+  flex: 0 1 170px;
+}
+
+.order-filter-form button {
+  padding: 0 16px;
+  border-color: #222;
+  background: #222;
+  color: #fff;
+  font-weight: 600;
+}
+
+.order-filter-form button:hover {
+  background: #444;
+}
+
+.order-filter-reset {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #bbb;
+  background: #fff;
+  text-decoration: none;
+}
+
+.order-filter-reset:hover {
+  background: #eee;
+}
+
 @media (max-width: 700px) {
   .order-admin-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -465,5 +517,10 @@ footer {
 
   #userSummary {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .order-filter-form input,
+  .order-filter-form select {
+    flex: 1 1 100%;
   }
 }

@@ -34,6 +34,37 @@
 
         <fmt:setLocale value="vi_VN"/>
 
+        <form class="order-filter-form" method="get" action="${pageContext.request.contextPath}/admin/orders">
+            <input type="text"
+                   name="keyword"
+                   value="<c:out value='${keyword}'/>"
+                   placeholder="#mã đơn hoặc SĐT...">
+
+            <select name="status" aria-label="Trạng thái đơn hàng">
+                <option value="">Tất cả trạng thái</option>
+                <option value="PENDING" ${selectedStatus == 'PENDING' ? 'selected' : ''}>Chờ xác nhận</option>
+                <option value="CONFIRMED" ${selectedStatus == 'CONFIRMED' ? 'selected' : ''}>Đã xác nhận</option>
+                <option value="SHIPPING" ${selectedStatus == 'SHIPPING' ? 'selected' : ''}>Đang giao hàng</option>
+                <option value="DELIVERED" ${selectedStatus == 'DELIVERED' ? 'selected' : ''}>Đã giao hàng</option>
+                <option value="CANCELLED" ${selectedStatus == 'CANCELLED' ? 'selected' : ''}>Đã hủy</option>
+            </select>
+
+            <select name="paymentMethod" aria-label="Phương thức thanh toán">
+                <option value="">Tất cả phương thức</option>
+                <option value="COD" ${selectedPaymentMethod == 'COD' ? 'selected' : ''}>COD</option>
+                <option value="BANK_TRANSFER" ${selectedPaymentMethod == 'BANK_TRANSFER' ? 'selected' : ''}>Chuyển khoản</option>
+            </select>
+
+            <select name="paymentStatus" aria-label="Tình trạng thanh toán">
+                <option value="">Tất cả thanh toán</option>
+                <option value="PAID" ${selectedPaymentStatus == 'PAID' ? 'selected' : ''}>Đã thanh toán</option>
+                <option value="UNPAID" ${selectedPaymentStatus == 'UNPAID' ? 'selected' : ''}>Chưa thanh toán</option>
+            </select>
+
+            <button type="submit">Lọc</button>
+            <a class="order-filter-reset" href="${pageContext.request.contextPath}/admin/orders">Xóa lọc</a>
+        </form>
+
         <div role="region" aria-label="Danh sách đơn hàng" tabindex="0">
             <table>
                 <thead>
@@ -121,7 +152,12 @@
 
                 <c:if test="${empty orders}">
                     <tr>
-                        <td colspan="7">Chưa có đơn hàng nào.</td>
+                        <td colspan="7">
+                            <c:choose>
+                                <c:when test="${hasFilter}">Không tìm thấy đơn hàng phù hợp với bộ lọc.</c:when>
+                                <c:otherwise>Chưa có đơn hàng nào.</c:otherwise>
+                            </c:choose>
+                        </td>
                     </tr>
                 </c:if>
                 </tbody>
