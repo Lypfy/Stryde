@@ -8,12 +8,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import stryde.dao.CouponDao;
 import stryde.dao.CouponOfUserDao;
-import stryde.model.Coupon;
-import stryde.model.CouponOfUser;
-import stryde.model.LineItem;
-import stryde.service.CartService;
-import stryde.service.CouponService;
-import stryde.service.LineItemService;
+import stryde.dao.ProductDao;
+import stryde.model.*;
+import stryde.service.*;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -25,6 +22,8 @@ public class CartController extends HttpServlet {
     private final CartService cartService = new CartService();
     private final LineItemService lineItemService = new LineItemService();
     private final CouponService couponService = new CouponService();
+    private final UserService userService = new UserService();
+    private final ProductService productService = new ProductService();
 
     @Override
     public void doPost(HttpServletRequest request , HttpServletResponse response)
@@ -154,6 +153,7 @@ public class CartController extends HttpServlet {
             }
 
             request.setAttribute("total", total);
+
         }
 
         List<LineItem> lineItems = cartService.getListLineItem(userId);

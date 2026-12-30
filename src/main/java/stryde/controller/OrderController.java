@@ -104,6 +104,21 @@ public class OrderController extends HttpServlet {
                     }
                 }
             }
+            if ("buyNow".equals(action)) {
+                try {
+                    long variantId = Long.parseLong(request.getParameter("variantId"));
+                    int quantity = Integer.parseInt(request.getParameter("quantity"));
+                    if (cartService.addToCart(userId, variantId, quantity)) {
+                        for (LineItem li : cartService.getListLineItem(userId)) {
+                            if (li.getProductVariant().getVariantId().equals(variantId)) {
+                                uniqueIds.add(li.getLineItemId());
+                                break;
+                            }
+                        }
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
             if (uniqueIds.isEmpty()) {
                 response.sendRedirect(request.getContextPath() + "/cart");
                 return;

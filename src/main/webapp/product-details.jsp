@@ -10,15 +10,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${product.name}"/></title>
 
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/product-detail.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/product-review.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/common.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/header.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/footer.css">
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/styles/product-detail.css">
-    <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/styles/product-review.css">
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
 </head>
 
 <body>
 
-<%--<c:import url="/header.html" charEncoding="UTF-8"/>--%>
+<c:import url="/header.html" charEncoding="UTF-8"/>
 
 <main>
     <c:if test="${not empty requestScope.message}">
@@ -47,7 +50,7 @@
               action="${pageContext.request.contextPath}/cart"
               method="post">
 
-            <input type="hidden" name="action" value="addToCart">
+<%--            <input type="hidden" name="action" value="addToCart">--%>
             <input type="hidden" id="selected-variant-id" name="variantId" value="">
 
             <input type="hidden" name="productId"
@@ -134,8 +137,12 @@
             </div>
 
             <div class="purchase-actions">
-                <button class="add-cart" id="add-to-cart-btn" type="submit" disabled>Thêm vào giỏ hàng</button>
-                <button class="buy-now" type="submit" id="buy-now" disabled>Mua ngay</button>
+                <button class="add-cart" id="add-to-cart-btn" type="submit" name="action" value="addToCart" disabled>Thêm vào giỏ hàng</button>
+                <button class="buy-now" type="submit" id="buy-now"
+                        formaction="${pageContext.request.contextPath}/checkout"
+                        name="action" value="buyNow" disabled>
+                    Mua ngay
+                </button>
             </div>
             <p id="purchase-message" role="alert" hidden></p>
 
@@ -144,6 +151,10 @@
             <p>đổi size trong 30 ngày - thanh toán an toàn</p>
 
         </form>
+
+        <from action = "checkOut">
+
+        </from>
 
     </section>
 
@@ -222,7 +233,7 @@
 
 </main>
 
-<%--<c:import url="/footer.jsp" charEncoding="UTF-8"/>--%>
+<c:import url="/footer.jsp" charEncoding="UTF-8"/>
 
 <script>
 (function () {

@@ -23,6 +23,7 @@ public class ProductDetailController extends HttpServlet {
     protected void doPost (HttpServletRequest request, HttpServletResponse response)
         throws IOException, ServletException{
 
+
     }
 
     @Override
