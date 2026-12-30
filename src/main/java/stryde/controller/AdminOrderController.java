@@ -60,7 +60,7 @@ public class AdminOrderController extends HttpServlet {
             }
         }
         request.setAttribute("error", message);
-        request.setAttribute("orders", orderService.getAllOrders());
+        request.setAttribute("orders", orderService.getFilteredOrder(null, null, null, null));
         request.getRequestDispatcher("/admin/order-manage.jsp").forward(request, response);
     }
 

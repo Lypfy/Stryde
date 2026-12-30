@@ -25,10 +25,6 @@ public class OrderService {
             default -> false;
         };
     }
-//    Admin xem DS đơn
-    public List<Order> getAllOrders() {
-        return orderDAO.findAll();
-    }
 //    Lấy DS đơn theo filter
     public List<Order> getFilteredOrder(String key, OrderStatus status, PaymentMethod paymentMethod, String paymentStatus) {
         Long orderId = null;

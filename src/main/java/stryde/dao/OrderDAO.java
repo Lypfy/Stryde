@@ -14,17 +14,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class OrderDAO {
-    //    Admin xem danh sách đơn hàng
-    public List<Order> findAll() {
-        EntityManager em = DBUtil.getEmFactory().createEntityManager();
-        try {
-            return em.createQuery("SELECT o FROM Order o ORDER BY o.orderId DESC", Order.class)
-                    .getResultList();
-        } finally {
-            em.close();
-        }
-    }
-
     //    User xem danh sách đơn hàng
     public List<Order> findByUserId(Long userId) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
