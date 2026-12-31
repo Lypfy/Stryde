@@ -22,7 +22,7 @@
             <div class="footer-links">
                 <h4>Hỗ trợ</h4>
                 <ul>
-                    <li><a href="#">Hướng dẫn chọn size</a></li>
+                    <li><a href="${pageContext.request.contextPath}/size-guide.jsp">Hướng dẫn chọn size</a></li>
                     <li><a href="#">Giao hàng &amp; đổi trả</a></li>
                     <li><a href="mailto:hello@buoc.vn">Liên hệ: hello@buoc.vn</a></li>
                 </ul>

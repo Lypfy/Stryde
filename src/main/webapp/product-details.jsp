@@ -104,7 +104,7 @@
 
             <div class="size1">
                 <h3>Chọn size:</h3>
-                <a href="size-guide.jsp" class="size-guide">
+                <a href="${pageContext.request.contextPath}/size-guide.jsp" class="size-guide">
                     Hướng dẫn chọn size
                 </a>
             </div>
