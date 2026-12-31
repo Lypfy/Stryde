@@ -1,14 +1,19 @@
 package stryde.service;
 
 import jakarta.persistence.NoResultException;
+import stryde.dao.CouponDao;
+import stryde.dao.CouponOfUserDao;
 import stryde.dao.OrderDAO;
 import stryde.dao.ProductVariantDAO;
+import stryde.enums.CouponDiscountType;
 import stryde.enums.OrderStatus;
 import stryde.enums.PaymentMethod;
 import stryde.model.LineItem;
+import stryde.model.Coupon;
 import stryde.model.Order;
 import stryde.model.ProductVariant;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -17,6 +22,8 @@ import java.util.List;
 public class OrderService {
     private final OrderDAO orderDAO = new OrderDAO();
     private final ProductVariantDAO productVariantDAO = new ProductVariantDAO();
+    private final CouponDao couponDAO = new CouponDao();
+    private final CouponOfUserDao couponOfUserDAO = new CouponOfUserDao();
 //    Method phụ ktr chuyển trạng thái đơn hàng
     private boolean isValidStatusTransition (OrderStatus currentStatus, OrderStatus newStatus) {
         if (currentStatus == null || newStatus == null) {
@@ -170,5 +177,39 @@ public class OrderService {
         lineItem.setQuantity(quantity);
         lineItem.setProductVariant(variant);
         return lineItem;
+    }
+
+    public BigDecimal totalPrice(Long variantId, int quantity, Long couponId, Long userId) {
+        BigDecimal total = BigDecimal.ZERO;
+        total = orderDAO.totalPrice(variantId, quantity);
+        if(couponId != null && couponId <= 0){
+            return total ;
+        }
+
+        if(!couponDAO.checkCouponValid(couponId) || !couponOfUserDAO.ckeckCouponValid(userId, couponId)){
+            throw new IllegalArgumentException(
+                    "Mã giảm giá không tồn tại");
+        }
+
+        Coupon coupon = couponDAO.findById(couponId) ;
+
+        BigDecimal discount = BigDecimal.ZERO;
+
+        if(coupon.getCouponDiscountType() == CouponDiscountType.PERCENTAGE){
+            discount = total.multiply(coupon.getDiscountValue());
+            discount = discount.divide(BigDecimal.valueOf(100));
+        }else {
+            discount = coupon.getDiscountValue();
+        }
+
+        BigDecimal result = total.subtract(discount);
+
+        if (result.compareTo(BigDecimal.ZERO) < 0) {
+            result = BigDecimal.ZERO;
+        }
+
+        return result;
+
+
     }
 }

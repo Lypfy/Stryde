@@ -27,13 +27,16 @@
         <p class="order-alert" role="alert"><c:out value="${message}"/></p>
     </c:if>
 
-    <form class="checkout-form" method="post" action="${pageContext.request.contextPath}/checkout">
+    <form id="placeOrderForm" method="post" action="${pageContext.request.contextPath}/checkout">
         <input type="hidden" name="action" value="createOrder">
         <input type="hidden" name="couponCode" value="<c:out value='${couponCode}'/>">
         <c:forEach var="id" items="${selectedItems}">
             <input type="hidden" name="selectedItems" value="${id}">
         </c:forEach>
 
+    </form>
+
+    <div class="checkout-form">
         <div class="checkout-main">
             <section class="user-content">
                 <h2>Sản phẩm</h2>
@@ -73,7 +76,7 @@
                         <div class="checkout-option-list">
                             <c:forEach var="addr" items="${addresses}" varStatus="st">
                                 <label class="checkout-option">
-                                    <input type="radio" name="addressId" value="${addr.addressId}" required
+                                    <input type="radio" form="placeOrderForm" name="addressId" value="${addr.addressId}" required
                                         ${addr.isDefault or st.first ? 'checked' : ''}>
                                     <span>
                                         <c:out value="${addr.street}, ${addr.district}, ${addr.city}"/>
@@ -86,15 +89,77 @@
                 </c:choose>
             </section>
 
+            <div class="coupon-section">
+
+                <div class="coupon-heading">
+                    <label for="couponCode" class="coupon-label">
+                        Mã ưu đãi
+                    </label>
+
+                    <button type="submit" form="checkoutForm"
+                            name="action" value="viewCoupons" formnovalidate>
+                        Xem mã giảm giá
+                    </button>
+                </div>
+
+                <dialog id="couponPicker" class="coupon-picker" aria-labelledby="couponPickerTitle"  ${showCoupons ? 'open' : ''}>
+
+                    <div class="coupon-heading">
+                        <h3 id="couponPickerTitle">Mã giảm giá</h3>
+                        <%-- dong hop thoat khi clich Dong--%>
+                        <form method="dialog">
+                            <button type="submit" class="btn-view-coupons">
+                                Đóng
+                            </button>
+                        </form>
+                    </div>
+
+                    <ul class="coupon-list">
+
+                        <c:forEach var="coupon" items="${coupons}">
+                            <li>
+                                <span>
+                                    <strong><c:out value="${coupon.coupon.couponCode}"/></strong>
+                                </span>
+                                <button type="submit" form="checkoutForm" formnovalidate
+                                        formaction="${pageContext.request.contextPath}/checkout?action=chooseCoupon"
+                                        name="chosenCouponCode"
+                                        value="<c:out value='${coupon.coupon.couponCode}'/>">
+                                    Chọn mã
+                                </button>
+
+                            </li>
+                        </c:forEach>
+
+                    </ul>
+
+                </dialog>
+
+                <form id="checkoutForm" action="${pageContext.request.contextPath}/checkout" method="post">
+
+                    <c:forEach var="id" items="${selectedItems}">
+                        <input type="hidden" name="selectedItems" value="${id}">
+                    </c:forEach>
+
+                    <input type="text" name="couponCode"
+                           value="<c:out value='${couponCode}'/>"
+                           placeholder="Nhập mã giảm giá">
+
+                    <button type="submit" name="action" value="applyCoupon">
+                        Áp dụng
+                    </button>
+                </form>
+            </div>
+
             <section class="user-content">
                 <h2>Phương thức thanh toán</h2>
                 <div class="checkout-option-list">
                     <label class="checkout-option">
-                        <input type="radio" name="paymentMethod" value="COD" checked required>
+                        <input type="radio" form="placeOrderForm" name="paymentMethod" value="COD" checked required>
                         <span>Thanh toán khi nhận hàng (COD)</span>
                     </label>
                     <label class="checkout-option">
-                        <input type="radio" name="paymentMethod" value="BANK_TRANSFER" required>
+                        <input type="radio" form="placeOrderForm" name="paymentMethod" value="BANK_TRANSFER" required>
                         <span>Chuyển khoản ngân hàng</span>
                     </label>
                 </div>
@@ -106,7 +171,7 @@
 
             <section class="user-content">
                 <h2>Ghi chú</h2>
-                <textarea class="checkout-note" name="note" maxlength="255" rows="3"
+                <textarea form="placeOrderForm" class="checkout-note" name="note" maxlength="255" rows="3"
                           placeholder="Ghi chú cho người giao hàng (không bắt buộc)"></textarea>
             </section>
         </div>
@@ -129,9 +194,9 @@
                     <dd><fmt:formatNumber value="${total}" type="currency" currencyCode="VND"/></dd>
                 </div>
             </dl>
-            <button type="submit" class="checkout-submit" ${empty addresses ? 'disabled' : ''}>Đặt hàng</button>
+            <button type="submit" form="placeOrderForm" class="checkout-submit" ${empty addresses ? 'disabled' : ''}>Đặt hàng</button>
         </aside>
-    </form>
+    </div>
 </main>
 </body>
 </html>

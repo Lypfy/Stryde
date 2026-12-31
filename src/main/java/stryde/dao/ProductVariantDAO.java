@@ -126,6 +126,28 @@ public class ProductVariantDAO {
         }
     }
 
+    public ProductVariant getVariant (Long productId, Long sizeId, Long colorId ) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        String Squery = "SELECT pv FROM ProductVariant pv WHERE pv.product.productId = :productId " +
+                "AND pv.size.sizeId = :sizeId AND pv.color.colorId = : colorId " ;
+        TypedQuery<ProductVariant> q = em.createQuery(Squery, ProductVariant.class);
+        q.setParameter("productId", productId);
+        q.setParameter("sizeId", sizeId);
+        q.setParameter("colorId", colorId);
+        ProductVariant productVariant = null;
+
+        try{
+            productVariant = q.getSingleResult();
+            return productVariant;
+        }catch(NoResultException e){
+            System.out.println(e);
+        }finally {
+            em.close();
+        }
+
+        return null;
+    }
+
     public ProductVariant getVariantForAdmin(Long variantId) {
         if (variantId == null || variantId <= 0) {
             return null;

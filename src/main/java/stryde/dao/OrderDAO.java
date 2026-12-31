@@ -283,4 +283,25 @@ public class OrderDAO {
             em.close();
         }
     }
+
+    public BigDecimal totalPrice (Long variantId, int quantity) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        String Squery = "SELECT pv.product.basePrice + COALESCE(pv.priceAdjustment, 0)" +
+                "FROM ProductVariant pv WHERE pv.variantId = :variantId";
+        TypedQuery<BigDecimal> query = em.createQuery(Squery, BigDecimal.class);
+        query.setParameter("variantId", variantId);
+
+        BigDecimal totalPrice = BigDecimal.ZERO;
+
+        try {
+            totalPrice = (BigDecimal) query.getSingleResult();
+
+            return totalPrice.multiply(BigDecimal.valueOf(quantity));
+
+        } catch (NoResultException e) {
+            return BigDecimal.ZERO;
+        } finally {
+            em.close();
+        }
+    }
 }

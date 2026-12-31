@@ -7,14 +7,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import stryde.dao.CouponDao;
+import stryde.dao.CouponOfUserDao;
 import stryde.enums.PaymentMethod;
-import stryde.model.Address;
-import stryde.model.Coupon;
-import stryde.model.LineItem;
-import stryde.model.Order;
-import stryde.service.AddressService;
-import stryde.service.CartService;
-import stryde.service.OrderService;
+import stryde.model.*;
+import stryde.service.*;
 import stryde.util.MailUtil;
 
 import java.io.IOException;
@@ -30,6 +26,8 @@ public class CheckoutController extends HttpServlet {
     private final CouponDao couponDao = new CouponDao();
     private final AddressService addressService = new AddressService();
     private final CartService cartService = new CartService();
+    private final CouponService couponService = new CouponService();
+    private final ProductVariantService productVariantService = new ProductVariantService();
     @Override
     public void doGet (HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
@@ -78,13 +76,30 @@ public class CheckoutController extends HttpServlet {
                     }
                 }
             } catch (NumberFormatException ignored) {}
+        }else if(action.equals("viewCoupons")){
+            List<CouponOfUser> coupons = couponService.listCoupon(userId);
+
+            if (coupons == null) {
+                coupons = List.of();
+            }
+
+            request.setAttribute("coupons", coupons);
+            request.setAttribute("showCoupons", true);
+
+            if (coupons.isEmpty()) {
+                message = "Bạn chưa có mã giảm giá";
+            }
+
         }
+
         if (uniqueIds.isEmpty()) {
             response.sendRedirect(request.getContextPath() + "/cart");
             return;
         }
+        String couponCode = "chooseCoupon".equals(action)
+                ? request.getParameter("chosenCouponCode")
+                : request.getParameter("couponCode");
         List<Long> itemIds = new ArrayList<>(uniqueIds);
-        String couponCode = request.getParameter("couponCode");
         couponCode = (couponCode == null || couponCode.isBlank()) ? null : couponCode.trim();
         Coupon coupon = couponCode != null ? couponDao.findById(couponCode) : null;
         Long couponId = null;

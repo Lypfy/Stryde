@@ -51,6 +51,13 @@ public class ProductVariantService {
         return productVariantDAO.getVariantForAdmin(variantId);
     }
 
+    public ProductVariant getVariant(Long productId , Long sizeId, Long colorId ) {
+        if(productId == null ) {
+            return null;
+        }
+        return productVariantDAO.getVariant(productId, sizeId, colorId);
+    }
+
     private boolean isInvalidPriceAdjustment(BigDecimal priceAdjustment) {
         return priceAdjustment == null
                 || priceAdjustment.abs().compareTo(MAX_ABS_PRICE_ADJUSTMENT) > 0;

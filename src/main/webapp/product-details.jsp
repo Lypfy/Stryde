@@ -21,7 +21,7 @@
 
 <body>
 
-<c:import url="/header.html" charEncoding="UTF-8"/>
+<c:import url="/header.jsp" charEncoding="UTF-8"/>
 
 <main>
     <c:if test="${not empty requestScope.message}">
