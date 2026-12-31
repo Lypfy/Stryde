@@ -2,9 +2,12 @@ package stryde.service;
 
 import jakarta.persistence.NoResultException;
 import stryde.dao.OrderDAO;
+import stryde.dao.ProductVariantDAO;
 import stryde.enums.OrderStatus;
 import stryde.enums.PaymentMethod;
+import stryde.model.LineItem;
 import stryde.model.Order;
+import stryde.model.ProductVariant;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -13,6 +16,7 @@ import java.util.List;
 
 public class OrderService {
     private final OrderDAO orderDAO = new OrderDAO();
+    private final ProductVariantDAO productVariantDAO = new ProductVariantDAO();
 //    Method phụ ktr chuyển trạng thái đơn hàng
     private boolean isValidStatusTransition (OrderStatus currentStatus, OrderStatus newStatus) {
         if (currentStatus == null || newStatus == null) {
@@ -106,11 +110,10 @@ public class OrderService {
     }
 //    Huỷ đơn hàng
     public boolean cancelOrder(Long orderId, Long userId) {
-        Order order = getOrderByIdAndUserId(orderId, userId);
-        if (order == null || !isValidStatusTransition(order.getStatus(), OrderStatus.CANCELLED)) {
+        if (orderId == null || orderId <= 0 || userId == null || userId <= 0) {
             return false;
         }
-        return orderDAO.updateOrderStatus(orderId, order.getStatus(), OrderStatus.CANCELLED);
+        return orderDAO.cancelOrder(orderId, userId);
     }
 //    Tạo đơn hàng
     public Order createOrder(Long userId, List<Long> itemIds, Long addressId, Long couponId, PaymentMethod paymentMethod, String note) {
@@ -140,5 +143,32 @@ public class OrderService {
         }
         if (couponId != null && couponId <= 0) return null;
         return orderDAO.createOrder(userId, uniqueItemIds, addressId, couponId, paymentMethod, note);
+    }
+//    Tạo LineItem tạm thời cho chức năng mua hàng từ trang sản phẩm
+    public LineItem prepareBuyNowItem(Long variantId, int quantity) {
+        if (variantId == null ||  variantId <= 0  || quantity <= 0) return null;
+        ProductVariant variant = productVariantDAO.getVariantForAdmin(variantId);
+        if (variant == null || !variant.isActive()) {
+            return null;
+        }
+        if (variant.getProduct() == null
+                || !variant.getProduct().isActive()) {
+            return null;
+        }
+        if (variant.getColor() == null
+                || !variant.getColor().isActive()) {
+            return null;
+        }
+        if (variant.getSize() == null
+                || !variant.getSize().isActive()) {
+            return null;
+        }
+        if (quantity > variant.getStockQuantity()) {
+            return null;
+        }
+        LineItem lineItem = new LineItem();
+        lineItem.setQuantity(quantity);
+        lineItem.setProductVariant(variant);
+        return lineItem;
     }
 }

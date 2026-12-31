@@ -12,6 +12,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class OrderDAO {
     //    User xem danh sách đơn hàng
@@ -68,6 +70,44 @@ public class OrderDAO {
         }
     }
 
+    //  Hủy đơn hàng (chỉ user sở hữu khi đơn đang PENDING) và hoàn tồn kho trong cùng 1 transaction
+    public boolean cancelOrder(Long orderId, Long userId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        try {
+            trans.begin();
+            Order order = em.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
+            if (order == null) {
+                trans.rollback();
+                return false;
+            }
+            em.refresh(order, LockModeType.PESSIMISTIC_WRITE);
+            if (order.getUser() == null || !userId.equals(order.getUser().getUserId())
+                    || order.getStatus() != OrderStatus.PENDING) {
+                trans.rollback();
+                return false;
+            }
+            Map<Long, Integer> qtyByVariantId = new TreeMap<>();
+            for (LineItem lineItem : order.getLineItems()) {
+                qtyByVariantId.merge(lineItem.getProductVariant().getVariantId(), lineItem.getQuantity(), Math::addExact);
+            }
+            for (Map.Entry<Long, Integer> entry : qtyByVariantId.entrySet()) {
+                ProductVariant variant = em.find(ProductVariant.class, entry.getKey(), LockModeType.PESSIMISTIC_WRITE);
+                em.refresh(variant, LockModeType.PESSIMISTIC_WRITE);
+                variant.setStockQuantity(variant.getStockQuantity() + entry.getValue());
+            }
+            order.setStatus(OrderStatus.CANCELLED);
+            trans.commit();
+            return true;
+        } catch (Exception e) {
+            System.out.print(e);
+            if (trans.isActive()) trans.rollback();
+            return false;
+        } finally {
+            em.close();
+        }
+    }
+
     //    Đặt hàng
     public Order createOrder(Long userId, List<Long> itemIds, Long addressId, Long couponId, PaymentMethod paymentMethod, String note) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
@@ -95,6 +135,33 @@ public class OrderDAO {
                 return null;
             }
             String shippingAddress = String.join(",", address.getStreet(), address.getDistrict(), address.getCity());
+//          Gom số lượng theo variantId (TreeMap tự sắp xếp id tăng dần để tránh deadlock khi khóa)
+            Map<Long, Integer> qtyByVariantId = new TreeMap<>();
+            for (LineItem lineItem : lineItems) {
+                if (lineItem.getQuantity() <= 0 || lineItem.getProductVariant() == null
+                        || lineItem.getProductVariant().getVariantId() == null) {
+                    trans.rollback();
+                    return null;
+                }
+                Long variantId = lineItem.getProductVariant().getVariantId();
+                qtyByVariantId.merge(variantId, lineItem.getQuantity(), Math::addExact);
+            }
+//          Khóa từng variant theo thứ tự id tăng dần, refresh để đọc tồn kho mới nhất rồi trừ kho
+            for (Map.Entry<Long, Integer> entry : qtyByVariantId.entrySet()) {
+                Long variantId = entry.getKey();
+                int qtyToBuy = entry.getValue();
+                ProductVariant productVariant = em.find(ProductVariant.class, variantId, LockModeType.PESSIMISTIC_WRITE);
+                if (productVariant == null) {
+                    trans.rollback();
+                    return null;
+                }
+                em.refresh(productVariant, LockModeType.PESSIMISTIC_WRITE);
+                if (productVariant.getStockQuantity() < qtyToBuy) {
+                    trans.rollback();
+                    return null;
+                }
+                productVariant.setStockQuantity(productVariant.getStockQuantity() - qtyToBuy);
+            }
 //          Lấy danh sách item và tính tổng tiền
             BigDecimal subTotal = BigDecimal.ZERO;
             for (LineItem item : lineItems) {
@@ -202,9 +269,8 @@ public class OrderDAO {
             TypedQuery<Order> query = em.createQuery(sql, Order.class);
             if (orderId != null) {
                 query.setParameter("orderId", orderId);
-            }
-            else if (phone != null) {
-                query.setParameter("phone",  phone + "%");
+            } else if (phone != null) {
+                query.setParameter("phone", phone + "%");
             }
             if (status != null) {
                 query.setParameter("status", status);
