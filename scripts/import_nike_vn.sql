@@ -1,12 +1,17 @@
+-- Run from the repository root so the CSV path resolves correctly:
+-- psql -X -h localhost -U postgres -d stryde -f scripts/import_nike_vn.sql
+-- Preview without saving: add -v commit_import=false.
+-- Import one product only: add -v source_key=XJpVEVLa.
 \set ON_ERROR_STOP on
+\encoding UTF8
 
 \if :{?source_key}
 \else
-  \set source_key XJpVEVLa
+  \set source_key ''
 \endif
 \if :{?commit_import}
 \else
-  \set commit_import false
+  \set commit_import true
 \endif
 
 BEGIN;
@@ -29,7 +34,7 @@ CREATE TEMP TABLE nike_csv (
     gtin text
 ) ON COMMIT DROP;
 
-\copy nike_csv FROM 'target/nike-vn-full/stryde-variants.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+\copy nike_csv FROM 'target/nike-vn/stryde-variants.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
 
 CREATE TEMP TABLE nike_rows ON COMMIT DROP AS
 SELECT *, btrim(color) || ' [Nike ' || source_color_code || ']' AS color_name
@@ -150,6 +155,8 @@ LEFT JOIN public.productvariants v USING (productid);
 
 \if :commit_import
   COMMIT;
+  \echo 'Import committed.'
 \else
   ROLLBACK;
+  \echo 'Preview complete. No changes were saved (commit_import=false).'
 \endif

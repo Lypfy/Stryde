@@ -179,37 +179,4 @@ public class OrderService {
         return lineItem;
     }
 
-    public BigDecimal totalPrice(Long variantId, int quantity, Long couponId, Long userId) {
-        BigDecimal total = BigDecimal.ZERO;
-        total = orderDAO.totalPrice(variantId, quantity);
-        if(couponId != null && couponId <= 0){
-            return total ;
-        }
-
-        if(!couponDAO.checkCouponValid(couponId) || !couponOfUserDAO.ckeckCouponValid(userId, couponId)){
-            throw new IllegalArgumentException(
-                    "Mã giảm giá không tồn tại");
-        }
-
-        Coupon coupon = couponDAO.findById(couponId) ;
-
-        BigDecimal discount = BigDecimal.ZERO;
-
-        if(coupon.getCouponDiscountType() == CouponDiscountType.PERCENTAGE){
-            discount = total.multiply(coupon.getDiscountValue());
-            discount = discount.divide(BigDecimal.valueOf(100));
-        }else {
-            discount = coupon.getDiscountValue();
-        }
-
-        BigDecimal result = total.subtract(discount);
-
-        if (result.compareTo(BigDecimal.ZERO) < 0) {
-            result = BigDecimal.ZERO;
-        }
-
-        return result;
-
-
-    }
 }
