@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.util.List;
 
 @WebServlet("/admin/user")
-public class AminUserController extends HttpServlet {
+public class AdminUserController extends HttpServlet {
     private final UserService userService = new UserService();
 
     @Override
@@ -32,18 +32,7 @@ public class AminUserController extends HttpServlet {
                 request.setAttribute("message", "Invalid user management action.");
             }
 
-            List<User> users = userService.getListUsers();
-            int activeCount = 0;
-            int adminCount = 0;
-            for (User account : users) {
-                if (account.isActive()) activeCount++;
-                if (account.isAdmin()) adminCount++;
-            }
-            request.setAttribute("users", users);
-            request.setAttribute("totalUsers", users.size());
-            request.setAttribute("activeUsers", activeCount);
-            request.setAttribute("lockedUsers", users.size() - activeCount);
-            request.setAttribute("adminUsers", adminCount);
+            loadUsers(request);
         }
         catch (Exception e) {
             System.out.println(e);
@@ -83,12 +72,36 @@ public class AminUserController extends HttpServlet {
         catch (Exception e) {
             System.out.println(e);
             request.setAttribute("message", "Unable to update account. Please try again later.");
+            try {
+                loadUsers(request);
+            }
+            catch (Exception loadEx) {
+                System.out.println(loadEx);
+            }
             request.setAttribute("userListLoaded", true);
             request.getRequestDispatcher("/admin/user-manage.jsp").forward(request, response);
             return;
         }
 
         response.sendRedirect(request.getContextPath() + "/admin/user?action=getListUsers");
+    }
+
+    private void loadUsers(HttpServletRequest request) {
+        List<User> users = userService.getListUsers();
+        if (users == null) {
+            users = List.of();
+        }
+        int activeCount = 0;
+        int adminCount = 0;
+        for (User account : users) {
+            if (account.isActive()) activeCount++;
+            if (account.isAdmin()) adminCount++;
+        }
+        request.setAttribute("users", users);
+        request.setAttribute("totalUsers", users.size());
+        request.setAttribute("activeUsers", activeCount);
+        request.setAttribute("lockedUsers", users.size() - activeCount);
+        request.setAttribute("adminUsers", adminCount);
     }
 
     private Long requireAdmin(HttpServletRequest request, HttpServletResponse response) throws IOException {

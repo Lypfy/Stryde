@@ -98,6 +98,8 @@ public class ReviewController extends HttpServlet {
                     case LOGIN_REQUIRED -> "Please log in to submit a review.";
                     case PRODUCT_INVALID -> "Invalid product ID.";
                     case RATING_INVALID -> "Please choose a rating from 1 to 5.";
+                    case COMMENT_TOO_LONG -> "Comment must not exceed " + ReviewService.MAX_COMMENT_LENGTH + " characters.";
+                    case NOT_PURCHASED -> "You can only review products you have purchased and received.";
                     case ALREADY_REVIEWED -> "You have already reviewed this product.";
                     case FAILED -> "Unable to submit your review. Please try again.";
                 };
@@ -114,8 +116,8 @@ public class ReviewController extends HttpServlet {
         }
 
         if (productId == null) {
-            request.setAttribute("message", message);
-            request.getRequestDispatcher("/product-details.jsp").forward(request, response);
+            session.setAttribute("message", message);
+            response.sendRedirect(request.getContextPath() + "/product");
             return;
         }
         session.setAttribute("message", message);
@@ -180,6 +182,7 @@ public class ReviewController extends HttpServlet {
             case PRODUCT_INVALID -> "Invalid product ID.";
             case REVIEW_INVALID -> "Invalid review ID.";
             case RATING_INVALID -> "Please choose a rating from 1 to 5.";
+            case COMMENT_TOO_LONG -> "Comment must not exceed " + ReviewService.MAX_COMMENT_LENGTH + " characters.";
             case NOT_FOUND -> "Review not found or you do not have permission to edit it.";
             case FAILED -> "Unable to update your review. Please try again.";
         };

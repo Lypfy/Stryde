@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
+import stryde.enums.OrderStatus;
 import stryde.model.Review;
 import stryde.model.Product;
 import stryde.model.User;
@@ -98,6 +99,23 @@ public class ReviewDAO {
             return null;
         }
         finally {
+            em.close();
+        }
+    }
+
+    public boolean hasPurchasedProduct(Long userId, Long productId) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        try {
+            String qString = "SELECT COUNT(li) FROM Order o JOIN o.lineItems li "
+                    + "WHERE o.user.userId = :userId "
+                    + "AND li.productVariant.product.productId = :productId "
+                    + "AND o.status = :status";
+            TypedQuery<Long> q = em.createQuery(qString, Long.class);
+            q.setParameter("userId", userId);
+            q.setParameter("productId", productId);
+            q.setParameter("status", OrderStatus.DELIVERED);
+            return q.getSingleResult() > 0;
+        } finally {
             em.close();
         }
     }

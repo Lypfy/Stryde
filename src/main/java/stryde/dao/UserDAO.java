@@ -58,6 +58,10 @@ public class UserDAO {
             return BCrypt.checkpw(password, user.getPassword())
                 ? user : null;
         }
+        catch(NoResultException e) {
+            System.out.println(e);
+            return null;
+        }
         finally {
             em.close();
         }
@@ -99,6 +103,10 @@ public class UserDAO {
             TypedQuery<User> q = em.createQuery(qString, User.class);
             q.setParameter("userId", userId);
             return q.getSingleResult();
+        }
+        catch(NoResultException e) {
+            System.out.println(e);
+            return null;
         }
         finally {
             em.close();

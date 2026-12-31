@@ -148,7 +148,7 @@ public class AddressDAO {
         if (addresses.isEmpty()) return;
         if (selected == null) {
             for (Address address : addresses) {
-                if (address.getIsDefault() == true) {
+                if (Boolean.TRUE.equals(address.getIsDefault())) {
                     selected = address;
                     break;
                 }

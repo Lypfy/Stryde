@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class ReviewService {
+    public static final int MAX_COMMENT_LENGTH = 1000;
     private final ReviewDAO reviewDAO = new ReviewDAO();
 
     public DeleteReviewResult deleteReview(Long userId, Long productId, Long reviewId) {
@@ -48,11 +49,14 @@ public class ReviewService {
         if (rating < 1 || rating > 5) {
             return UpdateReviewResult.RATING_INVALID;
         }
+        comment = comment == null ? "" : comment.trim();
+        if (comment.length() > MAX_COMMENT_LENGTH) {
+            return UpdateReviewResult.COMMENT_TOO_LONG;
+        }
         Review review = reviewDAO.getReviewByUserId(userId, productId);
         if (review == null || !reviewId.equals(review.getReviewId())) {
             return UpdateReviewResult.NOT_FOUND;
         }
-        comment = comment == null ? "" : comment.trim();
         return reviewDAO.update(userId, productId, reviewId, rating, comment)
                 ? UpdateReviewResult.SUCCESS : UpdateReviewResult.FAILED;
     }
@@ -92,10 +96,16 @@ public class ReviewService {
         if (rating < 1 || rating > 5) {
             return InsertReviewResult.RATING_INVALID;
         }
+        comment = comment == null ? "" : comment.trim();
+        if (comment.length() > MAX_COMMENT_LENGTH) {
+            return InsertReviewResult.COMMENT_TOO_LONG;
+        }
         if (reviewDAO.getReviewByUserId(userId, productId) != null) {
             return InsertReviewResult.ALREADY_REVIEWED;
         }
-        comment = comment == null ? "" : comment.trim();
+        if (!reviewDAO.hasPurchasedProduct(userId, productId)) {
+            return InsertReviewResult.NOT_PURCHASED;
+        }
         return reviewDAO.insert(userId, productId, rating, comment)
                 ? InsertReviewResult.SUCCESS : InsertReviewResult.FAILED;
     }

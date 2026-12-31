@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/login-layout.css">
   <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/header.css">
   <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/footer.css">
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/form-register.css?v=2">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/form-register.css?v=3">
 </head>
 
 <body class="register-page">

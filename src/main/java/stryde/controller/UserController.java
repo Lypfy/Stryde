@@ -8,6 +8,7 @@ import stryde.enums.user.PasswordResult;
 import stryde.enums.user.UpdateProfileResult;
 import stryde.model.User;
 import stryde.service.UserService;
+import stryde.util.CookieUtil;
 import stryde.util.MailUtil;
 
 import java.io.IOException;
@@ -36,6 +37,8 @@ public class UserController extends HttpServlet {
                 if (session != null) {
                     session.invalidate();
                 }
+                String cookiePath = request.getContextPath().isEmpty() ? "/" : request.getContextPath();
+                CookieUtil.addCookie(response, "JSESSIONID", "", 0, cookiePath, true, request.isSecure());
                 response.sendRedirect(request.getContextPath() + "/login.jsp");
                 return;
             }
@@ -74,8 +77,27 @@ public class UserController extends HttpServlet {
                     session.setAttribute("userId", user.getUserId());
                     session.setAttribute("fullName", user.getFullName());
                     session.setAttribute("phone", user.getPhone());
-                    // Hết hạn sau 1 tuần không có request được tính là truy cập session.
-                    session.setMaxInactiveInterval(60 * 60 * 24 * 7);
+
+                    boolean rememberMe = "true".equals(request.getParameter("rememberMe"));
+                    String cookiePath = request.getContextPath().isEmpty() ? "/" : request.getContextPath();
+                    int rememberMaxAge = 60 * 60 * 24 * 7; // 7 ngày
+
+                    if (rememberMe) {
+                        session.setMaxInactiveInterval(rememberMaxAge);
+                        CookieUtil.addCookie(response, "JSESSIONID", session.getId(),
+                                rememberMaxAge, cookiePath, true, request.isSecure());
+                        CookieUtil.addCookie(response, "rememberEmail", user.getEmail(),
+                                rememberMaxAge, cookiePath, true, request.isSecure());
+                    }
+                    else {
+                        // Hết hạn sau 30 phút không hoạt động và tự xóa cookie khi đóng trình duyệt.
+                        session.setMaxInactiveInterval(60 * 30);
+                        CookieUtil.addCookie(response, "JSESSIONID", session.getId(),
+                                -1, cookiePath, true, request.isSecure());
+                        CookieUtil.addCookie(response, "rememberEmail", "",
+                                0, cookiePath, true, request.isSecure());
+                    }
+
                     String redirectUrl = user.isAdmin()
                             ? "/admin.jsp" : "/home.jsp";
                     response.sendRedirect(request.getContextPath() + redirectUrl);
@@ -211,7 +233,7 @@ public class UserController extends HttpServlet {
                 HttpSession session = request.getSession(false);
 
                 if (session == null || session.getAttribute("userId") == null) {
-                    response.sendRedirect(request.getContextPath() + "/home.jsp");
+                    response.sendRedirect(request.getContextPath() + "/login.jsp");
                     return;
                 }
 
@@ -226,7 +248,7 @@ public class UserController extends HttpServlet {
 
                 if (result == PasswordResult.USER_NOT_FOUND) {
                     session.invalidate();
-                    response.sendRedirect(request.getContextPath() + "/home.jsp");
+                    response.sendRedirect(request.getContextPath() + "/login.jsp");
                     return;
                 }
 
@@ -254,8 +276,9 @@ public class UserController extends HttpServlet {
                         message = "Unable to change password. Please try again.";
                 }
 
+                request.setAttribute("tab", "password");
                 request.setAttribute("message", message);
-                url = "/home.jsp";
+                url = "/user.jsp";
             }
             else if (action.equals("updateProfile")) {
                 HttpSession session = request.getSession(false);
@@ -320,7 +343,15 @@ public class UserController extends HttpServlet {
                 case "login" -> "/login.jsp";
                 case "forgotPassword" -> "/forgot-password.jsp";
                 case "verifyOTP" -> "/verify-otp.jsp";
-                case "changePassword" -> "/home.jsp";
+                case "changePassword" -> {
+                    request.setAttribute("tab", "password");
+                    yield "/user.jsp";
+                }
+                case "updateProfile" -> {
+                    request.setAttribute("tab", "profile");
+                    request.setAttribute("profileLoaded", true);
+                    yield "/user.jsp";
+                }
                 default -> "/home.jsp";
             };
             request.setAttribute("message", "System error. Please try again later.");

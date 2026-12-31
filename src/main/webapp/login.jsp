@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/login-layout.css">
   <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/header.css">
   <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/footer.css">
-  <link rel="stylesheet" href="styles/form-login.css">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/styles/form-login.css?v=2">
 </head>
 <body>
 <c:import url="/header.jsp" charEncoding="UTF-8"/>
@@ -29,12 +29,14 @@
   <form action="user" method="post">
     <input type="hidden" name="action" value="login">
     <label><b>Email</b></label>
-    <input type="email" name="email" placeholder="Nhập Email của bạn" required>
+    <input type="email" name="email" placeholder="Nhập Email của bạn"
+           value="<c:out value='${cookie.rememberEmail.value}'/>" required>
     <label><b>Mật khẩu</b></label>
     <input type="password" name="password" placeholder="Nhập mật khẩu của bạn" required>
     <div class="form-options">
       <div class="checkbox-group">
-        <input type="checkbox" id="rememberMe" name="rememberMe" value="false">
+        <input type="checkbox" id="rememberMe" name="rememberMe" value="true"
+               <c:if test="${not empty cookie.rememberEmail.value}">checked</c:if>>
         <label for="rememberMe">Ghi nhớ đăng nhập</label>
       </div>
       <a href="forgot-password.jsp"><b>Quên mật khẩu?</b></a>
