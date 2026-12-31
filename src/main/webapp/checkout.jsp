@@ -96,7 +96,7 @@
                         Mã ưu đãi
                     </label>
 
-                    <button type="submit" form="checkoutForm"
+                    <button type="submit" form="checkoutForm" class="btn-view-coupons"
                             name="action" value="viewCoupons" formnovalidate>
                         Xem mã giảm giá
                     </button>
@@ -121,7 +121,7 @@
                                 <span>
                                     <strong><c:out value="${coupon.coupon.couponCode}"/></strong>
                                 </span>
-                                <button type="submit" form="checkoutForm" formnovalidate
+                                <button type="submit" form="checkoutForm" class="btn-apply-coupon" formnovalidate
                                         formaction="${pageContext.request.contextPath}/checkout?action=chooseCoupon"
                                         name="chosenCouponCode"
                                         value="<c:out value='${coupon.coupon.couponCode}'/>">
@@ -135,17 +135,17 @@
 
                 </dialog>
 
-                <form id="checkoutForm" action="${pageContext.request.contextPath}/checkout" method="post">
+                <form id="checkoutForm" class="coupon-form" action="${pageContext.request.contextPath}/checkout" method="post">
 
                     <c:forEach var="id" items="${selectedItems}">
                         <input type="hidden" name="selectedItems" value="${id}">
                     </c:forEach>
 
-                    <input type="text" name="couponCode"
+                    <input type="text" id="couponCode" class="coupon-input" name="couponCode"
                            value="<c:out value='${couponCode}'/>"
                            placeholder="Nhập mã giảm giá">
 
-                    <button type="submit" name="action" value="applyCoupon">
+                    <button type="submit" class="btn-apply-coupon" name="action" value="applyCoupon">
                         Áp dụng
                     </button>
                 </form>
