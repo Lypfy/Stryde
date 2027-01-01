@@ -68,6 +68,10 @@ public class UserDAO {
     }
 
     public boolean updatePassword(String email, String password) {
+        return updatePasswordHash(email, BCrypt.hashpw(password, BCrypt.gensalt(12)));
+    }
+
+    public boolean updatePasswordHash(String email, String hashedPassword) {
         EntityManager em = DBUtil.getEmFactory().createEntityManager();
         EntityTransaction trans = null;
 
@@ -79,7 +83,7 @@ public class UserDAO {
                     + "WHERE u.email = :email";
 
             Query q = em.createQuery(qString);
-            q.setParameter("password", BCrypt.hashpw(password, BCrypt.gensalt(12)));
+            q.setParameter("password", hashedPassword);
             q.setParameter("email", email);
 
             int count = q.executeUpdate();

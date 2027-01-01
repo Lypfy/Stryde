@@ -91,11 +91,23 @@ public class UserService {
         return userDAO.existEmail(email);
     }
 
+    public String hashPassword(String password) {
+        return BCrypt.hashpw(password, BCrypt.gensalt(12));
+    }
+
     public boolean updatePassword(String email, String password) {
         if (isValidPassword(password) != PasswordResult.SUCCESS) {
             return false;
         }
         return userDAO.updatePassword(email, password);
+    }
+
+    public boolean updatePasswordHash(String email, String hashedPassword) {
+        if (email == null || email.isBlank()
+                || hashedPassword == null || hashedPassword.isBlank()) {
+            return false;
+        }
+        return userDAO.updatePasswordHash(email, hashedPassword);
     }
 
     public PasswordResult isValidPassword(String password) {

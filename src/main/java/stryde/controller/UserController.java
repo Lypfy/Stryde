@@ -138,7 +138,7 @@ public class UserController extends HttpServlet {
 
                         HttpSession session = request.getSession();
                         session.setAttribute("resetEmail", email);
-                        session.setAttribute("resetPassword", password);
+                        session.setAttribute("resetPasswordHash", userService.hashPassword(password));
 
                         url = "/verify-otp.jsp";
                     } catch (Exception e) {
@@ -166,7 +166,7 @@ public class UserController extends HttpServlet {
                     session.removeAttribute("otp");
                     session.removeAttribute("otpExpiresAt");
                     session.removeAttribute("resetEmail");
-                    session.removeAttribute("resetPassword");
+                    session.removeAttribute("resetPasswordHash");
                     url = "/forgot-password.jsp";
                 }
 
@@ -176,17 +176,17 @@ public class UserController extends HttpServlet {
                 }
                 else {
                     String email = (String) session.getAttribute("resetEmail");
-                    String password = (String) session.getAttribute("resetPassword");
+                    String passwordHash = (String) session.getAttribute("resetPasswordHash");
 
-                    if (email == null || password == null) {
+                    if (email == null || passwordHash == null) {
                         message = "Please repeat the forgot password step.";
                         url = "/forgot-password.jsp";
                     }
-                    else if (userService.updatePassword(email, password)) {
+                    else if (userService.updatePasswordHash(email, passwordHash)) {
                         // Đổi thành công thì xóa thông tin dùng để đặt lại mật khẩu
                         session.removeAttribute("otp");
                         session.removeAttribute("resetEmail");
-                        session.removeAttribute("resetPassword");
+                        session.removeAttribute("resetPasswordHash");
                         session.removeAttribute("otpExpiresAt");
 
                         message = "Update password successfully";
@@ -208,8 +208,8 @@ public class UserController extends HttpServlet {
                 }
                 else {
                     String email = (String) session.getAttribute("resetEmail");
-                    String password = (String) session.getAttribute("resetPassword");
-                    if (email == null || password == null) {
+                    String passwordHash = (String) session.getAttribute("resetPasswordHash");
+                    if (email == null || passwordHash == null) {
                         message = "Please repeat the forgot password step.";
                         url = "/forgot-password.jsp";
                     }
