@@ -1,6 +1,7 @@
 package stryde.util;
 
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 public class CookieUtil {
@@ -14,15 +15,9 @@ public class CookieUtil {
         response.addCookie(cookie);
     }
 
-    public static void deleteCookie(HttpServletResponse response, Cookie[] cookies, String name){
-        if (cookies == null) return;
-        for (Cookie cookie: cookies) {
-            if (cookie.getName().equals(name)) {
-                cookie.setMaxAge(0);
-                cookie.setPath("/");
-                response.addCookie(cookie);
-                return;
-            }
-        }
+    public static void deleteCookie(HttpServletRequest request, HttpServletResponse response,
+                                    String name, boolean httpOnly) {
+        String path = request.getContextPath().isEmpty() ? "/" : request.getContextPath();
+        addCookie(response, name, "", 0, path, httpOnly, request.isSecure());
     }
 }

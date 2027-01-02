@@ -3,6 +3,7 @@ package stryde.service;
 import stryde.dao.UserDAO;
 import stryde.enums.user.PasswordResult;
 import stryde.enums.user.UpdateProfileResult;
+import stryde.enums.user.VerifyOtpResult;
 import stryde.model.User;
 
 import java.util.HashMap;
@@ -108,6 +109,23 @@ public class UserService {
             return false;
         }
         return userDAO.updatePasswordHash(email, hashedPassword);
+    }
+
+    public VerifyOtpResult verifyOtpAndResetPassword(
+            String inputOtp, String sessionOtp, Long expiresAt,
+            String email, String passwordHash) {
+        if (expiresAt == null || System.currentTimeMillis() >= expiresAt) {
+            return VerifyOtpResult.EXPIRED;
+        }
+        if (inputOtp == null || !inputOtp.equals(sessionOtp)) {
+            return VerifyOtpResult.WRONG_OTP;
+        }
+        if (email == null || passwordHash == null) {
+            return VerifyOtpResult.MISSING_DATA;
+        }
+        return updatePasswordHash(email, passwordHash)
+                ? VerifyOtpResult.SUCCESS
+                : VerifyOtpResult.UPDATE_FAILED;
     }
 
     public PasswordResult isValidPassword(String password) {

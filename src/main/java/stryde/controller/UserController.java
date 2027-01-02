@@ -6,6 +6,7 @@ import jakarta.servlet.http.*;
 
 import stryde.enums.user.PasswordResult;
 import stryde.enums.user.UpdateProfileResult;
+import stryde.enums.user.VerifyOtpResult;
 import stryde.model.User;
 import stryde.service.UserService;
 import stryde.util.CookieUtil;
@@ -31,16 +32,6 @@ public class UserController extends HttpServlet {
 
             if (action.equals("join")) {
                 url = "/home.jsp";
-            }
-            else if (action.equals("logout")) {
-                HttpSession session = request.getSession(false);
-                if (session != null) {
-                    session.invalidate();
-                }
-                String cookiePath = request.getContextPath().isEmpty() ? "/" : request.getContextPath();
-                CookieUtil.addCookie(response, "JSESSIONID", "", 0, cookiePath, true, request.isSecure());
-                response.sendRedirect(request.getContextPath() + "/login.jsp");
-                return;
             }
             else if (action.equals("register")) {
                 String fullName = request.getParameter("fullName");
@@ -84,8 +75,6 @@ public class UserController extends HttpServlet {
 
                     if (rememberMe) {
                         session.setMaxInactiveInterval(rememberMaxAge);
-                        CookieUtil.addCookie(response, "JSESSIONID", session.getId(),
-                                rememberMaxAge, cookiePath, true, request.isSecure());
                         CookieUtil.addCookie(response, "rememberEmail", user.getEmail(),
                                 rememberMaxAge, cookiePath, true, request.isSecure());
                     }
@@ -94,8 +83,7 @@ public class UserController extends HttpServlet {
                         session.setMaxInactiveInterval(60 * 30);
                         CookieUtil.addCookie(response, "JSESSIONID", session.getId(),
                                 -1, cookiePath, true, request.isSecure());
-                        CookieUtil.addCookie(response, "rememberEmail", "",
-                                0, cookiePath, true, request.isSecure());
+                        CookieUtil.deleteCookie(request, response, "rememberEmail", true);
                     }
 
                     String redirectUrl = user.isAdmin()
@@ -107,6 +95,15 @@ public class UserController extends HttpServlet {
                     request.setAttribute("message", "Login Failed");
                     url = "/login.jsp";
                 }
+            }
+            else if (action.equals("logout")) {
+                HttpSession session = request.getSession(false);
+                if (session != null) {
+                    session.invalidate();
+                }
+                CookieUtil.deleteCookie(request, response, "JSESSIONID", true);
+                response.sendRedirect(request.getContextPath() + "/login.jsp");
+                return;
             }
             else if (action.equals("forgotPassword")) {
                 String email = request.getParameter("email");
@@ -150,54 +147,44 @@ public class UserController extends HttpServlet {
                 request.setAttribute("message", message);
             }
             else if (action.equals("verifyOTP")) {
-                String otp = request.getParameter("otpValue");
-                String message = null;
                 HttpSession session = request.getSession(false);
-                Long expiresAt = session == null
-                        ? null
-                        : (Long) session.getAttribute("otpExpiresAt");
-
                 if (session == null) {
-                    message = "Session expired. Please request a new OTP.";
+                    request.setAttribute("message", "Session expired. Please request a new OTP.");
                     url = "/forgot-password.jsp";
-                }
-                else if (expiresAt == null || System.currentTimeMillis() >= expiresAt) {
-                    message = "OTP expired. Please request a new OTP.";
-                    session.removeAttribute("otp");
-                    session.removeAttribute("otpExpiresAt");
-                    session.removeAttribute("resetEmail");
-                    session.removeAttribute("resetPasswordHash");
-                    url = "/forgot-password.jsp";
-                }
-
-                else if (otp == null || !otp.equals(session.getAttribute("otp"))) {
-                    message = "Wrong OTP";
-                    url = "/verify-otp.jsp";
                 }
                 else {
-                    String email = (String) session.getAttribute("resetEmail");
-                    String passwordHash = (String) session.getAttribute("resetPasswordHash");
-
-                    if (email == null || passwordHash == null) {
-                        message = "Please repeat the forgot password step.";
-                        url = "/forgot-password.jsp";
-                    }
-                    else if (userService.updatePasswordHash(email, passwordHash)) {
-                        // Đổi thành công thì xóa thông tin dùng để đặt lại mật khẩu
-                        session.removeAttribute("otp");
-                        session.removeAttribute("resetEmail");
-                        session.removeAttribute("resetPasswordHash");
-                        session.removeAttribute("otpExpiresAt");
-
-                        message = "Update password successfully";
-                        url = "/login.jsp";
-                    }
-                    else {
-                        message = "Unable to change password. Please try again.";
-                        url = "/verify-otp.jsp";
+                    String otpValue = request.getParameter("otpValue");
+                    String otp = (String) session.getAttribute("otp");
+                    Long otpExpiresAt = (Long) session.getAttribute("otpExpiresAt");
+                    String resetEmail = (String) session.getAttribute("resetEmail");
+                    String resetPasswordHash = (String) session.getAttribute("resetPasswordHash");
+                    VerifyOtpResult result = userService.verifyOtpAndResetPassword(otpValue, otp, otpExpiresAt,
+                            resetEmail, resetPasswordHash);
+                    switch (result) {
+                        case EXPIRED -> {
+                            clearResetOtpSession(session);
+                            request.setAttribute("message", "OTP expired. Please request a new OTP.");
+                            url = "/forgot-password.jsp";
+                        }
+                        case WRONG_OTP -> {
+                            request.setAttribute("message", "Wrong OTP");
+                            url = "/verify-otp.jsp";
+                        }
+                        case MISSING_DATA -> {
+                            request.setAttribute("message", "Please repeat the forgot password step.");
+                            url = "/forgot-password.jsp";
+                        }
+                        case SUCCESS -> {
+                            clearResetOtpSession(session);
+                            request.setAttribute("message", "Update password successfully");
+                            url = "/login.jsp";
+                        }
+                        case UPDATE_FAILED -> {
+                            request.setAttribute("message", "Unable to change password. Please try again.");
+                            url = "/verify-otp.jsp";
+                        }
                     }
                 }
-                request.setAttribute("message", message);
             }
             else if (action.equals("resendOTP")) {
                 HttpSession session = request.getSession(false);
@@ -336,26 +323,9 @@ public class UserController extends HttpServlet {
                     .forward(request, response);
         }
         catch (Exception e) {
-            String action = request.getParameter("action");
             System.out.println(e);
-            String url = switch (action == null ? "" : action) {
-                case "register" -> "/register.jsp";
-                case "login" -> "/login.jsp";
-                case "forgotPassword" -> "/forgot-password.jsp";
-                case "verifyOTP" -> "/verify-otp.jsp";
-                case "changePassword" -> {
-                    request.setAttribute("tab", "password");
-                    yield "/user.jsp";
-                }
-                case "updateProfile" -> {
-                    request.setAttribute("tab", "profile");
-                    request.setAttribute("profileLoaded", true);
-                    yield "/user.jsp";
-                }
-                default -> "/home.jsp";
-            };
             request.setAttribute("message", "System error. Please try again later.");
-            request.getRequestDispatcher(url).forward(request, response);
+            request.getRequestDispatcher("/home.jsp").forward(request, response);
         }
     }
 
@@ -401,5 +371,12 @@ public class UserController extends HttpServlet {
         }
 
         request.getRequestDispatcher(url).forward(request, response);
+    }
+
+    private void clearResetOtpSession(HttpSession session) {
+        session.removeAttribute("otp");
+        session.removeAttribute("otpExpiresAt");
+        session.removeAttribute("resetEmail");
+        session.removeAttribute("resetPasswordHash");
     }
 }

@@ -6,6 +6,18 @@
         <welcome-file>home.jsp</welcome-file>
     </welcome-file-list>
 
+    <session-config>
+        <!-- Thời gian sống session trên server: 7 ngày (đơn vị: phút) -->
+        <session-timeout>10080</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+            <!-- Thời gian sống cookie JSESSIONID trên trình duyệt: 7 ngày (đơn vị: giây) -->
+            <max-age>604800</max-age>
+        </cookie-config>
+        <!-- Chỉ theo dõi session bằng cookie, không gắn ;jsessionid=... lên URL -->
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
     <resource-ref>
         <res-ref-name>jdbc/StrydeDB</res-ref-name>
         <res-type>javax.sql.DataSource</res-type>
